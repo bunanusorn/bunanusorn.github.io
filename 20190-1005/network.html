@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการสอน: กำหนดค่าและเชื่อมต่อระบบเครือข่ายดิจิทัล | ครูอนุสรณ์ บุญเจริญปัญญา</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 9999px;
+        }
+        .fade-enter-active, .fade-leave-active { transition: opacity .3s ease, transform .3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(-8px); }
+        /* Animated Data Packet Flow in SVG */
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .animate-packet {
+            stroke-dasharray: 6, 6;
+            animation: dashFlow 1s linear infinite;
+        }
+        /* Print Styles for Certificate */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-area, #certificate-area * {
+                visibility: visible;
+            }
+            #certificate-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <div id="app" class="flex-grow flex flex-col">
+        <!-- Custom Notification Toast (Instead of alert) -->
+        <transition name="fade">
+            <div v-if="toast.show" class="fixed top-5 right-5 z-50 max-w-sm w-full bg-white border-l-4 rounded-xl shadow-2xl p-4 flex items-start space-x-3 transition-all duration-300"
+                 :class="toast.type === 'error' ? 'border-red-500' : (toast.type === 'success' ? 'border-emerald-500' : 'border-blue-500')">
+                <div class="flex-shrink-0 mt-0.5">
+                    <i v-if="toast.type === 'error'" class="fa-solid fa-circle-exclamation text-red-500 text-xl"></i>
+                    <i v-else-if="toast.type === 'success'" class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>
+                    <i v-else class="fa-solid fa-circle-info text-blue-500 text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-semibold text-slate-800 text-sm">{{ toast.title }}</h4>
+                    <p class="text-xs text-slate-600 mt-1">{{ toast.message }}</p>
+                </div>
+                <button @click="toast.show = false" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </transition>
+
+        <!-- Header Banner -->
+        <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-xl relative overflow-hidden no-print">
+            <!-- Decorative Network Background Pattern -->
+            <svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="net-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <circle cx="30" cy="30" r="2" fill="#ffffff"/>
+                        <path d="M 30 0 L 30 60 M 0 30 L 60 30" stroke="#ffffff" stroke-width="0.5"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#net-grid)"/>
+            </svg>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 bg-blue-800/70 border border-blue-400/30 rounded-full px-3.5 py-1 text-xs font-medium text-blue-200 mb-2">
+                            <i class="fa-solid fa-network-wired text-cyan-400"></i>
+                            <span>สื่อการเรียนรู้ดิจิทัลเชิงโต้ตอบ (Interactive E-Learning) • รหัสอ้างอิง A.2.(7), A.4.(1)-(2)</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
+                            หน่วยการเรียนรู้ที่ 3: กำหนดค่าและเชื่อมต่อระบบเครือข่ายดิจิทัล
+                        </h1>
+                        <p class="text-blue-200 text-sm sm:text-base mt-1">
+                            เรียนรู้หลักการอุปกรณ์เครือข่าย การกำหนดค่า IP/DNS การทดสอบด้วย Ping และเครื่องมือออนไลน์
+                        </p>
+                    </div>
+
+                    <!-- Author Badge -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 sm:px-5 flex items-center space-x-3.5 self-start lg:self-center shadow-lg">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white text-xl font-bold shadow-inner flex-shrink-0">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-cyan-300 font-medium uppercase tracking-wider">ผู้พัฒนาสื่อการสอน</div>
+                            <div class="text-base sm:text-lg font-bold text-white">จัดทำโดย ครูอนุสรณ์ บุญเจริญปัญญา</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Status Bar (if logged in) -->
+                <div v-if="student.registered" class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-blue-100">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-user-graduate mr-1.5"></i>ผู้เรียน: <strong>{{ student.name }}</strong>
+                        </span>
+                        <span class="bg-white/10 px-3 py-1 rounded-full">ชั้น: <strong>{{ student.classRoom }}</strong></span>
+                        <span class="bg-white/10 px-3 py-1 rounded-full">เลขที่: <strong>{{ student.number }}</strong></span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span v-if="preTest.submitted" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 px-3 py-1 rounded-full">
+                            ก่อนเรียน: <strong>{{ preTest.score }}/10</strong>
+                        </span>
+                        <span class="bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 px-3 py-1 rounded-full">
+                            ปฏิบัติการ Lab: <strong>{{ practiceScore }}/100 คะแนน</strong>
+                        </span>
+                        <span v-if="postTest.submitted" class="bg-purple-500/20 border border-purple-400/40 text-purple-200 px-3 py-1 rounded-full">
+                            หลังเรียน: <strong>{{ postTest.score }}/20</strong>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="bg-slate-950/50 border-t border-white/10">
+                <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 py-2">
+                        <button @click="activeTab = 'pretest'"
+                                :class="activeTab === 'pretest' ? 'bg-blue-600 text-white shadow-lg ring-2 ring-cyan-300' : 'text-blue-200 hover:bg-white/10 hover:text-white'"
+                                class="flex items-center justify-center space-x-2 py-3 px-3 rounded-xl font-medium text-xs sm:text-sm transition-all">
+                            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">1</span>
+                            <span>แบบทดสอบก่อนเรียน (10 ข้อ)</span>
+                            <i v-if="preTest.submitted" class="fa-solid fa-circle-check text-emerald-300"></i>
+                        </button>
+
+                        <button @click="activeTab = 'lesson'"
+                                :class="activeTab === 'lesson' ? 'bg-blue-600 text-white shadow-lg ring-2 ring-cyan-300' : 'text-blue-200 hover:bg-white/10 hover:text-white'"
+                                class="flex items-center justify-center space-x-2 py-3 px-3 rounded-xl font-medium text-xs sm:text-sm transition-all">
+                            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">2</span>
+                            <span>เนื้อหาบทเรียน (5 บท + ภาพ)</span>
+                        </button>
+
+                        <button @click="activeTab = 'practice'"
+                                :class="activeTab === 'practice' ? 'bg-blue-600 text-white shadow-lg ring-2 ring-cyan-300' : 'text-blue-200 hover:bg-white/10 hover:text-white'"
+                                class="flex items-center justify-center space-x-2 py-3 px-3 rounded-xl font-medium text-xs sm:text-sm transition-all">
+                            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">3</span>
+                            <span>ปฏิบัติการจำลอง 20 Lab (100 คะแนน)</span>
+                        </button>
+
+                        <button @click="activeTab = 'posttest'"
+                                :class="activeTab === 'posttest' ? 'bg-blue-600 text-white shadow-lg ring-2 ring-cyan-300' : 'text-blue-200 hover:bg-white/10 hover:text-white'"
+                                class="flex items-center justify-center space-x-2 py-3 px-3 rounded-xl font-medium text-xs sm:text-sm transition-all">
+                            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">4</span>
+                            <span>แบบทดสอบหลังเรียน (20 ข้อ)</span>
+                            <i v-if="postTest.submitted" class="fa-solid fa-award text-amber-300"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+            <!-- =====================================================================
+                 TAB 1: แบบทดสอบก่อนเรียน (PRE-TEST 10 ข้อ) + ลงทะเบียนผู้เรียน
+                 ===================================================================== -->
+            <section v-if="activeTab === 'pretest'" class="space-y-6">
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+                    <div class="inline-flex items-center space-x-2 text-xs font-bold text-blue-700 bg-blue-100 px-3 py-1 rounded-full mb-2">
+                        <i class="fa-solid fa-user-pen"></i><span>ขั้นที่ 1: ลงทะเบียนผู้เรียน</span>
+                    </div>
+                    <div v-if="!student.registered" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อ-นามสกุล</label>
+                            <input v-model.trim="student.name" type="text" placeholder="เช่น สมชาย ใจดี" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ชั้น/ห้อง</label>
+                            <input v-model.trim="student.classRoom" type="text" placeholder="เช่น ม.4/2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">เลขที่</label>
+                            <input v-model.trim="student.number" type="text" placeholder="เช่น 12" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="md:col-span-4">
+                            <button @click="registerStudent" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl shadow text-sm">
+                                <i class="fa-solid fa-floppy-disk mr-2"></i>บันทึกข้อมูลผู้เรียน
+                            </button>
+                        </div>
+                    </div>
+                    <div v-else class="text-sm text-emerald-700 font-semibold">
+                        <i class="fa-solid fa-circle-check mr-1"></i>ลงทะเบียนแล้ว: {{ student.name }} ชั้น {{ student.classRoom }} เลขที่ {{ student.number }}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+                    <div class="inline-flex items-center space-x-2 text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full mb-2">
+                        <i class="fa-solid fa-pen-to-square"></i><span>ขั้นที่ 2: แบบทดสอบก่อนเรียน</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">แบบทดสอบก่อนเรียน (Pre-test) จำนวน 10 ข้อ</h2>
+                    <p v-if="preTest.submitted" class="mt-2 text-lg font-bold text-amber-700">คะแนนของคุณ: {{ preTest.score }} / 10</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div v-for="(q, index) in preTestQuestions" :key="q.id" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm">{{ index + 1 }}</span>
+                            <div class="flex-1">
+                                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">ตัวชี้วัด {{ q.indicator }}</span>
+                                <h3 class="text-base sm:text-lg font-semibold text-slate-800 my-3">{{ q.question }}</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <label v-for="(opt, oIdx) in q.options" :key="oIdx"
+                                           :class="[
+                                               preTest.answers[index] === oIdx ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' : 'border-slate-200 hover:bg-slate-50',
+                                               preTest.submitted && oIdx === q.answer ? '!border-emerald-500 !bg-emerald-50' : '',
+                                               preTest.submitted && preTest.answers[index] === oIdx && oIdx !== q.answer ? '!border-red-500 !bg-red-50' : ''
+                                           ]"
+                                           class="flex items-center p-3.5 rounded-xl border cursor-pointer transition select-none">
+                                        <input type="radio" :name="'pre-' + q.id" :value="oIdx" v-model="preTest.answers[index]" :disabled="preTest.submitted" class="hidden">
+                                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0"
+                                              :class="preTest.answers[index] === oIdx ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'">{{ ['ก', 'ข', 'ค', 'ง'][oIdx] }}</span>
+                                        <span class="text-sm text-slate-700 font-medium">{{ opt }}</span>
+                                    </label>
+                                </div>
+                                <div v-if="preTest.submitted" class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+                                    <span class="font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>เฉลย:</span> {{ q.explanation }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-4 pb-8">
+                        <button v-if="!preTest.submitted" @click="submitPreTest"
+                                class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold px-8 py-4 rounded-2xl shadow-xl transition">
+                            <i class="fa-solid fa-paper-plane mr-2"></i>ส่งคำตอบแบบทดสอบก่อนเรียน
+                        </button>
+                        <button v-else @click="activeTab = 'lesson'; activeChapter = 0"
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-4 rounded-2xl shadow-xl transition">
+                            ไปเรียนเนื้อหาบทเรียน <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 TAB 2: เนื้อหาบทเรียน (5 บท)
+                 ===================================================================== -->
+            <section v-if="activeTab === 'lesson'" class="space-y-6">
+                <div class="bg-white rounded-2xl p-3 shadow-md border border-slate-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                        <button v-for="(ch, i) in chapters" :key="i" @click="activeChapter = i"
+                                :class="activeChapter === i ? 'bg-blue-600 text-white shadow ring-2 ring-blue-300' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                                class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
+                            บทที่ {{ i + 1 }}: {{ ch.shortTitle }}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-6">
+
+                    <!-- บทที่ 1 -->
+                    <div v-if="activeChapter === 0" class="space-y-5">
+                        <h2 class="text-2xl font-bold text-slate-900">บทที่ 1: อุปกรณ์สื่อสารเครือข่าย</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><b>Modem / ONU</b> แปลงสัญญาณจากสายของ ISP (ไฟเบอร์/โทรศัพท์) เป็นสัญญาณดิจิทัลสำหรับเครือข่ายภายใน</div>
+                            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200"><b>Router (Layer 3)</b> เชื่อมต่างเครือข่ายด้วย IP Address, ทำ NAT, หาเส้นทาง และมักทำหน้าที่ DHCP Server</div>
+                            <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200"><b>Switch (Layer 2)</b> เรียนรู้ MAC Address แล้วส่งเฟรมไปยังพอร์ตปลายทางเท่านั้น แยก Collision Domain ทุกพอร์ต</div>
+                            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200"><b>Hub</b> ส่งข้อมูลออกทุกพอร์ต (Half-Duplex) เครื่องทั้งหมดอยู่ใน Collision Domain เดียว จึงช้าและชนกันง่าย</div>
+                            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 md:col-span-2"><b>Access Point</b> เปลี่ยนสัญญาณสายเป็นคลื่นวิทยุ Wi-Fi ให้อุปกรณ์ไร้สาย</div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <span class="text-sm font-bold text-slate-800">จำลองเส้นทางแพ็กเก็ต:</span>
+                                <button @click="packetSimMode = 'local'" :class="packetSimMode === 'local' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-300 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold">PC-A → PC-B (ในวง LAN)</button>
+                                <button @click="packetSimMode = 'internet'" :class="packetSimMode === 'internet' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'" class="px-3 py-1.5 rounded-lg text-xs font-bold">PC-A → Internet</button>
+                            </div>
+                            <svg viewBox="0 0 700 190" class="w-full h-auto">
+                                <g font-size="12" font-weight="bold" text-anchor="middle">
+                                    <rect x="10" y="20" width="90" height="45" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="55" y="48" fill="#1e40af">PC-A</text>
+                                    <rect x="10" y="115" width="90" height="45" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="55" y="143" fill="#1e40af">PC-B</text>
+                                    <rect x="220" y="65" width="100" height="50" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="270" y="95" fill="#3730a3">Switch</text>
+                                    <rect x="400" y="65" width="100" height="50" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="450" y="95" fill="#065f46">Router</text>
+                                    <rect x="590" y="65" width="100" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="640" y="95" fill="#0369a1">Internet</text>
+                                </g>
+                                <line x1="100" y1="42" x2="220" y2="85" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="100" y1="138" x2="220" y2="98" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="320" y1="90" x2="400" y2="90" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="500" y1="90" x2="590" y2="90" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="100" y1="42" x2="220" y2="85" stroke="#4f46e5" stroke-width="4" class="animate-packet"/>
+                                <g v-if="packetSimMode === 'local'">
+                                    <line x1="100" y1="138" x2="220" y2="98" stroke="#4f46e5" stroke-width="4" class="animate-packet"/>
+                                </g>
+                                <g v-else>
+                                    <line x1="320" y1="90" x2="400" y2="90" stroke="#059669" stroke-width="4" class="animate-packet"/>
+                                    <line x1="500" y1="90" x2="590" y2="90" stroke="#0284c7" stroke-width="4" class="animate-packet"/>
+                                </g>
+                            </svg>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-2">
+                                {{ packetSimMode === 'local' ? 'Switch อ่าน MAC Address แล้วส่งตรงไป PC-B โดยไม่ผ่าน Router' : 'ปลายทางอยู่นอกวง LAN แพ็กเก็ตจึงถูกส่งไปที่ Default Gateway (Router) เพื่อออกอินเทอร์เน็ต' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- บทที่ 2 -->
+                    <div v-if="activeChapter === 1" class="space-y-5">
+                        <h2 class="text-2xl font-bold text-slate-900">บทที่ 2: ประเภทเครือข่ายและสายสัญญาณ</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+                                <thead class="bg-slate-100 text-slate-700"><tr><th class="p-2 text-left">ประเภท</th><th class="p-2 text-left">ขอบเขต</th><th class="p-2 text-left">ตัวอย่าง</th></tr></thead>
+                                <tbody>
+                                    <tr class="border-t"><td class="p-2 font-bold">PAN</td><td class="p-2">ส่วนบุคคล ไม่กี่เมตร</td><td class="p-2">Bluetooth หูฟัง</td></tr>
+                                    <tr class="border-t"><td class="p-2 font-bold">LAN / WLAN</td><td class="p-2">ภายในห้อง/อาคาร</td><td class="p-2">ห้องคอมพิวเตอร์โรงเรียน</td></tr>
+                                    <tr class="border-t"><td class="p-2 font-bold">MAN</td><td class="p-2">ระดับเมือง</td><td class="p-2">เครือข่ายเคเบิลเมือง</td></tr>
+                                    <tr class="border-t"><td class="p-2 font-bold">WAN</td><td class="p-2">กว้างข้ามเมือง/ประเทศ</td><td class="p-2">อินเทอร์เน็ต</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><b>สาย UTP (Cat5e/Cat6)</b> หัว RJ45 ระยะสูงสุด 100 เมตรต่อช่วง ราคาถูก ติดตั้งง่าย</div>
+                            <div class="p-4 rounded-xl bg-purple-50 border border-purple-200"><b>Fiber Optic</b> ส่งด้วยแสง ไกลหลายกิโลเมตร ไม่ถูกรบกวนจาก EMI</div>
+                            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 md:col-span-2"><b>Wi-Fi:</b> 2.4 GHz ไกลกว่าแต่แออัด / 5 GHz เร็วกว่ารบกวนน้อยกว่า ควรเข้ารหัส WPA2-AES หรือ WPA3 (ไม่ใช้ WEP)</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-2xl p-4">
+                            <div class="text-xs text-cyan-300 font-bold mb-2">ลำดับสี T568B (พิน 1 → 8)</div>
+                            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center text-[11px] font-semibold">
+                                <div v-for="(w, i) in t568bPalette" :key="w.id" class="bg-slate-800 rounded-lg p-2 border border-slate-700 text-white">
+                                    <div class="w-full h-5 rounded mb-1 border border-white/30" :style="{ background: w.swatch }"></div>
+                                    P{{ i + 1 }}<br>{{ w.name }}
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-3">พิน 1-2 (Tx) และพิน 3-6 (Rx) คือคู่หลักของ Ethernet 10/100 Mbps</p>
+                        </div>
+                    </div>
+
+                    <!-- บทที่ 3 -->
+                    <div v-if="activeChapter === 2" class="space-y-5">
+                        <h2 class="text-2xl font-bold text-slate-900">บทที่ 3: กำหนดค่า IP Address และ DNS</h2>
+                        <ul class="list-disc pl-6 text-sm space-y-1 text-slate-700">
+                            <li><b>IPv4</b> ยาว 32 บิต แบ่ง 4 Octet ค่า 0-255 เช่น 192.168.1.10</li>
+                            <li><b>Subnet Mask</b> แยก Network ID กับ Host ID (255.255.255.0 = /24 รองรับ 254 โฮสต์)</li>
+                            <li><b>Default Gateway</b> คือประตูออกนอกวง LAN (Router) ต้องอยู่วงเดียวกับเครื่อง</li>
+                            <li><b>DNS</b> แปลงชื่อโดเมนเป็น IP (เช่น 8.8.8.8 ของ Google, 1.1.1.1 ของ Cloudflare)</li>
+                            <li><b>DHCP</b> แจก IP/Mask/Gateway/DNS อัตโนมัติ ถ้าติดต่อไม่ได้เครื่องจะได้ 169.254.x.x (APIPA)</li>
+                        </ul>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                            <h3 class="font-bold text-slate-800 text-sm">ลองกำหนดค่า (โจทย์: วง 192.168.10.0/24, Router = 192.168.10.1)</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <label>IP Address<input v-model.trim="ipSim.ip" class="font-mono-code mt-1 w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="192.168.10.25"></label>
+                                <label>Subnet Mask<input v-model.trim="ipSim.mask" class="font-mono-code mt-1 w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="255.255.255.0"></label>
+                                <label>Default Gateway<input v-model.trim="ipSim.gateway" class="font-mono-code mt-1 w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="192.168.10.1"></label>
+                                <label>DNS Server<input v-model.trim="ipSim.dns" class="font-mono-code mt-1 w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="8.8.8.8"></label>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button @click="validateIPSim" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs">ตรวจสอบ</button>
+                                <button @click="autoFillValidIP" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">เติมค่าตัวอย่างที่ถูกต้อง</button>
+                            </div>
+                            <p v-if="ipSim.result" class="text-sm font-semibold" :class="ipSim.valid ? 'text-emerald-700' : 'text-amber-700'">{{ ipSim.result }}</p>
+                        </div>
+                    </div>
+
+                    <!-- บทที่ 4 -->
+                    <div v-if="activeChapter === 3" class="space-y-5">
+                        <h2 class="text-2xl font-bold text-slate-900">บทที่ 4: ทดสอบเครือข่ายด้วย Ping และ CMD</h2>
+                        <p class="text-sm text-slate-700">ลำดับตรวจปัญหา: <b>127.0.0.1</b> (ตัวเอง) → <b>Gateway</b> → <b>8.8.8.8</b> (อินเทอร์เน็ต) → <b>ชื่อโดเมน</b> (DNS)</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button @click="runCmdSim('ipconfig')" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-semibold">ipconfig /all</button>
+                            <button @click="runCmdSim('ping_loopback')" class="bg-blue-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">ping 127.0.0.1</button>
+                            <button @click="runCmdSim('ping_gateway')" class="bg-indigo-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">ping Gateway</button>
+                            <button @click="runCmdSim('ping_dns')" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">ping 8.8.8.8</button>
+                            <button @click="runCmdSim('ping_timeout')" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">Request timed out</button>
+                            <button @click="runCmdSim('ping_unreachable')" class="bg-rose-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">Host unreachable</button>
+                        </div>
+                        <pre class="bg-slate-950 text-emerald-400 font-mono-code text-xs sm:text-sm p-5 rounded-2xl overflow-x-auto whitespace-pre-wrap min-h-[200px]">{{ cmdOutput }}</pre>
+                    </div>
+
+                    <!-- บทที่ 5 -->
+                    <div v-if="activeChapter === 4" class="space-y-5">
+                        <h2 class="text-2xl font-bold text-slate-900">บทที่ 5: Web Browser และเครื่องมือออนไลน์</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200"><b>HTTPS + แม่กุญแจ</b> ข้อมูลถูกเข้ารหัสด้วย TLS ตรวจชื่อโดเมนให้ถูกต้องก่อนกรอกรหัสผ่านเสมอ (ระวัง Phishing)</div>
+                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><b>อีเมล</b> รับด้วย IMAP (พอร์ต 993) เพื่อซิงค์หลายอุปกรณ์ ส่งด้วย SMTP (465/587)</div>
+                            <div class="p-4 rounded-xl bg-purple-50 border border-purple-200"><b>Cloud Storage</b> แชร์ตามสิทธิ์ที่จำเป็นเท่านั้น (Least Privilege) Viewer / Commenter / Editor และใช้ Version History ย้อนไฟล์ได้</div>
+                            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><b>ความปลอดภัย</b> ใช้ 2FA, ใช้ VPN เมื่ออยู่บน Wi-Fi สาธารณะ และ Sign Out ทุกครั้งบนเครื่องสาธารณะ</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <button @click="activeChapter--" :disabled="activeChapter === 0" :class="activeChapter === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-200'" class="bg-white border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm">
+                            <i class="fa-solid fa-arrow-left mr-1"></i>บทก่อนหน้า
+                        </button>
+                        <button v-if="activeChapter < chapters.length - 1" @click="activeChapter++" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-sm">
+                            บทถัดไป <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                        <button v-else @click="activeTab = 'practice'" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-sm">
+                            ไปทำปฏิบัติการ 20 Lab <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- =====================================================================
+                 TAB 3: ห้องปฏิบัติการจำลองสถานการณ์จริง 20 LABS (100 คะแนน)
+                 ===================================================================== -->
+            <section v-if="activeTab === 'practice'" class="space-y-6">
+                <!-- Lab Dashboard Header -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center space-x-2 bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs font-bold mb-2">
+                                <i class="fa-solid fa-terminal"></i>
+                                <span>Hands-on Network Simulator • ไม่ใช่ข้อสอบตัวเลือก (ลงมือปฏิบัติจริงเหมือนหน้างาน)</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-slate-900">
+                                ห้องปฏิบัติการจำลองระบบเครือข่าย (20 Labs • เต็ม 100 คะแนน)
+                            </h2>
+                            <p class="text-sm text-slate-600 mt-1">
+                                ฝึกปฏิบัติการเข้าหัวสาย RJ45, เชื่อมต่อพอร์ตอุปกรณ์, ตั้งค่า Windows IPv4, ใช้คำสั่ง CMD จริง และแก้ปัญหาหน้างาน (ข้อละ 5 คะแนน)
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div>
+                                <div class="text-xs text-slate-500 font-medium">ผ่านการทดสอบแล้ว</div>
+                                <div class="text-xl font-bold text-indigo-700">{{ practicePassedCount }} / 20 Labs</div>
+                            </div>
+                            <div class="h-8 w-px bg-slate-300 hidden sm:block"></div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-medium">คะแนนปฏิบัติการรวม</div>
+                                <div class="text-2xl font-bold text-emerald-600">{{ practiceScore }} <span class="text-xs text-slate-500">/ 100</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lab Navigator Grid (1 to 20) -->
+                    <div class="mt-6 pt-5 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">เลือกหมายเลขปฏิบัติการ (Lab 1-10: ระดับกลาง | Lab 11-20: ระดับยาก)</span>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> ผ่านแล้ว</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> กำลังทำ</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span> ยังไม่ผ่าน</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                            <button v-for="n in 20" :key="n"
+                                    @click="currentLab = n"
+                                    :class="[
+                                        currentLab === n ? 'ring-2 ring-offset-2 ring-indigo-600 scale-105' : '',
+                                        labStatus[n].passed ? 'bg-emerald-500 text-white border-emerald-600' :
+                                        (currentLab === n ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200')
+                                    ]"
+                                    class="py-2 px-1 rounded-xl border font-bold text-xs sm:text-sm transition flex flex-col items-center justify-center">
+                                <span>Lab {{ n }}</span>
+                                <span class="text-[9px] font-normal opacity-90">{{ n <= 10 ? 'กลาง' : 'ยาก' }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Lab Workspace Card -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                    <!-- Lab Title Bar -->
+                    <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <span class="px-3 py-1 rounded-lg font-bold text-xs uppercase"
+                                  :class="currentLab <= 10 ? 'bg-amber-500 text-slate-950' : 'bg-rose-600 text-white'">
+                                {{ currentLab <= 10 ? 'ระดับกลาง (Medium)' : 'ระดับยาก (Hard)' }}
+                            </span>
+                            <h3 class="text-base sm:text-lg font-bold">
+                                ปฏิบัติการที่ {{ currentLab }}: {{ labMeta[currentLab].title }}
+                            </h3>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span v-if="labStatus[currentLab].passed" class="bg-emerald-500/20 border border-emerald-400 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold">
+                                <i class="fa-solid fa-circle-check mr-1"></i>ผ่านปฏิบัติการ (+5 คะแนน)
+                            </span>
+                            <span v-else class="bg-slate-800 text-slate-300 px-3 py-1 rounded-full text-xs">
+                                5 คะแนน
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Scenario Description -->
+                    <div class="p-6 bg-blue-50/60 border-b border-blue-100">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-blue-950">โจทย์สถานการณ์หน้างาน (Lab Mission):</h4>
+                                <p class="text-sm text-slate-700 mt-1 leading-relaxed">{{ labMeta[currentLab].mission }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===============================================================
+                         SIMULATOR WORKSPACE AREA (20 REALISTIC LABS)
+                         =============================================================== -->
+                    <div class="p-6 sm:p-8">
+
+                        <!-- LAB 1: เรียงสีสายแลนมาตรฐาน T568B -->
+                        <div v-if="currentLab === 1" class="space-y-6">
+                            <div class="bg-slate-900 rounded-2xl p-6 text-white">
+                                <div class="text-xs text-cyan-300 font-semibold mb-3">1. คลิกเลือกสีสายทองแดงตามลำดับ พิน 1 → พิน 8 (มาตรฐาน T568B)</div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <button v-for="wire in t568bPalette" :key="wire.id"
+                                            @click="addWireToPin(wire)"
+                                            :disabled="lab1.pins.includes(wire.id)"
+                                            :class="lab1.pins.includes(wire.id) ? 'opacity-30 cursor-not-allowed' : 'hover:scale-105 cursor-pointer'"
+                                            class="flex items-center space-x-2 bg-slate-800 border border-slate-600 px-3 py-2 rounded-xl text-xs font-semibold transition">
+                                        <span class="w-4 h-4 rounded-full border border-white/40" :style="{ background: wire.swatch }"></span>
+                                        <span>{{ wire.name }}</span>
+                                    </button>
+                                    <button @click="lab1.pins = []" class="bg-rose-600/80 hover:bg-rose-600 text-white px-3 py-2 rounded-xl text-xs font-semibold ml-auto">
+                                        <i class="fa-solid fa-rotate-left mr-1"></i>ล้างสายใหม่
+                                    </button>
+                                </div>
+
+                                <!-- Visual RJ45 Connector Plug -->
+                                <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 overflow-x-auto">
+                                    <div class="text-center text-xs text-slate-400 mb-3">หัวเชื่อมต่อ RJ45 (หันด้านเขี้ยวล็อกลงด้านล่าง • พิน 1 อยู่ซ้ายสุด)</div>
+                                    <svg viewBox="0 0 640 200" class="w-full max-w-2xl mx-auto h-auto">
+                                        <defs>
+                                            <pattern id="stripe-wo" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#f97316"/></pattern>
+                                            <pattern id="stripe-wg" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#16a34a"/></pattern>
+                                            <pattern id="stripe-wb" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#2563eb"/></pattern>
+                                            <pattern id="stripe-wbr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#78350f"/></pattern>
+                                        </defs>
+                                        <!-- Plug Shell -->
+                                        <rect x="140" y="15" width="360" height="125" rx="16" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+                                        <rect x="160" y="25" width="320" height="30" rx="4" fill="#fbbf24" opacity="0.85"/>
+                                        <text x="320" y="45" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold">หน้าสัมผัสทองเหลือง RJ45 (Pin 1 - Pin 8)</text>
+
+                                        <!-- 8 Wire Slots -->
+                                        <g v-for="idx in 8" :key="idx">
+                                            <rect :x="168 + (idx-1)*39" y="60" width="28" height="120" rx="4"
+                                                  :fill="getPinWireColor(idx-1)" stroke="#cbd5e1" stroke-width="1.5"/>
+                                            <text :x="182 + (idx-1)*39" y="194" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">P{{ idx }}</text>
+                                        </g>
+                                    </svg>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 text-xs">
+                                        <div v-for="idx in 8" :key="idx" class="bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                                            <span class="text-slate-400">Pin {{ idx }}:</span>
+                                            <span class="font-semibold text-cyan-300">{{ getPinWireName(idx-1) }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button @click="verifyLab1" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-plug-circle-check mr-2"></i>ทดสอบย้ำหัว RJ45 ด้วย Cable Tester
+                            </button>
+                        </div>
+
+                        <!-- LAB 2: เชื่อมต่อสายพอร์ตอุปกรณ์เครือข่าย (WAN vs LAN Wiring) -->
+                        <div v-if="currentLab === 2" class="space-y-6">
+                            <div class="bg-slate-900 rounded-2xl p-6 text-white">
+                                <p class="text-xs text-cyan-300 mb-4">เลือกสายสัญญาณให้ตรงกับพอร์ตของอุปกรณ์แต่ละจุด เพื่อเชื่อมต่ออินเทอร์เน็ตจาก ISP ไปยัง PC-1 และ PC-2:</p>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                                        <div class="text-xs font-bold text-amber-400 mb-1">จุดที่ 1: สายจาก Modem (ONU)</div>
+                                        <div class="text-xs text-slate-300 mb-3">ต้องเสียบเข้าพอร์ตใดของ Wireless Router?</div>
+                                        <select v-model="lab2.link1" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white">
+                                            <option value="">-- เลือกพอร์ตเชื่อมต่อ --</option>
+                                            <option value="wan">พอร์ต WAN (สีฟ้า / Internet Port)</option>
+                                            <option value="lan1">พอร์ต LAN 1 (สีเหลือง)</option>
+                                            <option value="usb">พอร์ต USB Printer</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                                        <div class="text-xs font-bold text-emerald-400 mb-1">จุดที่ 2: เชื่อม Router ไปยัง Switch 24-Port</div>
+                                        <div class="text-xs text-slate-300 mb-3">ต้องต่อจากพอร์ตใดของ Router ไปยัง Switch?</div>
+                                        <select v-model="lab2.link2" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white">
+                                            <option value="">-- เลือกพอร์ตเชื่อมต่อ --</option>
+                                            <option value="wan_to_sw">พอร์ต WAN ของ Router → Switch</option>
+                                            <option value="lan_to_sw">พอร์ต LAN ของ Router → Uplink Port Switch</option>
+                                            <option value="console">พอร์ต Console Serial → Switch</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                                        <div class="text-xs font-bold text-blue-400 mb-1">จุดที่ 3: เชื่อม Switch ไปยังการ์ดแลน PC-1</div>
+                                        <div class="text-xs text-slate-300 mb-3">ต้องใช้สายสัญญาณชนิดใดเชื่อมต่อ?</div>
+                                        <select v-model="lab2.link3" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white">
+                                            <option value="">-- เลือกสายสัญญาณ --</option>
+                                            <option value="utp_rj45">สาย UTP Cat6 หัว RJ45 เสียบพอร์ต Access Switch</option>
+                                            <option value="rj11">สายโทรศัพท์ 2 เส้น หัว RJ11</option>
+                                            <option value="hdmi">สาย HDMI 2.1</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Live Status Visual -->
+                                <div class="mt-5 p-4 bg-slate-950 rounded-xl border border-slate-800 flex flex-wrap items-center justify-around gap-3 text-xs">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full" :class="lab2.link1 === 'wan' ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-red-500'"></span>
+                                        <span>WAN Link LED</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full" :class="lab2.link2 === 'lan_to_sw' ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-red-500'"></span>
+                                        <span>Switch Trunk LED</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full" :class="lab2.link3 === 'utp_rj45' ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-red-500'"></span>
+                                        <span>PC-1 NIC Link LED</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button @click="verifyLab2" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-check-double mr-2"></i>ตรวจสอบการเชื่อมต่อสายสัญญาณ
+                            </button>
+                        </div>
+
+                        <!-- LAB 3: เลือกติดตั้งอุปกรณ์สื่อสารตามจุดในผังอาคาร -->
+                        <div v-if="currentLab === 3" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="border-2 border-amber-300 bg-amber-50/50 rounded-2xl p-4">
+                                    <span class="text-xs font-bold bg-amber-500 text-white px-2.5 py-0.5 rounded-full">จุดติดตั้ง A (ห้อง Server หลัก)</span>
+                                    <p class="text-xs text-slate-700 mt-2 mb-3">รับสายไฟเบอร์ออปติก (FTTH) จากผู้ให้บริการ ISP เพื่อแปลงสัญญาณแสงเป็นดิจิทัล</p>
+                                    <select v-model="lab3.slotA" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                                        <option value="">-- เลือกอุปกรณ์ติดตั้งจุด A --</option>
+                                        <option value="modem">Modem / ONU (Optical Network Unit)</option>
+                                        <option value="hub">Unmanaged Hub 8-Port</option>
+                                        <option value="ap">Wireless Access Point</option>
+                                    </select>
+                                </div>
+
+                                <div class="border-2 border-emerald-300 bg-emerald-50/50 rounded-2xl p-4">
+                                    <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">จุดติดตั้ง B (จุดแจก IP และหาเส้นทาง)</span>
+                                    <p class="text-xs text-slate-700 mt-2 mb-3">ทำหน้าที่แจก IP อัตโนมัติ (DHCP), แปลง IP (NAT) และหาเส้นทางออกอินเทอร์เน็ต</p>
+                                    <select v-model="lab3.slotB" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                                        <option value="">-- เลือกอุปกรณ์ติดตั้งจุด B --</option>
+                                        <option value="switch">Unmanaged Switch Layer 2</option>
+                                        <option value="router">Router (Layer 3 Gateway)</option>
+                                        <option value="repeater">Repeater</option>
+                                    </select>
+                                </div>
+
+                                <div class="border-2 border-blue-300 bg-blue-50/50 rounded-2xl p-4">
+                                    <span class="text-xs font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">จุดติดตั้ง C (ห้องปฏิบัติการคอมฯ 30 เครื่อง)</span>
+                                    <p class="text-xs text-slate-700 mt-2 mb-3">กระจายสาย UTP ให้เครื่อง PC 30 เครื่องส่งข้อมูลตาม MAC Address โดยไม่ชนกัน</p>
+                                    <select v-model="lab3.slotC" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                                        <option value="">-- เลือกอุปกรณ์ติดตั้งจุด C --</option>
+                                        <option value="hub">Ethernet Hub</option>
+                                        <option value="switch">Gigabit Switch (Layer 2)</option>
+                                        <option value="modem">ADSL Modem</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button @click="verifyLab3" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-sitemap mr-2"></i>ตรวจสอบการออกแบบและติดตั้งอุปกรณ์
+                            </button>
+                        </div>
+
+                        <!-- LAB 4, 5, 6, 7, 8, 15, 17: WINDOWS TCP/IPv4 PROPERTIES SIMULATOR -->
+                        <div v-if="[4, 5, 6, 7, 8, 15, 17].includes(currentLab)" class="space-y-6">
+                            <!-- Context Visual Info if needed -->
+                            <div v-if="currentLab === 7" class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs sm:text-sm text-rose-900">
+                                <strong><i class="fa-solid fa-triangle-exclamation mr-1"></i>สถานะเครือข่ายปัจจุบัน:</strong>
+                                Router Gateway = <code>192.168.1.1</code> | เครื่อง PC-A = <code>192.168.1.10</code> |
+                                <span class="underline font-bold">เครื่อง PC-B (เครื่องนี้) ตั้งค่าซ้ำกับ PC-A อยู่!</span> (จงเปลี่ยนเลขท้าย IP ของ PC-B ให้อยู่ในวงเดียวกันและไม่ชนกับ 1 หรือ 10)
+                            </div>
+
+                            <div v-if="currentLab === 15" class="bg-slate-900 text-emerald-400 font-mono-code text-xs p-4 rounded-xl">
+                                <div>C:\Users\Student> ping 8.8.8.8  -->  Reply from 8.8.8.8: bytes=32 time=14ms TTL=117 (ออกเน็ตได้!)</div>
+                                <div class="text-rose-400 mt-1">C:\Users\Student> ping www.moe.go.th  -->  Ping request could not find host www.moe.go.th.</div>
+                                <div class="text-amber-300 mt-1">* ตรวจสอบพบว่าช่อง Preferred DNS server ด้านล่างใส่ IP ผิดอยู่ จงแก้ไขเป็น Public DNS (8.8.8.8 หรือ 1.1.1.1)</div>
+                            </div>
+
+                            <div v-if="currentLab === 17" class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-xs sm:text-sm text-indigo-950">
+                                <strong>ข้อมูลระบบเครือข่ายองค์กร:</strong> เครื่อง PC-1 มี IP <code>10.10.1.5</code> ต้องการเชื่อมต่อกับ Server IP <code>10.10.2.5</code> ซึ่งอยู่ในเครือข่าย Class B Subnet (/16) แต่ปัจจุบัน Subnet Mask ตั้งผิดเป็น <code>255.255.255.0</code> (/24) ทำให้มองเห็นเป็นคนละวงเครือข่าย จงแก้ไข Subnet Mask ให้ถูกต้อง!
+                            </div>
+
+                            <!-- Authentic Windows IPv4 Dialog Box -->
+                            <div class="max-w-lg mx-auto bg-[#f0f0f0] border-2 border-slate-400 rounded-xl shadow-xl overflow-hidden text-slate-800">
+                                <div class="bg-gradient-to-r from-blue-700 to-blue-600 text-white px-4 py-2 text-xs font-semibold flex items-center justify-between">
+                                    <span>Internet Protocol Version 4 (TCP/IPv4) Properties</span>
+                                    <i class="fa-brands fa-windows"></i>
+                                </div>
+                                <div class="p-5 space-y-4 text-xs sm:text-sm">
+                                    <p class="text-xs text-slate-600">You can get IP settings assigned automatically if your network supports this capability. Otherwise, you need to ask your network administrator for the appropriate IP settings.</p>
+
+                                    <!-- Radio Options -->
+                                    <div class="space-y-2 bg-white p-3.5 rounded-lg border border-slate-300">
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" value="dhcp" v-model="winNetForm.ipMode" class="text-blue-600">
+                                            <span class="font-medium">Obtain an IP address automatically (DHCP)</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" value="static" v-model="winNetForm.ipMode" class="text-blue-600">
+                                            <span class="font-medium">Use the following IP address:</span>
+                                        </label>
+
+                                        <div class="pl-6 space-y-2.5 pt-2" :class="winNetForm.ipMode === 'dhcp' ? 'opacity-40 pointer-events-none' : ''">
+                                            <div class="grid grid-cols-2 items-center gap-2">
+                                                <label class="text-xs font-medium">IP address:</label>
+                                                <input v-model.trim="winNetForm.ip" type="text" placeholder="xxx.xxx.xxx.xxx"
+                                                       class="font-mono-code bg-white border border-slate-400 rounded px-2.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                            </div>
+                                            <div class="grid grid-cols-2 items-center gap-2">
+                                                <label class="text-xs font-medium">Subnet mask:</label>
+                                                <input v-model.trim="winNetForm.mask" type="text" placeholder="255.255.255.0"
+                                                       class="font-mono-code bg-white border border-slate-400 rounded px-2.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                            </div>
+                                            <div class="grid grid-cols-2 items-center gap-2">
+                                                <label class="text-xs font-medium">Default gateway:</label>
+                                                <input v-model.trim="winNetForm.gateway" type="text" placeholder="xxx.xxx.xxx.1"
+                                                       class="font-mono-code bg-white border border-slate-400 rounded px-2.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- DNS Radio Options -->
+                                    <div class="space-y-2 bg-white p-3.5 rounded-lg border border-slate-300">
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" value="auto" v-model="winNetForm.dnsMode" :disabled="winNetForm.ipMode === 'static'" class="text-blue-600">
+                                            <span class="font-medium">Obtain DNS server address automatically</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" value="manual" v-model="winNetForm.dnsMode" class="text-blue-600">
+                                            <span class="font-medium">Use the following DNS server addresses:</span>
+                                        </label>
+
+                                        <div class="pl-6 space-y-2.5 pt-2" :class="winNetForm.dnsMode === 'auto' ? 'opacity-40 pointer-events-none' : ''">
+                                            <div class="grid grid-cols-2 items-center gap-2">
+                                                <label class="text-xs font-medium">Preferred DNS server:</label>
+                                                <input v-model.trim="winNetForm.dns1" type="text" placeholder="8.8.8.8"
+                                                       class="font-mono-code bg-white border border-slate-400 rounded px-2.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                            </div>
+                                            <div class="grid grid-cols-2 items-center gap-2">
+                                                <label class="text-xs font-medium">Alternate DNS server:</label>
+                                                <input v-model.trim="winNetForm.dns2" type="text" placeholder="(ไม่บังคับ)"
+                                                       class="font-mono-code bg-white border border-slate-400 rounded px-2.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-end space-x-2 pt-2">
+                                        <button @click="verifyWinNetLab" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-lg shadow text-xs">
+                                            OK (บันทึกและตรวจสอบค่า)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- LAB 9, 10, 11, 12, 13: LIVE INTERACTIVE COMMAND PROMPT TERMINAL -->
+                        <div v-if="[9, 10, 11, 12, 13].includes(currentLab)" class="space-y-4">
+                            <div class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
+                                <div class="bg-slate-800 px-4 py-2.5 flex items-center justify-between border-b border-slate-700">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fa-solid fa-terminal text-emerald-400 text-xs"></i>
+                                        <span class="text-xs font-mono-code text-slate-200">Administrator: Command Prompt (cmd.exe)</span>
+                                    </div>
+                                    <button @click="labCmdHistory = ''" class="text-xs text-slate-400 hover:text-white">Clear Screen (cls)</button>
+                                </div>
+
+                                <!-- Terminal Screen -->
+                                <div class="p-5 font-mono-code text-xs sm:text-sm text-slate-200 min-h-[220px] max-h-[340px] overflow-y-auto space-y-2">
+                                    <div class="text-slate-400">Microsoft Windows [Version 10.0.22631.4169]</div>
+                                    <div class="text-slate-400 mb-3">(c) Microsoft Corporation. All rights reserved.</div>
+                                    <div v-if="labCmdHistory" class="whitespace-pre-line text-emerald-400 leading-relaxed">{{ labCmdHistory }}</div>
+
+                                    <!-- Live Command Input Line -->
+                                    <form @submit.prevent="executeLabCommand" class="flex items-center space-x-2 pt-2">
+                                        <span class="text-cyan-400 font-bold flex-shrink-0">C:\Users\Student&gt;</span>
+                                        <input v-model="labCmdInput" type="text" placeholder="พิมพ์คำสั่งที่นี่ แล้วกด Enter..."
+                                               class="w-full bg-transparent text-white font-mono-code outline-none border-b border-slate-700 focus:border-cyan-400 py-1">
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold flex-shrink-0">
+                                            Run
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                <i class="fa-solid fa-keyboard mr-1"></i>คำแนะนำ: พิมพ์คำสั่งให้ถูกต้องตามมาตรฐาน Windows Command Prompt (ตัวพิมพ์เล็กหรือใหญ่ก็ได้) แล้วกด Enter หรือปุ่ม Run
+                            </p>
+                        </div>
+
+                        <!-- LAB 14: วิเคราะห์ผล CMD และซ่อมจุดเสียบนแผนภาพ -->
+                        <div v-if="currentLab === 14" class="space-y-6">
+                            <div class="bg-slate-950 text-emerald-400 font-mono-code text-xs p-4 rounded-xl border border-slate-700 space-y-1">
+                                <div class="text-slate-400">--- ผลการตรวจสอบของช่างเทคนิค ---</div>
+                                <div>C:\> ping 127.0.0.1  -->  <span class="text-emerald-300">Reply from 127.0.0.1: time&lt;1ms (ปกติ)</span></div>
+                                <div>C:\> ping 192.168.1.1 --> <span class="text-emerald-300">Reply from 192.168.1.1: time=2ms (ปกติ)</span></div>
+                                <div>C:\> ping 8.8.8.8     --> <span class="text-rose-400 font-bold">Request timed out. (100% loss)</span></div>
+                            </div>
+
+                            <div class="bg-slate-100 border border-slate-300 rounded-2xl p-5">
+                                <h4 class="text-sm font-bold text-slate-800 mb-3">คลิกเลือก "จุดที่เกิดปัญหา (Point of Failure)" บนแผนภาพด้านล่างเพื่อซ่อมแซม:</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <button @click="lab14SelectedFault = 'nic'"
+                                            :class="lab14SelectedFault === 'nic' ? 'ring-4 ring-blue-500 bg-blue-50 border-blue-600' : 'bg-white border-slate-300'"
+                                            class="p-4 rounded-xl border-2 text-center transition">
+                                        <i class="fa-solid fa-computer text-2xl text-blue-600 mb-2"></i>
+                                        <div class="font-bold text-sm">จุดที่ 1: การ์ดแลนเครื่อง PC</div>
+                                        <div class="text-xs text-slate-500 mt-1">ระหว่าง PC กับ Switch</div>
+                                    </button>
+
+                                    <button @click="lab14SelectedFault = 'gateway'"
+                                            :class="lab14SelectedFault === 'gateway' ? 'ring-4 ring-blue-500 bg-blue-50 border-blue-600' : 'bg-white border-slate-300'"
+                                            class="p-4 rounded-xl border-2 text-center transition">
+                                        <i class="fa-solid fa-server text-2xl text-indigo-600 mb-2"></i>
+                                        <div class="font-bold text-sm">จุดที่ 2: สาย LAN ไป Router</div>
+                                        <div class="text-xs text-slate-500 mt-1">ระหว่าง Switch กับ 192.168.1.1</div>
+                                    </button>
+
+                                    <button @click="lab14SelectedFault = 'wan_isp'"
+                                            :class="lab14SelectedFault === 'wan_isp' ? 'ring-4 ring-blue-500 bg-blue-50 border-blue-600' : 'bg-white border-slate-300'"
+                                            class="p-4 rounded-xl border-2 text-center transition">
+                                        <i class="fa-solid fa-cloud-bolt text-2xl text-rose-600 mb-2"></i>
+                                        <div class="font-bold text-sm">จุดที่ 3: ลิงก์ WAN ออก ISP</div>
+                                        <div class="text-xs text-slate-500 mt-1">ระหว่าง Router กับอินเทอร์เน็ต</div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button @click="verifyLab14" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-wrench mr-2"></i>ยืนยันจุดเสียและสั่งรีสตาร์ทลิงก์
+                            </button>
+                        </div>
+
+                        <!-- LAB 16: ซ่อมสาย LAN หลุด (Network Cable Unplugged) -->
+                        <div v-if="currentLab === 16" class="space-y-6">
+                            <div class="bg-slate-100 border border-slate-300 rounded-2xl p-5">
+                                <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-300 mb-5">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
+                                             :class="lab16CablePlugged ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'">
+                                            <i class="fa-solid fa-ethernet"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-sm text-slate-900">Ethernet (Realtek PCIe GbE Family Controller)</div>
+                                            <div class="text-xs font-semibold" :class="lab16CablePlugged ? 'text-emerald-600' : 'text-rose-600'">
+                                                {{ lab16CablePlugged ? '✅ Connected (1.0 Gbps) - เชื่อมต่อสายสัญญาณสมบูรณ์' : '❌ Network cable unplugged (ไม่พบสัญญาณสายแลน)' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Interactive Cable Plug Visual -->
+                                <div class="bg-slate-900 rounded-xl p-6 text-center text-white">
+                                    <p class="text-xs text-slate-300 mb-4">ตรวจสอบจุดเชื่อมต่อหลังเครื่อง PC-04 และพอร์ต Switch #08:</p>
+                                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                                        <div class="bg-slate-800 px-5 py-3 rounded-xl border border-slate-600">
+                                            <div class="text-xs text-slate-400">พอร์ตหลังเครื่อง PC-04</div>
+                                            <div class="font-bold text-sm mt-1">RJ45 NIC Port</div>
+                                        </div>
+
+                                        <button @click="lab16CablePlugged = !lab16CablePlugged"
+                                                :class="lab16CablePlugged ? 'bg-emerald-600 border-emerald-400' : 'bg-rose-600 border-rose-400 animate-pulse'"
+                                                class="px-5 py-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex items-center space-x-2">
+                                            <i class="fa-solid fa-plug"></i>
+                                            <span>{{ lab16CablePlugged ? 'เสียบหัว RJ45 แน่นสนิทแล้ว (ไฟเขียวติด)' : 'คลิกเพื่อเสียบสาย UTP เข้าพอร์ต Switch #08' }}</span>
+                                        </button>
+
+                                        <div class="bg-slate-800 px-5 py-3 rounded-xl border border-slate-600">
+                                            <div class="text-xs text-slate-400">ตู้ Rack ห้องปฏิบัติการ</div>
+                                            <div class="font-bold text-sm mt-1">Switch Port #08</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button @click="verifyLab16" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-circle-check mr-2"></i>ตรวจสอบสถานะการเชื่อมต่อ
+                            </button>
+                        </div>
+
+                        <!-- LAB 18: ตรวจสอบความปลอดภัยเว็บไซต์ (Browser Address Bar Inspection) -->
+                        <div v-if="currentLab === 18" class="space-y-6">
+                            <p class="text-xs sm:text-sm text-slate-700">คลิกเลือก <strong>เฉพาะเว็บไซต์ที่ปลอดภัย (HTTPS และชื่อโดเมนถูกต้อง)</strong> และ <strong>กดบล็อกเว็บปลอม (Phishing / HTTP)</strong> ให้ครบทั้ง 3 แท็บ:</p>
+
+                            <div class="space-y-3">
+                                <div v-for="(site, idx) in lab18Sites" :key="idx"
+                                     class="p-4 rounded-2xl border-2 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                     :class="site.action === 'trust' ? 'border-emerald-400 bg-emerald-50/50' : (site.action === 'block' ? 'border-rose-400 bg-rose-50/50' : 'border-slate-200 bg-slate-50')">
+                                    <div class="flex items-center space-x-3 bg-white px-4 py-2.5 rounded-xl border border-slate-300 flex-1 font-mono-code text-xs sm:text-sm">
+                                        <i :class="site.https ? 'fa-solid fa-lock text-emerald-600' : 'fa-solid fa-triangle-exclamation text-rose-500'"></i>
+                                        <span class="truncate">{{ site.url }}</span>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button @click="site.action = 'trust'"
+                                                :class="site.action === 'trust' ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-700 border border-emerald-300'"
+                                                class="px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                            <i class="fa-solid fa-shield-halved mr-1"></i>เชื่อถือได้ (เข้าใช้งาน)
+                                        </button>
+                                        <button @click="site.action = 'block'"
+                                                :class="site.action === 'block' ? 'bg-rose-600 text-white' : 'bg-white text-rose-700 border border-rose-300'"
+                                                class="px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                            <i class="fa-solid fa-ban mr-1"></i>บล็อก (ไม่ปลอดภัย)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button @click="verifyLab18" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-user-shield mr-2"></i>ตรวจสอบการคัดกรองเว็บไซต์
+                            </button>
+                        </div>
+
+                        <!-- LAB 19: ตั้งค่า Email Client (IMAP / SMTP SSL) -->
+                        <div v-if="currentLab === 19" class="space-y-6">
+                            <div class="max-w-xl mx-auto bg-slate-50 border border-slate-300 rounded-2xl p-5 space-y-4">
+                                <h4 class="font-bold text-slate-900 text-sm border-b border-slate-200 pb-2">
+                                    <i class="fa-solid fa-envelope-circle-check text-blue-600 mr-2"></i>Mail Client Account Configuration (ซิงค์เมลหลายอุปกรณ์)
+                                </h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">1. โปรโตคอลรับอีเมล (Incoming):</label>
+                                        <select v-model="lab19.inProto" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                                            <option value="">-- เลือกโปรโตคอล --</option>
+                                            <option value="IMAP">IMAP (ซิงค์ข้ามอุปกรณ์)</option>
+                                            <option value="POP3">POP3 (โหลดลงเครื่องเดียว)</option>
+                                            <option value="HTTP">HTTP</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">2. พอร์ต Incoming SSL/TLS:</label>
+                                        <select v-model="lab19.inPort" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                                            <option value="">-- เลือกหมายเลขพอร์ต --</option>
+                                            <option value="993">Port 993 (IMAP over SSL)</option>
+                                            <option value="80">Port 80</option>
+                                            <option value="21">Port 21</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">3. โปรโตคอลส่งอีเมล (Outgoing):</label>
+                                        <select v-model="lab19.outProto" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                                            <option value="">-- เลือกโปรโตคอล --</option>
+                                            <option value="SMTP">SMTP</option>
+                                            <option value="DHCP">DHCP</option>
+                                            <option value="SNMP">SNMP</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-700 mb-1">4. พอร์ต Outgoing SSL/TLS:</label>
+                                        <select v-model="lab19.outPort" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                                            <option value="">-- เลือกหมายเลขพอร์ต --</option>
+                                            <option value="465">Port 465 / 587 (SMTP Secure)</option>
+                                            <option value="23">Port 23 (Telnet)</option>
+                                            <option value="53">Port 53 (DNS)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button @click="verifyLab19" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-paper-plane mr-2"></i>ทดสอบการเชื่อมต่อ Mail Server
+                            </button>
+                        </div>
+
+                        <!-- LAB 20: กำหนดสิทธิ์การแชร์ไฟล์บน Cloud Storage -->
+                        <div v-if="currentLab === 20" class="space-y-6">
+                            <div class="max-w-xl mx-auto bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-md space-y-4">
+                                <div class="flex items-center space-x-2 border-b border-slate-200 pb-3">
+                                    <i class="fa-brands fa-google-drive text-2xl text-blue-600"></i>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">Share "โครงงานเครือข่ายดิจิทัล_กลุ่ม1.docx"</h4>
+                                        <p class="text-xs text-slate-500">กำหนดสิทธิ์ตามหลักความปลอดภัย (Least Privilege)</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3 text-xs sm:text-sm">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                        <div>
+                                            <div class="font-bold text-slate-800">1. สมาชิกในกลุ่ม (team_group1@school.ac.th)</div>
+                                            <div class="text-xs text-slate-500">ต้องการให้ช่วยพิมพ์และแก้ไขเนื้อหาในไฟล์ได้</div>
+                                        </div>
+                                        <select v-model="lab20.teamRole" class="border border-slate-300 rounded-lg px-3 py-1.5 font-semibold bg-white text-xs">
+                                            <option value="">-- เลือกสิทธิ์ --</option>
+                                            <option value="viewer">Viewer (อ่านอย่างเดียว)</option>
+                                            <option value="commenter">Commenter (แสดงความคิดเห็น)</option>
+                                            <option value="editor">Editor (แก้ไขไฟล์ได้)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                        <div>
+                                            <div class="font-bold text-slate-800">2. บุคคลทั่วไปที่มีลิงก์ (Anyone with the link)</div>
+                                            <div class="text-xs text-slate-500">ต้องการให้เปิดอ่านผลงานได้อย่างเดียว ห้ามแก้ไข</div>
+                                        </div>
+                                        <select v-model="lab20.publicRole" class="border border-slate-300 rounded-lg px-3 py-1.5 font-semibold bg-white text-xs">
+                                            <option value="">-- เลือกสิทธิ์ --</option>
+                                            <option value="viewer">Viewer (อ่านอย่างเดียว)</option>
+                                            <option value="editor">Editor (แก้ไขไฟล์ได้)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button @click="verifyLab20" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                                <i class="fa-solid fa-share-nodes mr-2"></i>บันทึกการตั้งค่าสิทธิ์ Cloud Storage
+                            </button>
+                        </div>
+
+                        <!-- ===============================================================
+                             FEEDBACK & AUTO-GRADER EXPLANATION BOX
+                             =============================================================== -->
+                        <div v-if="labStatus[currentLab].feedback"
+                             class="mt-6 p-4 rounded-2xl border-2 text-xs sm:text-sm leading-relaxed"
+                             :class="labStatus[currentLab].passed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'">
+                            <div class="font-bold flex items-center mb-1">
+                                <i :class="labStatus[currentLab].passed ? 'fa-solid fa-circle-check text-emerald-600' : 'fa-solid fa-circle-exclamation text-amber-600'" class="mr-2 text-base"></i>
+                                <span>{{ labStatus[currentLab].passed ? 'ผลการตรวจสอบ: ผ่านปฏิบัติการสมบูรณ์ (+5 คะแนน)' : 'ผลการตรวจสอบ: ยังไม่ผ่าน (สามารถปรับแก้แล้วกดตรวจใหม่ได้)' }}</span>
+                            </div>
+                            <p>{{ labStatus[currentLab].feedback }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Prev / Next Lab Navigation Footer -->
+                    <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+                        <button @click="currentLab > 1 && (currentLab--)"
+                                :disabled="currentLab === 1"
+                                :class="currentLab === 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-200'"
+                                class="bg-white border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>Lab ก่อนหน้า</span>
+                        </button>
+
+                        <span class="text-xs font-semibold text-slate-500">Lab {{ currentLab }} จาก 20</span>
+
+                        <button v-if="currentLab < 20" @click="currentLab++"
+                                class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center space-x-2">
+                            <span>Lab ถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button v-else @click="activeTab = 'posttest'"
+                                class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center space-x-2">
+                            <span>ไปทำแบบทดสอบหลังเรียน</span>
+                            <i class="fa-solid fa-award"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 TAB 4: แบบทดสอบหลังเรียน (POST-TEST 20 ข้อ) & เกียรติบัตรออนไลน์
+                 ===================================================================== -->
+            <section v-if="activeTab === 'posttest'" class="space-y-6">
+                <!-- Header Card -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 text-xs font-bold text-purple-700 bg-purple-100 px-3 py-1 rounded-full mb-2">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>แบบทดสอบวัดผลสัมฤทธิ์หลังเรียน (ครบทั้ง 5 ตัวชี้วัด)</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900">แบบทดสอบหลังเรียน (Post-test) จำนวน 20 ข้อ</h2>
+                        <p class="text-sm text-slate-600 mt-1">ผู้เข้าสอบ: <strong>{{ student.name || 'ยังไม่ได้ลงทะเบียนชื่อ (กรุณากรอกในแท็บที่ 1)' }}</strong></p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 block">ตอบแล้ว</span>
+                        <span class="text-2xl font-bold text-purple-700">{{ postTestAnsweredCount }} / 20 ข้อ</span>
+                    </div>
+                </div>
+
+                <!-- Post-test Result & Comparison Dashboard + Certificate -->
+                <div v-if="postTest.submitted" class="space-y-6">
+                    <!-- Score Comparison Card -->
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border-2 border-purple-300">
+                        <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center">
+                            <i class="fa-solid fa-chart-line text-purple-600 mr-2.5"></i>สรุปผลการประเมินและเปรียบเทียบความก้าวหน้าทางการเรียน
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+                                <span class="text-xs font-semibold text-slate-500">คะแนนก่อนเรียน (Pre-test)</span>
+                                <div class="text-3xl font-bold text-slate-800 mt-1">
+                                    {{ preTest.submitted ? preTest.score : '-' }} <span class="text-sm font-normal text-slate-500">/ 10</span>
+                                </div>
+                                <span class="text-xs text-blue-600 font-medium">{{ preTest.submitted ? (preTest.score * 10) + '%' : 'ไม่ได้ทำก่อนเรียน' }}</span>
+                            </div>
+
+                            <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 text-center">
+                                <span class="text-xs font-semibold text-purple-700">คะแนนหลังเรียน (Post-test)</span>
+                                <div class="text-3xl font-bold text-purple-800 mt-1">
+                                    {{ postTest.score }} <span class="text-sm font-normal text-purple-500">/ 20</span>
+                                </div>
+                                <span class="text-xs text-purple-700 font-bold">{{ (postTest.score / 20 * 100).toFixed(0) }}%</span>
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+                                <span class="text-xs font-semibold text-emerald-700">ความก้าวหน้า (เทียบสัดส่วน %)</span>
+                                <div class="text-3xl font-bold text-emerald-700 mt-1">
+                                    {{ learningGainText }}
+                                </div>
+                                <span class="text-xs text-emerald-600">เทียบกับพื้นฐานก่อนเรียน</span>
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+                                <span class="text-xs font-semibold text-amber-700">ระดับผลการประเมิน</span>
+                                <div class="text-2xl font-bold text-amber-800 mt-2">
+                                    {{ evaluationGrade.label }}
+                                </div>
+                                <span class="text-xs text-amber-700">{{ evaluationGrade.desc }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Online Certificate Preview -->
+                        <div id="certificate-area" class="relative bg-gradient-to-br from-amber-50 via-white to-blue-50 border-8 border-double border-amber-500 rounded-2xl p-6 sm:p-10 text-center shadow-xl">
+                            <!-- Corner Ornaments -->
+                            <div class="text-amber-600 text-3xl mb-2">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold tracking-widest text-blue-900 uppercase">เกียรติบัตรออนไลน์ (Certificate of Achievement)</div>
+                            <h4 class="text-xl sm:text-3xl font-bold text-slate-900 mt-2">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</h4>
+
+                            <div class="my-5 py-2 border-b-2 border-dashed border-amber-400 max-w-xl mx-auto">
+                                <p class="text-2xl sm:text-3xl font-bold text-blue-800">{{ student.name || 'ผู้เรียนระบบเครือข่ายดิจิทัล' }}</p>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1" v-if="student.classRoom">
+                                    ชั้น {{ student.classRoom }} เลขที่ {{ student.number }}
+                                </p>
+                            </div>
+
+                            <p class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed">
+                                ได้ผ่านการเรียนรู้และทดสอบวัดผลสัมฤทธิ์ทางการเรียน <strong>หน่วยการเรียนรู้ที่ 3: กำหนดค่าและเชื่อมต่อระบบเครือข่ายดิจิทัล</strong>
+                                ได้คะแนนทดสอบหลังเรียน <strong>{{ postTest.score }} คะแนน จาก 20 คะแนน ({{ (postTest.score / 20 * 100).toFixed(0) }}%)</strong>
+                                อยู่ในระดับ <strong>"{{ evaluationGrade.label }}"</strong>
+                            </p>
+
+                            <div class="mt-8 flex flex-col sm:flex-row items-center justify-around gap-6 pt-4">
+                                <div class="text-center">
+                                    <div class="text-xs text-slate-500">วันที่ออกเกียรติบัตร</div>
+                                    <div class="text-sm font-semibold text-slate-800 mt-1">{{ currentDateThai }}</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="font-bold text-blue-900 text-base sm:text-lg italic">อนุสรณ์ บุญเจริญปัญญา</div>
+                                    <div class="border-t border-slate-400 w-48 mx-auto my-1"></div>
+                                    <div class="text-xs sm:text-sm font-bold text-slate-800">(ครูอนุสรณ์ บุญเจริญปัญญา)</div>
+                                    <div class="text-xs text-slate-500">ครูผู้สอน / ผู้พัฒนาสื่อการเรียนรู้</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
+                            <button @click="printCertificate" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center space-x-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>พิมพ์ / บันทึกเกียรติบัตร (PDF)</span>
+                            </button>
+                            <button @click="showPostTestReview = !showPostTestReview" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 py-3 rounded-xl shadow transition flex items-center space-x-2">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span>{{ showPostTestReview ? 'ซ่อนเฉลยละเอียดรายข้อ' : 'ดูเฉลยละเอียดรายข้อ (20 ข้อ)' }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-test Questions List (Visible before submit OR when reviewing) -->
+                <div v-if="!postTest.submitted || showPostTestReview" class="space-y-4">
+                    <div v-for="(q, index) in postTestQuestions" :key="q.id"
+                         class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-sm">
+                                {{ index + 1 }}
+                            </span>
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                                        ตัวชี้วัด {{ q.indicator }}
+                                    </span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-semibold text-slate-800 mb-3">{{ q.question }}</h3>
+
+                                <!-- Optional SVG Visual -->
+                                <div v-if="q.visual" class="my-4 p-4 bg-slate-50 rounded-xl border border-slate-200 flex justify-center overflow-x-auto" v-html="q.visual"></div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <label v-for="(opt, oIdx) in q.options" :key="oIdx"
+                                           :class="[
+                                               postTest.answers[index] === oIdx ? 'border-purple-600 bg-purple-50 ring-2 ring-purple-200' : 'border-slate-200 hover:bg-slate-50',
+                                               postTest.submitted && oIdx === q.answer ? '!border-emerald-500 !bg-emerald-50' : '',
+                                               postTest.submitted && postTest.answers[index] === oIdx && oIdx !== q.answer ? '!border-red-500 !bg-red-50' : ''
+                                           ]"
+                                           class="flex items-center p-3.5 rounded-xl border cursor-pointer transition select-none">
+                                        <input type="radio" :name="'post-' + q.id" :value="oIdx" v-model="postTest.answers[index]" :disabled="postTest.submitted" class="hidden">
+                                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0"
+                                              :class="postTest.answers[index] === oIdx ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-700'">
+                                            {{ ['ก', 'ข', 'ค', 'ง'][oIdx] }}
+                                        </span>
+                                        <span class="text-sm text-slate-700 font-medium">{{ opt }}</span>
+                                    </label>
+                                </div>
+
+                                <div v-if="postTest.submitted" class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+                                    <span class="font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>เฉลย:</span> {{ q.explanation }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Post-test Button -->
+                    <div v-if="!postTest.submitted" class="flex justify-center pt-4 pb-8">
+                        <button @click="submitPostTest"
+                                class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-xl transition transform hover:-translate-y-0.5 flex items-center space-x-3">
+                            <i class="fa-solid fa-award"></i>
+                            <span>ส่งคำตอบแบบทดสอบหลังเรียน (20 ข้อ)</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <div class="text-white font-bold text-base">หน่วยการเรียนรู้ที่ 3: กำหนดค่าและเชื่อมต่อระบบเครือข่ายดิจิทัล</div>
+                    <div class="text-xs text-slate-400 mt-0.5">สื่อการสอนดิจิทัลเพื่อพัฒนาทักษะสมรรถนะด้านเทคโนโลยีดิจิทัลและเครือข่ายคอมพิวเตอร์</div>
+                </div>
+                <div class="bg-slate-800/90 border border-slate-700 px-4 py-2.5 rounded-xl text-center sm:text-right">
+                    <div class="text-xs text-cyan-400 font-medium">สงวนลิขสิทธิ์สื่อการสอน</div>
+                    <div class="text-sm font-bold text-white">จัดทำโดย ครูอนุสรณ์ บุญเจริญปัญญา</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, computed, watch } = Vue;
+
+        createApp({
+            setup() {
+                // Navigation & Toast State
+                const activeTab = ref('pretest');
+                const activeChapter = ref(0);
+                const packetSimMode = ref('internet');
+                const currentLab = ref(1);
+                const showPostTestReview = ref(false);
+const toast = reactive({ show: false, type: 'info', title: '', message: '' });
+                let toastTimer = null;
+                // =====================================================================
+                // INTERACTIVE HANDS-ON LABS (20 LABS = 100 คะแนน)
+                // =====================================================================
+                const labMeta = {
+                    1: { title: 'การเข้าหัวสาย UTP RJ45 มาตรฐาน T568B', mission: 'คลิกเลือกสีสายทองแดงทั้ง 8 เส้นเรียงตามมาตรฐานสากล T568B (พิน 1 ถึง พิน 8) เพื่อสร้างสายแลนแบบตรง (Straight-Through)' },
+                    2: { title: 'การเชื่อมต่อพอร์ตอุปกรณ์เครือข่าย (WAN vs LAN Wiring)', mission: 'เลือกพอร์ตเชื่อมต่อและสายสัญญาณให้ถูกต้องตั้งแต่ Modem (ONU) → Router → Switch → PC-1' },
+                    3: { title: 'การเลือกติดตั้งอุปกรณ์สื่อสารตามจุดในผังอาคาร', mission: 'เลือกอุปกรณ์เครือข่ายที่เหมาะสมกับหน้าที่การทำงานทั้ง 3 จุดในผังอาคารสำนักงาน' },
+                    4: { title: 'กำหนดค่า Static IPv4 เครื่องลูกข่าย (วง 192.168.1.0/24)', mission: 'ตั้งค่า Windows TCP/IPv4 Properties แบบ Static: IP = 192.168.1.50, Subnet = 255.255.255.0, Gateway = 192.168.1.1 และ Preferred DNS = 8.8.8.8' },
+                    5: { title: 'กำหนดค่า IPv4 เครื่องที่ 2 พร้อม Primary & Secondary DNS', mission: 'ตั้งค่า Static IP: IP = 192.168.10.25, Subnet = 255.255.255.0, Gateway = 192.168.10.1, Preferred DNS = 1.1.1.1 และ Alternate DNS = 1.0.0.1' },
+                    6: { title: 'ตั้งค่าให้เครื่องรับหมายเลข IP และ DNS อัตโนมัติ (DHCP)', mission: 'ปรับค่าหน้าต่าง TCP/IPv4 Properties ให้รับ IP Address และ DNS Server จากเราท์เตอร์โดยอัตโนมัติ' },
+                    7: { title: 'แก้ไขปัญหาหมายเลข IP ชนกัน (IP Address Conflict)', mission: 'เครื่อง PC-A ใช้ 192.168.1.10 อยู่แล้ว จงแก้ไข IP ของเครื่องนี้ให้อยู่ในวง 192.168.1.x โดยไม่ชนกับ Router (192.168.1.1) และไม่ชนกับ PC-A' },
+                    8: { title: 'แก้ไขปัญหา Default Gateway ผิดวงเครือข่าย', mission: 'เครื่องมี IP 172.16.5.20 (Subnet 255.255.255.0) แต่ Gateway ใส่ผิดเป็น 192.168.1.1 จงแก้ไข Gateway เป็น 172.16.5.1 เพื่อให้ออกอินเทอร์เน็ตได้' },
+                    9: { title: 'ใช้คำสั่ง CMD ตรวจสอบหมายเลข IP ของเครื่องตนเอง', mission: 'พิมพ์คำสั่งใน Command Prompt เพื่อดูหมายเลข IPv4 Address, Subnet Mask และ Default Gateway ของเครื่องตนเอง' },
+                    10: { title: 'ใช้คำสั่ง CMD ตรวจสอบค่า MAC Address และ DNS Server', mission: 'พิมพ์คำสั่งใน Command Prompt เพื่อแสดงข้อมูลเชิงลึกทั้งหมด รวมถึง Physical Address (MAC) และ DNS Servers' },
+                    11: { title: 'ทดสอบการเชื่อมต่อถึง Router Gateway ด้วยคำสั่ง Ping', mission: 'พิมพ์คำสั่งทดสอบส่งแพ็กเก็ตไปยัง Default Gateway (192.168.1.1) ในหน้าจอ Command Prompt' },
+                    12: { title: 'ทดสอบการเชื่อมต่อออกสู่อินเทอร์เน็ตด้วย IP สาธารณะ', mission: 'พิมพ์คำสั่งทดสอบเชื่อมต่อออกสู่อินเทอร์เน็ตภายนอกไปยัง Google Public DNS (8.8.8.8)' },
+                    13: { title: 'ทดสอบการทำงานของระบบแปลงชื่อโดเมน (DNS Resolution)', mission: 'พิมพ์คำสั่งทดสอบแปลงชื่อโดเมน www.google.com (ใช้คำสั่ง ping www.google.com หรือ nslookup google.com)' },
+                    14: { title: 'วิเคราะห์ผลลัพธ์ CMD เพื่อระบุจุดที่เกิดปัญหา', mission: 'จากผลลัพธ์ CMD ที่ Ping 192.168.1.1 ได้ แต่ Ping 8.8.8.8 เกิด Request timed out จงวิเคราะห์และเลือกจุดที่เสียบนแผนภาพ' },
+                    15: { title: 'แก้ปัญหาเข้าเว็บด้วยชื่อไม่ได้ (DNS Misconfiguration)', mission: 'เครื่อง Ping 8.8.8.8 ได้ปกติ แต่เปิดเว็บไม่ได้เพราะช่อง Preferred DNS ใส่ผิดเป็น 192.168.99.99 จงแก้ไขเป็น 8.8.8.8 หรือ 1.1.1.1' },
+                    16: { title: 'แก้ไขสถานะ Network Cable Unplugged', mission: 'การ์ดแลนขึ้นกากบาทสีแดงไม่พบสัญญาณสาย จงตรวจสอบและเสียบสาย UTP เข้ากับพอร์ต Switch #08 ให้ไฟเขียวติด' },
+                    17: { title: 'แก้ไขปัญหา Subnet Mask ผิดวง (/24 vs /16)', mission: 'PC-1 (10.10.1.5) ต้องการสื่อสารกับ Server (10.10.2.5) ในเครือข่าย /16 จงแก้ไข Subnet Mask จาก 255.255.255.0 เป็น 255.255.0.0' },
+                    18: { title: 'ตรวจสอบความปลอดภัยเว็บไซต์และคัดกรอง Phishing URL', mission: 'ตรวจสอบแถบ Address Bar ของทั้ง 3 เว็บไซต์ เลือกเชื่อถือเฉพาะเว็บที่ใช้ HTTPS และชื่อโดเมนถูกต้อง พร้อมบล็อกเว็บปลอม' },
+                    19: { title: 'ตั้งค่าโปรโตคอลรับ-ส่งอีเมล (IMAP & SMTP SSL)', mission: 'ตั้งค่า Mail Client ให้ซิงค์อีเมลข้ามหลายอุปกรณ์ได้อย่างปลอดภัย (Incoming: IMAP Port 993, Outgoing: SMTP Port 465/587)' },
+                    20: { title: 'กำหนดสิทธิ์การแชร์ไฟล์บน Cloud Storage (Least Privilege)', mission: 'ตั้งค่าแชร์ไฟล์รายงานกลุ่มให้เพื่อนในกลุ่มแก้ไขได้ (Editor) และเปิดลิงก์ให้บุคคลภายนอกดูได้อย่างเดียว (Viewer)' }
+                };
+
+                const labStatus = reactive({});
+                for (let i = 1; i <= 20; i++) {
+                    labStatus[i] = { passed: false, feedback: '' };
+                }
+
+                // Lab 1 State (T568B)
+                const t568bPalette = [
+                    { id: 'wo', name: 'ขาว-ส้ม', swatch: 'repeating-linear-gradient(45deg, #fff, #fff 4px, #f97316 4px, #f97316 8px)' },
+                    { id: 'o',  name: 'ส้ม', swatch: '#f97316' },
+                    { id: 'wg', name: 'ขาว-เขียว', swatch: 'repeating-linear-gradient(45deg, #fff, #fff 4px, #16a34a 4px, #16a34a 8px)' },
+                    { id: 'b',  name: 'น้ำเงิน', swatch: '#2563eb' },
+                    { id: 'wb', name: 'ขาว-น้ำเงิน', swatch: 'repeating-linear-gradient(45deg, #fff, #fff 4px, #2563eb 4px, #2563eb 8px)' },
+                    { id: 'g',  name: 'เขียว', swatch: '#16a34a' },
+                    { id: 'wbr', name: 'ขาว-น้ำตาล', swatch: 'repeating-linear-gradient(45deg, #fff, #fff 4px, #78350f 4px, #78350f 8px)' },
+                    { id: 'br', name: 'น้ำตาล', swatch: '#78350f' }
+                ];
+                const lab1 = reactive({ pins: [] });
+                function addWireToPin(wire) {
+                    if (lab1.pins.length < 8 && !lab1.pins.includes(wire.id)) {
+                        lab1.pins.push(wire.id);
+                    }
+                }
+                function getPinWireColor(idx) {
+                    const id = lab1.pins[idx];
+                    if (!id) return '#1e293b';
+                    const found = t568bPalette.find(w => w.id === id);
+                    return found ? (found.swatch.startsWith('#') ? found.swatch : `url(#stripe-${found.id})`) : '#1e293b';
+                }
+                function getPinWireName(idx) {
+                    const id = lab1.pins[idx];
+                    if (!id) return 'ว่าง';
+                    const found = t568bPalette.find(w => w.id === id);
+                    return found ? found.name : 'ว่าง';
+                }
+                function verifyLab1() {
+                    const target = ['wo', 'o', 'wg', 'b', 'wb', 'g', 'wbr', 'br'];
+                    if (lab1.pins.length < 8) {
+                        labStatus[1].passed = false;
+                        labStatus[1].feedback = 'ยังใส่สายทองแดงไม่ครบทั้ง 8 พิน กรุณาเลือกสีสายให้ครบทั้ง 8 ช่องก่อนครับ';
+                        return;
+                    }
+                    const isMatch = target.every((val, index) => val === lab1.pins[index]);
+                    if (isMatch) {
+                        labStatus[1].passed = true;
+                        labStatus[1].feedback = 'Cable Tester แสดงไฟวิ่ง 1-2-3-4-5-6-7-8 ครบทุกเส้น! ลำดับสี ขาว-ส้ม, ส้ม, ขาว-เขียว, น้ำเงิน, ขาว-น้ำเงิน, เขียว, ขาว-น้ำตาล, น้ำตาล ถูกต้องตามมาตรฐาน T568B';
+                    } else {
+                        labStatus[1].passed = false;
+                        labStatus[1].feedback = 'ลำดับสีสายยังไม่ตรงตามมาตรฐาน T568B (คำใบ้: คู่สีส้มอยู่พิน 1-2, ขาว-เขียวพิน 3, คู่สีน้ำเงินอยู่ตรงกลางพิน 4-5, เขียวพิน 6 และคู่สีน้ำตาลอยู่พิน 7-8)';
+                    }
+                }
+
+                // Lab 2 State
+                const lab2 = reactive({ link1: '', link2: '', link3: '' });
+                function verifyLab2() {
+                    if (lab2.link1 === 'wan' && lab2.link2 === 'lan_to_sw' && lab2.link3 === 'utp_rj45') {
+                        labStatus[2].passed = true;
+                        labStatus[2].feedback = 'ไฟสถานะ Link LED ติดสีเขียวครบทั้ง 3 จุด! สายจาก Modem ต้องเข้าพอร์ต WAN ของ Router ส่วนพอร์ต LAN ของ Router จะกระจายสัญญาณไปยัง Switch และ PC';
+                    } else {
+                        labStatus[2].passed = false;
+                        labStatus[2].feedback = 'การเชื่อมต่อพอร์ตยังไม่ถูกต้อง ตรวจสอบให้แน่ใจว่าสายจาก Modem เสียบเข้าพอร์ต WAN (สีฟ้า) และพอร์ต LAN ของ Router เชื่อมต่อไปยัง Switch ด้วยสาย UTP RJ45';
+                    }
+                }
+
+                // Lab 3 State
+                const lab3 = reactive({ slotA: '', slotB: '', slotC: '' });
+                function verifyLab3() {
+                    if (lab3.slotA === 'modem' && lab3.slotB === 'router' && lab3.slotC === 'switch') {
+                        labStatus[3].passed = true;
+                        labStatus[3].feedback = 'ติดตั้งอุปกรณ์ถูกต้องทั้ง 3 จุด! Modem/ONU แปลงสัญญาณจาก ISP → Router ทำหน้าที่หาเส้นทางและแจก DHCP → Switch กระจายสายให้เครื่อง PC 30 เครื่องในห้องแล็บ';
+                    } else {
+                        labStatus[3].passed = false;
+                        labStatus[3].feedback = 'มีจุดติดตั้งอุปกรณ์ไม่ตรงตามหน้าที่: จุด A แปลงสัญญาณไฟเบอร์ ISP (Modem/ONU), จุด B แจก IP/หาเส้นทาง (Router) และจุด C กระจายสายตาม MAC Address (Switch)';
+                    }
+                }
+
+                // Windows Network Form State (Shared across Labs 4, 5, 6, 7, 8, 15, 17 with auto-presets)
+                const winNetForm = reactive({
+                    ipMode: 'static',
+                    ip: '',
+                    mask: '',
+                    gateway: '',
+                    dnsMode: 'manual',
+                    dns1: '',
+                    dns2: ''
+                });
+
+                // Watch currentLab to load realistic pre-filled troubleshooting scenarios
+                watch(currentLab, (newLab) => {
+                    if (newLab === 4 || newLab === 5) {
+                        winNetForm.ipMode = 'static';
+                        winNetForm.ip = '';
+                        winNetForm.mask = '';
+                        winNetForm.gateway = '';
+                        winNetForm.dnsMode = 'manual';
+                        winNetForm.dns1 = '';
+                        winNetForm.dns2 = '';
+                    } else if (newLab === 6) {
+                        winNetForm.ipMode = 'static';
+                        winNetForm.ip = '192.168.1.99';
+                        winNetForm.mask = '255.255.255.0';
+                        winNetForm.gateway = '192.168.1.1';
+                        winNetForm.dnsMode = 'manual';
+                        winNetForm.dns1 = '8.8.8.8';
+                        winNetForm.dns2 = '';
+                    } else if (newLab === 7) {
+                        winNetForm.ipMode = 'static';
+                        winNetForm.ip = '192.168.1.10'; // Conflicting IP
+                        winNetForm.mask = '255.255.255.0';
+                        winNetForm.gateway = '192.168.1.1';
+                        winNetForm.dnsMode = 'manual';
+                        winNetForm.dns1 = '8.8.8.8';
+                        winNetForm.dns2 = '';
+                    } else if (newLab === 8) {
+                        winNetForm.ipMode = 'static';
+                        winNetForm.ip = '172.16.5.20';
+                        winNetForm.mask = '255.255.255.0';
+                        winNetForm.gateway = '192.168.1.1'; // Wrong Gateway
+                        winNetForm.dnsMode = 'manual';
+                        winNetForm.dns1 = '8.8.8.8';
+                        winNetForm.dns2 = '';
+                    } else if (newLab === 15) {
+                        winNetForm.ipMode = 'static';
+                        winNetForm.ip = '192.168.1.35';
+                        winNetForm.mask = '255.255.255.0';
+                        winNetForm.gateway = '192.168.1.1';
+                        winNetForm.dnsMode = 'manual';
+                        winNetForm.dns1 = '192.168.99.99'; // Wrong DNS
+                        winNetForm.dns2 = '';
+                    } else if (newLab === 17) {
+                        winNetForm.ipMode = 'static';
+                        winNetForm.ip = '10.10.1.5';
+                        winNetForm.mask = '255.255.255.0'; // Wrong Mask for /16
+                        winNetForm.gateway = '10.10.0.1';
+                        winNetForm.dnsMode = 'manual';
+                        winNetForm.dns1 = '8.8.8.8';
+                        winNetForm.dns2 = '';
+                    }
+                });
+
+                watch(() => winNetForm.ipMode, (mode) => {
+                    if (mode === 'static' && winNetForm.dnsMode === 'auto') winNetForm.dnsMode = 'manual';
+                });
+
+                function verifyWinNetLab() {
+                    const lab = currentLab.value;
+                    if (lab === 4) {
+                        if (winNetForm.ipMode === 'static' && winNetForm.ip === '192.168.1.50' && winNetForm.mask === '255.255.255.0' && winNetForm.gateway === '192.168.1.1' && winNetForm.dnsMode === 'manual' && winNetForm.dns1 === '8.8.8.8') {
+                            labStatus[4].passed = true;
+                            labStatus[4].feedback = 'กำหนดค่า Static IPv4 และ DNS สำเร็จ! เครื่องลูกข่าย 192.168.1.50 เชื่อมต่อออก Gateway 192.168.1.1 และใช้งาน DNS 8.8.8.8 ได้สมบูรณ์';
+                        } else {
+                            labStatus[4].passed = false;
+                            labStatus[4].feedback = 'ค่าที่กรอกยังไม่ตรงตามโจทย์ (IP: 192.168.1.50, Subnet: 255.255.255.0, Gateway: 192.168.1.1, Preferred DNS: 8.8.8.8)';
+                        }
+                    } else if (lab === 5) {
+                        if (winNetForm.ipMode === 'static' && winNetForm.ip === '192.168.10.25' && winNetForm.mask === '255.255.255.0' && winNetForm.gateway === '192.168.10.1' && winNetForm.dns1 === '1.1.1.1' && winNetForm.dns2 === '1.0.0.1') {
+                            labStatus[5].passed = true;
+                            labStatus[5].feedback = 'บันทึกค่าเครือข่ายวง 192.168.10.0/24 พร้อม Cloudflare DNS (1.1.1.1 และ 1.0.0.1) ถูกต้องสมบูรณ์!';
+                        } else {
+                            labStatus[5].passed = false;
+                            labStatus[5].feedback = 'กรุณาตรวจสอบตัวเลขให้ครบทั้ง 5 ช่อง: IP 192.168.10.25, Mask 255.255.255.0, Gateway 192.168.10.1, DNS1 1.1.1.1, DNS2 1.0.0.1';
+                        }
+                    } else if (lab === 6) {
+                        if (winNetForm.ipMode === 'dhcp' && winNetForm.dnsMode === 'auto') {
+                            labStatus[6].passed = true;
+                            labStatus[6].feedback = 'เปิดใช้งาน DHCP Client สำเร็จ! เครื่องคอมพิวเตอร์จะขอรับ IP Address และ DNS Server จากเราท์เตอร์โดยอัตโนมัติ';
+                        } else {
+                            labStatus[6].passed = false;
+                            labStatus[6].feedback = 'กรุณาคลิกเลือกทั้ง "Obtain an IP address automatically" และ "Obtain DNS server address automatically" ครับ';
+                        }
+                    } else if (lab === 7) {
+                        const match = /^192\.168\.1\.(\d+)$/.exec(winNetForm.ip);
+                        const lastOctet = match ? parseInt(match[1], 10) : -1;
+                        if (winNetForm.ipMode === 'static' && lastOctet >= 2 && lastOctet <= 254 && lastOctet !== 10 && winNetForm.mask === '255.255.255.0' && winNetForm.gateway === '192.168.1.1') {
+                            labStatus[7].passed = true;
+                            labStatus[7].feedback = `แก้ไขปัญหา IP Conflict สำเร็จ! เปลี่ยนเป็น ${winNetForm.ip} ซึ่งอยู่ในวง 192.168.1.0/24 และไม่ชนกับ Router (.1) หรือ PC-A (.10)`;
+                        } else {
+                            labStatus[7].passed = false;
+                            labStatus[7].feedback = 'หมายเลข IP ยังไม่ถูกต้องหรือยังชนกับเครื่องอื่น (ต้องขึ้นต้นด้วย 192.168.1. และลงท้ายด้วยเลข 2-254 ที่ไม่ใช่ 10)';
+                        }
+                    } else if (lab === 8) {
+                        if (winNetForm.ip === '172.16.5.20' && winNetForm.mask === '255.255.255.0' && winNetForm.gateway === '172.16.5.1') {
+                            labStatus[8].passed = true;
+                            labStatus[8].feedback = 'แก้ไข Default Gateway เป็น 172.16.5.1 สำเร็จ! ขณะนี้ Gateway อยู่ร่วมวงเครือข่ายเดียวกับเครื่องลูกข่ายและสามารถออกอินเทอร์เน็ตได้แล้ว';
+                        } else {
+                            labStatus[8].passed = false;
+                            labStatus[8].feedback = 'Default Gateway ยังไม่ตรงกับวงเครือข่าย 172.16.5.x (กรุณาเปลี่ยน Gateway เป็น 172.16.5.1 โดยคงค่า IP 172.16.5.20 ไว้)';
+                        }
+                    } else if (lab === 15) {
+                        if (winNetForm.dnsMode === 'manual' && (winNetForm.dns1 === '8.8.8.8' || winNetForm.dns1 === '1.1.1.1')) {
+                            labStatus[15].passed = true;
+                            labStatus[15].feedback = `เปลี่ยน Preferred DNS เป็น ${winNetForm.dns1} สำเร็จ! ระบบแปลงชื่อ www.moe.go.th เป็น IP และโหลดหน้าเว็บไซต์ได้ตามปกติแล้ว`;
+                        } else {
+                            labStatus[15].passed = false;
+                            labStatus[15].feedback = 'ช่อง Preferred DNS server ยังไม่ถูกต้อง กรุณาเปลี่ยนจาก 192.168.99.99 เป็น 8.8.8.8 หรือ 1.1.1.1';
+                        }
+                    } else if (lab === 17) {
+                        if (winNetForm.ip === '10.10.1.5' && winNetForm.mask === '255.255.0.0') {
+                            labStatus[17].passed = true;
+                            labStatus[17].feedback = 'แก้ไข Subnet Mask เป็น 255.255.0.0 (/16) สำเร็จ! ทำให้ 10.10.1.5 และ Server 10.10.2.5 มองเห็นว่าอยู่ใน Network ID เดียวกัน (10.10.0.0) และติดต่อกันได้';
+                        } else {
+                            labStatus[17].passed = false;
+                            labStatus[17].feedback = 'Subnet Mask ยังไม่ถูกต้อง สำหรับเครือข่าย /16 ต้องใช้ Subnet Mask เป็น 255.255.0.0 ครับ';
+                        }
+                    }
+                }
+
+                // CMD Terminal Labs (Labs 9, 10, 11, 12, 13)
+                const labCmdInput = ref('');
+                const labCmdHistory = ref('');
+
+                watch(currentLab, () => {
+                    labCmdInput.value = '';
+                    labCmdHistory.value = '';
+                });
+
+                function executeLabCommand() {
+                    const raw = labCmdInput.value.trim();
+                    if (!raw) return;
+                    const cmd = raw.toLowerCase().replace(/\s+/g, ' ');
+                    const lab = currentLab.value;
+
+                    if (cmd === 'cls') {
+                        labCmdHistory.value = '';
+                        labCmdInput.value = '';
+                        return;
+                    }
+
+                    let response = `'${raw}' is not recognized as an internal or external command, operable program or batch file.`;
+
+                    if (cmd === 'ipconfig') {
+                        response = `Ethernet adapter Ethernet0:\n   Connection-specific DNS Suffix  . : school.local\n   IPv4 Address. . . . . . . . . . . : 192.168.1.42\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1`;
+                        if (lab === 9) {
+                            labStatus[9].passed = true;
+                            labStatus[9].feedback = 'รันคำสั่ง ipconfig สำเร็จ! แสดงค่า IPv4 Address (192.168.1.42), Subnet Mask และ Default Gateway เรียบร้อย';
+                        }
+                    } else if (cmd === 'ipconfig /all' || cmd === 'ipconfig/all') {
+                        response = `Ethernet adapter Ethernet0:\n   Physical Address. . . . . . . . . : D8-BB-C1-4A-92-10\n   DHCP Enabled. . . . . . . . . . . : Yes\n   IPv4 Address. . . . . . . . . . . : 192.168.1.42\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1\n   DNS Servers . . . . . . . . . . . : 8.8.8.8`;
+                        if (lab === 10) {
+                            labStatus[10].passed = true;
+                            labStatus[10].feedback = 'รันคำสั่ง ipconfig /all สำเร็จ! ตรวจสอบพบ Physical Address (D8-BB-C1-4A-92-10) และ DNS Server (8.8.8.8)';
+                        }
+                    } else if (cmd === 'ping 192.168.1.1') {
+                        response = `Pinging 192.168.1.1 with 32 bytes of data:\nReply from 192.168.1.1: bytes=32 time=2ms TTL=64\nReply from 192.168.1.1: bytes=32 time=1ms TTL=64\nReply from 192.168.1.1: bytes=32 time=2ms TTL=64\nReply from 192.168.1.1: bytes=32 time=1ms TTL=64\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+                        if (lab === 11) {
+                            labStatus[11].passed = true;
+                            labStatus[11].feedback = 'Ping 192.168.1.1 สำเร็จ (0% loss)! การเชื่อมต่อภายในวง LAN ถึง Router Gateway ทำงานสมบูรณ์';
+                        }
+                    } else if (cmd === 'ping 8.8.8.8') {
+                        response = `Pinging 8.8.8.8 with 32 bytes of data:\nReply from 8.8.8.8: bytes=32 time=14ms TTL=117\nReply from 8.8.8.8: bytes=32 time=15ms TTL=117\nReply from 8.8.8.8: bytes=32 time=14ms TTL=117\nReply from 8.8.8.8: bytes=32 time=13ms TTL=117\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+                        if (lab === 12) {
+                            labStatus[12].passed = true;
+                            labStatus[12].feedback = 'Ping 8.8.8.8 สำเร็จ! ยืนยันว่าเครื่องคอมพิวเตอร์สามารถเชื่อมต่อออกสู่อินเทอร์เน็ตภายนอกได้จริง';
+                        }
+                    } else if (cmd === 'ping www.google.com' || cmd === 'ping google.com' || cmd === 'nslookup google.com' || cmd === 'nslookup www.google.com') {
+                        response = `Pinging www.google.com [142.250.190.46] with 32 bytes of data:\nReply from 142.250.190.46: bytes=32 time=16ms TTL=116\nReply from 142.250.190.46: bytes=32 time=15ms TTL=116\n[DNS Resolved]: www.google.com -> 142.250.190.46`;
+                        if (lab === 13) {
+                            labStatus[13].passed = true;
+                            labStatus[13].feedback = 'ทดสอบการแปลงชื่อโดเมนสำเร็จ! DNS Server สามารถแปลงชื่อ www.google.com เป็น IP 142.250.190.46 ได้ถูกต้อง';
+                        }
+                    } else {
+                        // Give helpful hint if command doesn't match current lab goal
+                        if (!labStatus[lab].passed) {
+                            labStatus[lab].feedback = `คำสั่ง "${raw}" ยังไม่ตรงกับเป้าหมายของ Lab ${lab} (ลองตรวจสอบคำสั่งในโจทย์ด้านบนอีกครั้ง)`;
+                        }
+                    }
+
+                    const goalCmds = {
+                        9: ['ipconfig'],
+                        10: ['ipconfig /all', 'ipconfig/all'],
+                        11: ['ping 192.168.1.1'],
+                        12: ['ping 8.8.8.8'],
+                        13: ['ping www.google.com', 'ping google.com', 'nslookup google.com', 'nslookup www.google.com']
+                    };
+                    if (goalCmds[lab] && !labStatus[lab].passed && !goalCmds[lab].includes(cmd)) {
+                        labStatus[lab].feedback = `คำสั่ง "${raw}" ยังไม่ตรงกับเป้าหมายของ Lab ${lab} (ลองตรวจสอบคำสั่งในโจทย์ด้านบนอีกครั้ง)`;
+                    }
+
+                    labCmdHistory.value += `C:\\Users\\Student> ${raw}\n${response}\n\n`;
+                    labCmdInput.value = '';
+                }
+
+                // Lab 14 State
+                const lab14SelectedFault = ref('');
+                function verifyLab14() {
+                    if (lab14SelectedFault.value === 'wan_isp') {
+                        labStatus[14].passed = true;
+                        labStatus[14].feedback = 'วิเคราะห์ได้แม่นยำมาก! การที่ Ping 192.168.1.1 ได้แสดงว่าสาย LAN และ Router ภายในทำงานปกติ แต่ Ping 8.8.8.8 ไม่ได้แสดงว่าจุดเสียอยู่ที่ลิงก์ WAN ออกไปยัง ISP';
+                    } else {
+                        labStatus[14].passed = false;
+                        labStatus[14].feedback = 'ยังไม่ตรงจุดเสียครับ สังเกตว่า Ping 127.0.0.1 และ Ping 192.168.1.1 (Router) ตอบกลับปกติ แสดงว่าเครือข่ายภายในไม่ได้เสีย แต่ติดปัญหาช่วงออกสู่อินเทอร์เน็ตภายนอก';
+                    }
+                }
+
+                // Lab 16 State
+                const lab16CablePlugged = ref(false);
+                function verifyLab16() {
+                    if (lab16CablePlugged.value) {
+                        labStatus[16].passed = true;
+                        labStatus[16].feedback = 'เสียบสาย UTP เข้ากับพอร์ต Switch #08 เรียบร้อย! สถานะการ์ดแลนเปลี่ยนเป็น Connected (1.0 Gbps) และรับ IP ใช้งานได้ทันที';
+                    } else {
+                        labStatus[16].passed = false;
+                        labStatus[16].feedback = 'สถานะการ์ดแลนยังคงขึ้น Network cable unplugged กรุณาคลิกปุ่มเสียบหัวสาย RJ45 เข้ากับพอร์ต Switch #08 ด้านบนก่อนครับ';
+                    }
+                }
+
+                // Lab 18 State
+                const lab18Sites = reactive([
+                    { url: 'https://www.moe.go.th/portal', https: true, safe: true, action: '' },
+                    { url: 'http://login-bank-update-security.xyz', https: false, safe: false, action: '' },
+                    { url: 'https://accounts.google.com/signin', https: true, safe: true, action: '' }
+                ]);
+                function verifyLab18() {
+                    if (lab18Sites.some(s => !s.action)) {
+                        labStatus[18].passed = false;
+                        labStatus[18].feedback = 'กรุณาเลือกดำเนินการ (เชื่อถือได้ หรือ บล็อก) ให้ครบทั้ง 3 เว็บไซต์ก่อนกดตรวจสอบครับ';
+                        return;
+                    }
+                    const allCorrect = lab18Sites.every(s => (s.safe && s.action === 'trust') || (!s.safe && s.action === 'block'));
+                    if (allCorrect) {
+                        labStatus[18].passed = true;
+                        labStatus[18].feedback = 'คัดกรองเว็บไซต์ได้ถูกต้องทั้ง 3 รายการ! เว็บจริงใช้ HTTPS และชื่อโดเมนถูกต้อง ส่วน http://login-bank-update-security.xyz เป็นเว็บปลอมที่ไม่เข้ารหัส';
+                    } else {
+                        labStatus[18].passed = false;
+                        labStatus[18].feedback = 'ยังมีรายการที่คัดกรองผิดพลาด สังเกตไอคอนแม่กุญแจ HTTPS และชื่อโดเมนปลอม (.xyz ที่ไม่ได้เข้ารหัส HTTP)';
+                    }
+                }
+
+                // Lab 19 State
+                const lab19 = reactive({ inProto: '', inPort: '', outProto: '', outPort: '' });
+                function verifyLab19() {
+                    if (lab19.inProto === 'IMAP' && lab19.inPort === '993' && lab19.outProto === 'SMTP' && lab19.outPort === '465') {
+                        labStatus[19].passed = true;
+                        labStatus[19].feedback = 'ตั้งค่า Mail Client สมบูรณ์! ใช้ IMAP (Port 993 SSL) เพื่อรับและซิงค์อีเมลข้ามหลายอุปกรณ์ และใช้ SMTP (Port 465/587 SSL/TLS) สำหรับส่งอีเมลอย่างปลอดภัย';
+                    } else {
+                        labStatus[19].passed = false;
+                        labStatus[19].feedback = 'การตั้งค่าโปรโตคอลหรือพอร์ตยังไม่ถูกต้อง: การรับและซิงค์หลายอุปกรณ์ต้องใช้ IMAP (Port 993) และการส่งอีเมลใช้ SMTP (Port 465/587)';
+                    }
+                }
+
+                // Lab 20 State
+                const lab20 = reactive({ teamRole: '', publicRole: '' });
+                function verifyLab20() {
+                    if (lab20.teamRole === 'editor' && lab20.publicRole === 'viewer') {
+                        labStatus[20].passed = true;
+                        labStatus[20].feedback = 'กำหนดสิทธิ์ Cloud Collaboration ถูกต้องตามหลักความปลอดภัย! สมาชิกในกลุ่มเป็น Editor เพื่อร่วมแก้ไขงาน และบุคคลทั่วไปเป็น Viewer เพื่ออ่านได้อย่างเดียว';
+                    } else {
+                        labStatus[20].passed = false;
+                        labStatus[20].feedback = 'การกำหนดสิทธิ์ยังไม่เหมาะสม: สมาชิกในกลุ่มต้องได้รับสิทธิ์ Editor ส่วนบุคคลทั่วไปที่มีลิงก์ควรได้สิทธิ์ Viewer เท่านั้น';
+                    }
+                }
+
+                const practicePassedCount = computed(() => {
+                    return Object.values(labStatus).filter(s => s.passed).length;
+                });
+
+                const practiceScore = computed(() => {
+                    return practicePassedCount.value * 5;
+                });
+
+                function notify(type, title, message) {
+                    toast.type = type;
+                    toast.title = title;
+                    toast.message = message;
+                    toast.show = true;
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => {
+                        toast.show = false;
+                    }, 4000);
+                }
+
+                // Student Info
+                const student = reactive({
+                    name: '',
+                    classRoom: '',
+                    number: '',
+                    registered: false
+                });
+
+                function registerStudent() {
+                    if (!student.name || !student.classRoom || !student.number) {
+                        notify('error', 'กรอกข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อ-นามสกุล ชั้น และเลขที่ให้ครบก่อนบันทึกครับ');
+                        return;
+                    }
+                    student.registered = true;
+                    notify('success', 'ลงทะเบียนสำเร็จ', `ยินดีต้อนรับคุณ ${student.name} เข้าสู่บทเรียนครับ`);
+                }
+
+                // Lesson Chapters Metadata
+                const chapters = [
+                    { shortTitle: 'อุปกรณ์สื่อสารเครือข่าย' },
+                    { shortTitle: 'ประเภทเครือข่าย & สายสัญญาณ' },
+                    { shortTitle: 'กำหนดค่า IP Address & DNS' },
+                    { shortTitle: 'ทดสอบเครือข่าย (Ping/CMD)' },
+                    { shortTitle: 'Web Browser & เครื่องมือออนไลน์' }
+                ];
+
+                // Chapter 3 Interactive IPv4 Config Simulator
+                const ipSim = reactive({
+                    ip: '',
+                    mask: '',
+                    gateway: '',
+                    dns: '',
+                    result: '',
+                    valid: false
+                });
+
+                function autoFillValidIP() {
+                    ipSim.ip = '192.168.10.25';
+                    ipSim.mask = '255.255.255.0';
+                    ipSim.gateway = '192.168.10.1';
+                    ipSim.dns = '8.8.8.8';
+                    validateIPSim();
+                }
+
+                function validateIPSim() {
+                    const ipv4Regex = /^(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
+                    if (!ipv4Regex.test(ipSim.ip) || !ipv4Regex.test(ipSim.mask) || !ipv4Regex.test(ipSim.gateway) || !ipv4Regex.test(ipSim.dns)) {
+                        ipSim.valid = false;
+                        ipSim.result = '❌ รูปแบบหมายเลข IPv4 ไม่ถูกต้อง (ต้องเป็นตัวเลข 0-255 คั่นด้วยจุด 4 ชุด)';
+                        return;
+                    }
+                    if (!ipSim.ip.startsWith('192.168.10.')) {
+                        ipSim.valid = false;
+                        ipSim.result = '⚠️ IP Address อยู่คนละวงเครือข่ายกับ Gateway (192.168.10.x) จะไม่สามารถออกอินเทอร์เน็ตได้';
+                        return;
+                    }
+                    if (ipSim.ip === '192.168.10.1' || ipSim.ip === '192.168.10.0' || ipSim.ip === '192.168.10.255') {
+                        ipSim.valid = false;
+                        ipSim.result = '⚠️ หมายเลข IP นี้ชนกับ Gateway / Network ID / Broadcast ID กรุณาใช้เลขท้าย 2-254';
+                        return;
+                    }
+                    if (ipSim.mask !== '255.255.255.0') {
+                        ipSim.valid = false;
+                        ipSim.result = '⚠️ Subnet Mask สำหรับวง 192.168.10.0/24 ต้องเป็น 255.255.255.0';
+                        return;
+                    }
+                    if (ipSim.gateway !== '192.168.10.1') {
+                        ipSim.valid = false;
+                        ipSim.result = '⚠️ Default Gateway ไม่ตรงกับเราท์เตอร์ (192.168.10.1)';
+                        return;
+                    }
+                    ipSim.valid = true;
+                    ipSim.result = '✅ ตั้งค่าถูกต้องสมบูรณ์! เครื่องลูกข่ายอยู่ร่วมวง 192.168.10.0/24 ออก Gateway 192.168.10.1 และแปลงชื่อโดเมนผ่าน DNS ได้';
+                }
+
+                // Chapter 4 Interactive CMD Simulator
+                const cmdOutput = ref(`Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n\nC:\\Users\\Student> พร้อมรับคำสั่งทดสอบเครือข่าย (คลิกเลือกคำสั่งด้านบน)...`);
+
+                function runCmdSim(type) {
+                    if (type === 'ipconfig') {
+                        cmdOutput.value = `C:\\Users\\Student> ipconfig /all\n\nEthernet adapter Ethernet0:\n   Physical Address. . . . . . . . . : 00-1B-44-11-3A-B7 (MAC Address)\n   DHCP Enabled. . . . . . . . . . . : No\n   IPv4 Address. . . . . . . . . . . : 192.168.1.25(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1\n   DNS Servers . . . . . . . . . . . : 8.8.8.8\n                                       1.1.1.1`;
+                    } else if (type === 'ping_loopback') {
+                        cmdOutput.value = `C:\\Users\\Student> ping 127.0.0.1\n\nPinging 127.0.0.1 with 32 bytes of data:\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\n\n[วิเคราะห์ผล]: การ์ดเครือข่าย (NIC) และโปรโตคอล TCP/IP ในเครื่องทำงานปกติ`;
+                    } else if (type === 'ping_gateway') {
+                        cmdOutput.value = `C:\\Users\\Student> ping 192.168.1.1\n\nPinging 192.168.1.1 with 32 bytes of data:\nReply from 192.168.1.1: bytes=32 time=2ms TTL=64\nReply from 192.168.1.1: bytes=32 time=1ms TTL=64\nReply from 192.168.1.1: bytes=32 time=2ms TTL=64\nReply from 192.168.1.1: bytes=32 time=1ms TTL=64\n\n[วิเคราะห์ผล]: สาย LAN / Wi-Fi เชื่อมต่อถึง Router (Default Gateway) ได้สมบูรณ์`;
+                    } else if (type === 'ping_dns') {
+                        cmdOutput.value = `C:\\Users\\Student> ping 8.8.8.8\n\nPinging 8.8.8.8 with 32 bytes of data:\nReply from 8.8.8.8: bytes=32 time=14ms TTL=117\nReply from 8.8.8.8: bytes=32 time=15ms TTL=117\nReply from 8.8.8.8: bytes=32 time=13ms TTL=117\nReply from 8.8.8.8: bytes=32 time=14ms TTL=117\n\n[วิเคราะห์ผล]: ออกสู่อินเทอร์เน็ตภายนอกได้สำเร็จ! (หากเปิดเว็บไม่ได้ แสดงว่า DNS มีปัญหา)`;
+                    } else if (type === 'ping_timeout') {
+                        cmdOutput.value = `C:\\Users\\Student> ping 192.168.1.99\n\nPinging 192.168.1.99 with 32 bytes of data:\nRequest timed out.\nRequest timed out.\nRequest timed out.\nRequest timed out.\n\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss)\n[วิเคราะห์ผล]: ปลายทางไม่ตอบกลับ อาจปิดเครื่องอยู่ หรือเปิด Windows Firewall บล็อก ICMP`;
+                    } else if (type === 'ping_unreachable') {
+                        cmdOutput.value = `C:\\Users\\Student> ping 10.50.1.5\n\nPinging 10.50.1.5 with 32 bytes of data:\nReply from 192.168.1.25: Destination host unreachable.\nReply from 192.168.1.25: Destination host unreachable.\n\n[วิเคราะห์ผล]: ไม่พบเส้นทางไปยังเครือข่ายปลายทาง ตรวจสอบสาย LAN หรือค่า Default Gateway`;
+                    }
+                }
+
+                // =====================================================================
+                // PRE-TEST QUESTIONS (10 ข้อ)
+                // =====================================================================
+                const preTestQuestions = [
+                    {
+                        id: 1,
+                        indicator: '3.1',
+                        question: 'อุปกรณ์เครือข่ายชนิดใดที่ทำหน้าที่แปลงสัญญาณดิจิทัลจากคอมพิวเตอร์ให้เป็นสัญญาณอนาล็อกหรือสัญญาณแสงเพื่อส่งผ่านสายสื่อสารของผู้ให้บริการ (ISP)?',
+                        options: ['สวิตช์ (Switch)', 'โมเด็ม (Modem)', 'ฮับ (Hub)', 'รีพีตเตอร์ (Repeater)'],
+                        answer: 1,
+                        explanation: 'โมเด็ม (Modulator-Demodulator) ทำหน้าที่แปลงสัญญาณระหว่างดิจิทัลและอนาล็อก/สัญญาณแสงของ ISP'
+                    },
+                    {
+                        id: 2,
+                        indicator: '3.1',
+                        question: 'เหตุใดในปัจจุบันองค์กรจึงนิยมใช้ Switch แทน Hub ในการเชื่อมต่อคอมพิวเตอร์ภายในห้องปฏิบัติการ?',
+                        options: [
+                            'Switch ราคาถูกกว่า Hub เสมอ',
+                            'Switch ส่งข้อมูลเฉพาะพอร์ตปลายทางตาม MAC Address ช่วยลดการชนกันของข้อมูล',
+                            'Switch สามารถกระจายสัญญาณ Wi-Fi ได้ไกลกว่า',
+                            'Switch ไม่ต้องใช้สายสัญญาณในการเชื่อมต่อ'
+                        ],
+                        answer: 1,
+                        explanation: 'Switch ทำงานใน Layer 2 อ่านค่า MAC Address และส่งตรงเฉพาะพอร์ตปลายทาง แยก Collision Domain จึงไม่เกิดการชนกันของข้อมูลเหมือน Hub'
+                    },
+                    {
+                        id: 3,
+                        indicator: '3.2',
+                        question: 'ระบบเครือข่ายที่เชื่อมโยงคอมพิวเตอร์ภายในอาคารสำนักงานหรือโรงเรียนเดียวกัน จัดเป็นเครือข่ายประเภทใด?',
+                        options: ['WAN (Wide Area Network)', 'PAN (Personal Area Network)', 'LAN (Local Area Network)', 'MAN (Metropolitan Area Network)'],
+                        answer: 2,
+                        explanation: 'LAN (Local Area Network) คือเครือข่ายท้องถิ่นที่ครอบคลุมพื้นที่จำกัด เช่น ภายในห้องหรืออาคารเดียวกัน'
+                    },
+                    {
+                        id: 4,
+                        indicator: '3.2',
+                        question: 'หัวเชื่อมต่อมาตรฐานที่ใช้เข้ากับปลายสายคู่บิดเกลียว (UTP) เพื่อเสียบเข้ากับการ์ดแลนของคอมพิวเตอร์คือข้อใด?',
+                        options: ['หัว BNC', 'หัว RJ11', 'หัว RJ45', 'หัว SC/LC'],
+                        answer: 2,
+                        explanation: 'หัว RJ45 (8 พิน) เป็นหัวมาตรฐานสำหรับสาย UTP ในระบบเครือข่าย Ethernet ส่วน RJ11 ใช้กับสายโทรศัพท์'
+                    },
+                    {
+                        id: 5,
+                        indicator: '3.3',
+                        question: 'หมายเลขใดต่อไปนี้เป็นรูปแบบของ IPv4 Address ที่ถูกต้อง?',
+                        options: ['192.168.1.256', '192.168.10.15', '172.16.300.1', '10.0.0'],
+                        answer: 1,
+                        explanation: 'IPv4 ประกอบด้วยตัวเลข 4 ชุด คั่นด้วยจุด โดยแต่ละชุดมีค่าได้ตั้งแต่ 0 ถึง 255 เท่านั้น'
+                    },
+                    {
+                        id: 6,
+                        indicator: '3.3',
+                        question: 'บริการ DNS (Domain Name System) มีหน้าที่หลักอย่างไรในระบบเครือข่ายอินเทอร์เน็ต?',
+                        options: [
+                            'แจกหมายเลข IP Address อัตโนมัติให้เครื่องลูกข่าย',
+                            'แปลงชื่อโดเมนเว็บไซต์ (เช่น www.google.com) ให้เป็นหมายเลข IP Address',
+                            'ป้องกันไวรัสและมัลแวร์เข้าสู่เครื่องคอมพิวเตอร์',
+                            'เร่งความเร็วในการดาวน์โหลดไฟล์ผ่านสายแลน'
+                        ],
+                        answer: 1,
+                        explanation: 'DNS ทำหน้าที่แปลงชื่อโดเมนเนมที่มนุษย์จำง่ายให้เป็นหมายเลข IP Address ที่อุปกรณ์เครือข่ายใช้ติดต่อสื่อสาร'
+                    },
+                    {
+                        id: 7,
+                        indicator: '3.4',
+                        question: 'คำสั่งใดใน Command Prompt (CMD) ที่ใช้ทดสอบว่าเครื่องคอมพิวเตอร์ของเราสามารถส่งข้อมูลไปถึงเครื่องปลายทางได้หรือไม่?',
+                        options: ['dir', 'ping', 'format', 'mkdir'],
+                        answer: 1,
+                        explanation: 'คำสั่ง ping ใช้โปรโตคอล ICMP ส่งแพ็กเก็ตทดสอบการเชื่อมต่อและวัดระยะเวลาตอบกลับ (Latency) จากเครื่องปลายทาง'
+                    },
+                    {
+                        id: 8,
+                        indicator: '3.4',
+                        question: 'หากต้องการตรวจสอบหมายเลข IP Address, Subnet Mask และ Default Gateway ของเครื่องตนเองใน Windows ควรใช้คำสั่งใด?',
+                        options: ['ipconfig', 'netstat', 'chkdsk', 'tasklist'],
+                        answer: 0,
+                        explanation: 'คำสั่ง ipconfig ใช้แสดงค่าการกำหนดค่า IP ปัจจุบันของการ์ดเครือข่ายทั้งหมดในเครื่อง'
+                    },
+                    {
+                        id: 9,
+                        indicator: '3.5',
+                        question: 'สัญลักษณ์รูปแม่กุญแจและคำว่า HTTPS บนแถบที่อยู่ของ Web Browser บ่งบอกถึงสิ่งใด?',
+                        options: [
+                            'เว็บไซต์นี้ไม่สามารถเข้าใช้งานได้',
+                            'เว็บไซต์นี้มีการเข้ารหัสข้อมูลระหว่างรับ-ส่ง เพื่อความปลอดภัย',
+                            'เว็บไซต์นี้ต้องเสียค่าบริการรายเดือน',
+                            'เว็บไซต์นี้ทำงานโดยไม่ใช้อินเทอร์เน็ต'
+                        ],
+                        answer: 1,
+                        explanation: 'HTTPS (HTTP Secure) ใช้โปรโตคอล SSL/TLS เข้ารหัสข้อมูล ป้องกันการดักฟังข้อมูลระหว่างผู้ใช้งานและเซิร์ฟเวอร์'
+                    },
+                    {
+                        id: 10,
+                        indicator: '3.5',
+                        question: 'เมื่อต้องการแชร์ไฟล์งานใน Google Drive ให้เพื่อนร่วมทีมสามารถ "เปิดอ่านได้อย่างเดียว ห้ามแก้ไขเนื้อหา" ควรกำหนดสิทธิ์แบบใด?',
+                        options: ['Editor (ผู้แก้ไข)', 'Owner (เจ้าของ)', 'Viewer (ผู้มีสิทธิ์อ่าน)', 'Administrator (ผู้ดูแลระบบ)'],
+                        answer: 2,
+                        explanation: 'สิทธิ์ Viewer (ผู้มีสิทธิ์อ่าน) อนุญาตให้เปิดดูและดาวน์โหลดได้ตามที่กำหนด แต่ไม่สามารถแก้ไขไฟล์ต้นฉบับได้'
+                    }
+                ];
+
+                const preTest = reactive({
+                    answers: Array(preTestQuestions.length).fill(null),
+                    submitted: false,
+                    score: 0
+                });
+
+                function submitPreTest() {
+                    if (!student.registered) {
+                        notify('error', 'กรุณาลงทะเบียนผู้เรียน', 'กรอกชื่อ-นามสกุล ชั้น และเลขที่ ด้านบนแล้วกด "บันทึก" ก่อนส่งข้อสอบครับ');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+                    if (preTest.answers.includes(null)) {
+                        notify('error', 'ยังตอบไม่ครบทุกข้อ', 'กรุณาเลือกคำตอบให้ครบทั้ง 10 ข้อก่อนกดส่งนะครับ');
+                        return;
+                    }
+                    let score = 0;
+                    preTestQuestions.forEach((q, idx) => {
+                        if (preTest.answers[idx] === q.answer) score++;
+                    });
+                    preTest.score = score;
+                    preTest.submitted = true;
+                    notify('success', 'ตรวจคะแนนก่อนเรียนเรียบร้อย', `คุณได้คะแนน ${score} / 10 คะแนน`);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                // =====================================================================
+                // POST-TEST QUESTIONS (20 ข้อ ครอบคลุม 3.1 - 3.5)
+                // =====================================================================
+                const postTestQuestions = [
+                    {
+                        id: 1,
+                        indicator: '3.1',
+                        question: 'อุปกรณ์เครือข่ายใดทำงานในระดับ Data Link Layer (Layer 2) และใช้ตาราง MAC Address ในการตัดสินใจส่งเฟรมข้อมูลไปยังพอร์ตปลายทาง?',
+                        options: ['Hub', 'Switch', 'Modem', 'Repeater'],
+                        answer: 1,
+                        explanation: 'Switch ทำงานใน Layer 2 โดยเรียนรู้และจดจำ MAC Address ของอุปกรณ์ที่เชื่อมต่อในแต่ละพอร์ต'
+                    },
+                    {
+                        id: 2,
+                        indicator: '3.1',
+                        question: 'ข้อใดกล่าวถึงความแตกต่างระหว่าง Router และ Switch ได้ถูกต้องที่สุด?',
+                        options: [
+                            'Router เชื่อมต่อต่างเครือข่ายด้วย IP Address ส่วน Switch เชื่อมต่อในวง LAN เดียวกันด้วย MAC Address',
+                            'Router ใช้สาย UTP ส่วน Switch ใช้คลื่นวิทยุเท่านั้น',
+                            'Router ส่งข้อมูลแบบ Broadcast ทุกพอร์ต ส่วน Switch เลือกเส้นทางออกอินเทอร์เน็ต',
+                            'Router ทำงานใน Layer 1 ส่วน Switch ทำงานใน Layer 7'
+                        ],
+                        answer: 0,
+                        explanation: 'Router ทำงานระดับ Layer 3 (IP Address) เพื่อเชื่อมต่างเครือข่าย ส่วน Switch ทำงานระดับ Layer 2 (MAC Address) ภายในเครือข่าย LAN'
+                    },
+                    {
+                        id: 3,
+                        indicator: '3.1',
+                        question: 'หน้าที่สำคัญของอุปกรณ์ Modem (หรือ ONU/ONT ในระบบ Fiber) ในบ้านพักอาศัยคือข้อใด?',
+                        options: [
+                            'พิมพ์เอกสารผ่านระบบไร้สาย',
+                            'แปลงสัญญาณจากสายสื่อสารของผู้ให้บริการ (ISP) ให้เป็นสัญญาณดิจิทัลสำหรับเครือข่ายภายในบ้าน',
+                            'จัดเก็บไฟล์สำรองข้อมูลบนคลาวด์',
+                            'ตรวจสอบไวรัสในอีเมลทุกฉบับ'
+                        ],
+                        answer: 1,
+                        explanation: 'Modem/ONU ทำหน้าที่แปลงสัญญาณสื่อสารจากโครงข่ายภายนอกของผู้ให้บริการให้เป็นสัญญาณดิจิทัลสำหรับระบบเครือข่าย'
+                    },
+                    {
+                        id: 4,
+                        indicator: '3.1',
+                        question: 'ปัญหา "Collision Domain" (การชนกันของกลุ่มข้อมูลบนสายส่ง) เกิดขึ้นรุนแรงที่สุดเมื่อใช้อุปกรณ์ชนิดใดเชื่อมต่อคอมพิวเตอร์จำนวนมาก?',
+                        options: ['Managed Switch', 'Hub', 'Layer 3 Switch', 'Router'],
+                        answer: 1,
+                        explanation: 'Hub ส่งข้อมูลกระจายออกทุกพอร์ตแบบ Half-Duplex ทำให้อุปกรณ์ทั้งหมดอยู่ใน Collision Domain เดียวกัน'
+                    },
+                    {
+                        id: 5,
+                        indicator: '3.2',
+                        question: 'เครือข่ายอินเทอร์เน็ต (Internet) ที่เชื่อมโยงเครือข่ายย่อยทั่วโลกเข้าด้วยกัน จัดอยู่ในประเภทเครือข่ายใด?',
+                        options: ['PAN', 'LAN', 'WLAN', 'WAN'],
+                        answer: 3,
+                        explanation: 'WAN (Wide Area Network) คือเครือข่ายบริเวณกว้างครอบคลุมพื้นที่ขนาดใหญ่ข้ามเมืองหรือข้ามทวีป ซึ่งอินเทอร์เน็ตคือเครือข่าย WAN ที่ใหญ่ที่สุด'
+                    },
+                    {
+                        id: 6,
+                        indicator: '3.2',
+                        question: 'พิจารณาภาพลำดับสีสาย UTP ด้านล่าง เป็นการเข้าหัวสาย RJ45 ตามมาตรฐานใด?',
+                        visual: `<svg viewBox="0 0 420 55" class="w-full max-w-md h-auto bg-white rounded-lg border border-slate-200 p-2">
+                            <text x="210" y="22" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">พิน 1 → 8: ขาว-ส้ม | ส้ม | ขาว-เขียว | น้ำเงิน | ขาว-น้ำเงิน | เขียว | ขาว-น้ำตาล | น้ำตาล</text>
+                            <text x="210" y="42" text-anchor="middle" font-size="10" fill="#2563eb">ใช้เชื่อมต่อระหว่าง PC กับ Switch (สายตรง)</text>
+                        </svg>`,
+                        options: ['มาตรฐาน EIA/TIA 568A', 'มาตรฐาน EIA/TIA 568B', 'มาตรฐาน RS-232', 'มาตรฐาน USB Type-C'],
+                        answer: 1,
+                        explanation: 'ลำดับสี ขาว-ส้ม, ส้ม, ขาว-เขียว, น้ำเงิน, ขาว-น้ำเงิน, เขียว, ขาว-น้ำตาล, น้ำตาล คือมาตรฐาน T568B'
+                    },
+                    {
+                        id: 7,
+                        indicator: '3.2',
+                        question: 'ข้อใดคือข้อได้เปรียบที่โดดเด่นของสายใยแก้วนำแสง (Fiber Optic) เมื่อเทียบกับสายคู่บิดเกลียว (UTP)?',
+                        options: [
+                            'ราคาถูกและเข้าหัวด้วยคีมธรรมดาได้ง่ายกว่า',
+                            'โค้งงอพับหักมุม 90 องศาได้โดยสายไม่เสียหาย',
+                            'ส่งข้อมูลได้ระยะทางไกลหลายกิโลเมตร ความเร็วสูงมาก และไม่ถูกรบกวนจากคลื่นแม่เหล็กไฟฟ้า',
+                            'สามารถจ่ายกระแสไฟฟ้า PoE เลี้ยงกล้องวงจรปิดได้โดยตรง'
+                        ],
+                        answer: 2,
+                        explanation: 'Fiber Optic ใช้แสงในการนำสัญญาณ จึงส่งได้ไกลหลายกิโลเมตร แบนด์วิดท์สูงมาก และปลอดจากสัญญาณรบกวนแม่เหล็กไฟฟ้า (EMI)'
+                    },
+                    {
+                        id: 8,
+                        indicator: '3.2',
+                        question: 'หากต้องการเชื่อมต่อเครือข่ายไร้สาย (Wi-Fi) ให้มีความปลอดภัยสูงสุดในปัจจุบัน ควรเลือกโปรโตคอลการเข้ารหัสแบบใด?',
+                        options: ['Open (ไม่ใส่รหัส)', 'WEP', 'WPA', 'WPA2-AES หรือ WPA3'],
+                        answer: 3,
+                        explanation: 'WPA2-AES และ WPA3 เป็นมาตรฐานความปลอดภัยยุคใหม่ที่เข้ารหัสข้อมูลแข็งแกร่ง ป้องกันการดักฟังข้อมูลไร้สาย'
+                    },
+                    {
+                        id: 9,
+                        indicator: '3.3',
+                        question: 'หมายเลข IPv4 Address มีขนาดกี่บิต และแบ่งออกเป็นกี่ชุด (Octet)?',
+                        options: ['16 บิต แบ่งเป็น 2 ชุด', '32 บิต แบ่งเป็น 4 ชุด', '64 บิต แบ่งเป็น 8 ชุด', '128 บิต แบ่งเป็น 8 ชุด'],
+                        answer: 1,
+                        explanation: 'IPv4 มีขนาด 32 บิต แบ่งเป็น 4 ชุด ชุดละ 8 บิต (Octet) คั่นด้วยเครื่องหมายจุด (เช่น 192.168.1.1)'
+                    },
+                    {
+                        id: 10,
+                        indicator: '3.3',
+                        question: 'กำหนดให้เครื่องที่ 1 มีค่า IP: 192.168.1.10 / Subnet: 255.255.255.0 เครื่องที่ 2 ต้องตั้งค่า IP Address เป็นหมายเลขใดจึงจะสื่อสารในวง LAN เดียวกันได้โดยไม่ชนกัน?',
+                        options: ['192.168.1.10', '192.168.1.25', '192.168.2.25', '192.168.1.255'],
+                        answer: 1,
+                        explanation: 'ต้องอยู่ในวง Network ID เดียวกันคือ 192.168.1.x โดยใช้เลขท้าย 1-254 ที่ไม่ซ้ำกับเครื่องอื่น (255 เป็น Broadcast Address)'
+                    },
+                    {
+                        id: 11,
+                        indicator: '3.3',
+                        question: 'บริการใดที่ทำหน้าที่แจกจ่ายหมายเลข IP Address, Subnet Mask, Gateway และ DNS ให้แก่เครื่องลูกข่ายโดยอัตโนมัติเมื่อเชื่อมต่อเข้าสู่เครือข่าย?',
+                        options: ['DNS Server', 'DHCP Server', 'Web Server', 'FTP Server'],
+                        answer: 1,
+                        explanation: 'DHCP (Dynamic Host Configuration Protocol) ทำหน้าที่จ่ายค่าพารามิเตอร์เครือข่าย (IP, Mask, Gateway, DNS) ให้เครื่องลูกข่ายอัตโนมัติ'
+                    },
+                    {
+                        id: 12,
+                        indicator: '3.3',
+                        question: 'หมายเลข IP สาธารณะ (Public DNS) ยอดนิยมของ Google และ Cloudflare ที่นิยมนำมาตั้งค่าในช่อง Preferred DNS Server คือข้อใด?',
+                        options: ['127.0.0.1 และ 192.168.1.1', '8.8.8.8 และ 1.1.1.1', '255.255.255.0 และ 0.0.0.0', '169.254.0.1 และ 10.0.0.1'],
+                        answer: 1,
+                        explanation: '8.8.8.8 คือ Google Public DNS และ 1.1.1.1 คือ Cloudflare DNS ที่มีความเร็วและความเสถียรสูง'
+                    },
+                    {
+                        id: 13,
+                        indicator: '3.4',
+                        question: 'จากผลลัพธ์คำสั่ง Ping ด้านล่าง ข้อใดอธิบายความหมายได้ถูกต้องที่สุด?',
+                        visual: `<div class="bg-slate-900 text-emerald-400 font-mono-code text-xs p-3 rounded-xl w-full max-w-md text-left">
+                            Reply from 192.168.1.1: bytes=32 time=2ms TTL=64
+                        </div>`,
+                        options: [
+                            'การเชื่อมต่อล้มเหลว เนื่องจากค่า TTL น้อยกว่า 100',
+                            'เชื่อมต่อกับ 192.168.1.1 สำเร็จ ใช้เวลาเดินทางไป-กลับเพียง 2 มิลลิวินาที (เร็วมาก)',
+                            'เครื่องปลายทางส่งไฟล์ขนาด 64 กิกะไบต์กลับมา',
+                            'IP Address 192.168.1.1 ถูกบล็อกโดย Firewall'
+                        ],
+                        answer: 1,
+                        explanation: 'Reply from... แสดงว่าเชื่อมต่อสำเร็จ โดย time=2ms หมายถึงความหน่วง (Latency) ต่ำมากเพียง 2 มิลลิวินาที'
+                    },
+                    {
+                        id: 14,
+                        indicator: '3.4',
+                        question: 'หากต้องการทดสอบการเชื่อมต่อเครือข่ายอย่างเป็นขั้นตอนจากใกล้ไปไกล (Troubleshooting) ลำดับการ Ping ในข้อใดถูกต้องตามหลักการมากที่สุด?',
+                        options: [
+                            'Ping เว็บไซต์ต่างประเทศ → Ping Gateway → Ping 127.0.0.1',
+                            'Ping 127.0.0.1 (ตนเอง) → Ping Default Gateway (Router) → Ping 8.8.8.8 (อินเทอร์เน็ต) → Ping ชื่อโดเมน (DNS)',
+                            'Ping 8.8.8.8 → Ping 127.0.0.1 → Ping เครื่องพิมพ์',
+                            'Ping ชื่อเว็บไซต์ → Ping 255.255.255.255 → Ping Gateway'
+                        ],
+                        answer: 1,
+                        explanation: 'การไล่เช็กจากตนเอง (127.0.0.1) → Gateway → IP ภายนอก (8.8.8.8) → ชื่อโดเมน (DNS) ช่วยระบุจุดเสียได้แม่นยำและรวดเร็วที่สุด'
+                    },
+                    {
+                        id: 15,
+                        indicator: '3.4',
+                        question: 'ข้อความ "Destination host unreachable" เมื่อใช้คำสั่ง Ping มักเกิดจากสาเหตุใด?',
+                        options: [
+                            'เครื่องปลายทางตอบกลับเร็วเกินไป',
+                            'เครื่องต้นทางหรือเราท์เตอร์หาเส้นทางไปยังเครือข่ายปลายทางไม่พบ (เช่น สาย LAN หลุด หรือตั้ง Gateway ผิด)',
+                            'หน้าจอคอมพิวเตอร์มีความละเอียดต่ำเกินไป',
+                            'เบราว์เซอร์ไม่ได้อัปเดตเวอร์ชันล่าสุด'
+                        ],
+                        answer: 1,
+                        explanation: 'Destination host unreachable เกิดจากไม่มีเส้นทาง (No Route) ไปยังปลายทาง มักเกิดจากไม่ได้เชื่อมต่อสาย/Wi-Fi หรือตั้งค่า Default Gateway ไม่ถูกต้อง'
+                    },
+                    {
+                        id: 16,
+                        indicator: '3.4',
+                        question: 'คำสั่งใดใน Windows Command Prompt ที่ใช้ดูรายละเอียดทั้ง IPv4 Address, Subnet Mask, Default Gateway, DNS Server และ MAC Address (Physical Address) ครบถ้วนในครั้งเดียว?',
+                        options: ['ipconfig /all', 'ping -t', 'cls', 'hostname'],
+                        answer: 0,
+                        explanation: 'พารามิเตอร์ /all ในคำสั่ง ipconfig /all จะแสดงข้อมูลเชิงลึกทั้งหมด รวมถึง Physical Address (MAC) และ DNS Servers'
+                    },
+                    {
+                        id: 17,
+                        indicator: '3.5',
+                        question: 'หากต้องการส่งอีเมลออกจากโปรแกรมรับ-ส่งเมล (เช่น Outlook) ไปยังเซิร์ฟเวอร์ปลายทาง ระบบจะทำงานผ่านโปรโตคอลใด?',
+                        options: ['SMTP', 'POP3', 'IMAP', 'HTTP'],
+                        answer: 0,
+                        explanation: 'SMTP (Simple Mail Transfer Protocol) เป็นโปรโตคอลมาตรฐานสำหรับการส่ง (Outgoing) อีเมล'
+                    },
+                    {
+                        id: 18,
+                        indicator: '3.5',
+                        question: 'ข้อใดคือหลักการกำหนดสิทธิ์การเข้าถึงไฟล์บน Cloud Storage ที่ปลอดภัยที่สุด (Principle of Least Privilege)?',
+                        options: [
+                            'เปิดสิทธิ์ Editor (แก้ไขได้) ให้ทุกคนที่มีลิงก์เพื่อความรวดเร็ว',
+                            'ให้สิทธิ์เฉพาะบุคคลที่จำเป็น และกำหนดระดับสิทธิ์เท่าที่ต้องใช้งานจริง (เช่น อ่านอย่างเดียวก็ให้เพียง Viewer)',
+                            'ส่งรหัสผ่านบัญชี Cloud ให้เพื่อนร่วมงานทุกคนใช้บัญชีเดียวกัน',
+                            'อัปโหลดไฟล์สำคัญทั้งหมดไว้ในโฟลเดอร์สาธารณะ'
+                        ],
+                        answer: 1,
+                        explanation: 'การกำหนดสิทธิ์เท่าที่จำเป็น (Least Privilege) เช่น ให้สิทธิ์ Viewer สำหรับผู้ที่ต้องการแค่อ่าน ช่วยป้องกันการแก้ไขหรือลบข้อมูลโดยไม่ตั้งใจ'
+                    },
+                    {
+                        id: 19,
+                        indicator: '3.5',
+                        question: 'เมื่อใช้งานคอมพิวเตอร์สาธารณะในห้องสมุดหรือร้านอินเทอร์เน็ต เพื่อเข้าเช็กอีเมลหรือระบบงานออนไลน์ ควรปฏิบัติอย่างไรเพื่อความปลอดภัย?',
+                        options: [
+                            'กดปุ่ม "จดจำรหัสผ่าน (Save Password)" ไว้บนเบราว์เซอร์',
+                            'เปิดใช้งานโหมดไม่ระบุตัวตน (Incognito/Private Mode) และกดออกจากระบบ (Sign Out) ทุกครั้งหลังใช้งานเสร็จ',
+                            'ปิดหน้าต่างเบราว์เซอร์ไปเลยโดยไม่ต้องกด Sign Out',
+                            'บันทึกรหัสผ่านใส่ไฟล์ Notepad ทิ้งไว้บนหน้าจอ Desktop'
+                        ],
+                        answer: 1,
+                        explanation: 'โหมด Incognito จะไม่บันทึกประวัติการเข้าชมและ Cookies หลังปิดหน้าต่าง และควร Sign Out ทุกครั้งเพื่อป้องกันผู้อื่นสวมรอยใช้งานต่อ'
+                    },
+                    {
+                        id: 20,
+                        indicator: '3.5',
+                        question: 'เทคโนโลยีใดที่ช่วยเพิ่มความปลอดภัยอีกชั้นนอกเหนือจากการกรอกรหัสผ่าน โดยส่งรหัส OTP หรือแจ้งเตือนยืนยันตัวตนผ่านสมาร์ทโฟนก่อนเข้าสู่ระบบ Cloud หรือ Email?',
+                        options: [
+                            'Two-Factor Authentication (2FA / การยืนยันตัวตนสองขั้นตอน)',
+                            'Disk Defragmenter',
+                            'Screen Saver',
+                            'Autofill Form'
+                        ],
+                        answer: 0,
+                        explanation: '2FA (Two-Factor Authentication) ช่วยป้องกันบัญชีจากการถูกแฮกได้แม้ผู้ไม่หวังดีจะรู้รหัสผ่านของเรา เพราะต้องยืนยันตัวตนชั้นที่สองผ่านอุปกรณ์ส่วนตัว'
+                    }
+                ];
+
+                const postTest = reactive({
+                    answers: Array(postTestQuestions.length).fill(null),
+                    submitted: false,
+                    score: 0
+                });
+
+                const postTestAnsweredCount = computed(() => {
+                    return postTest.answers.filter(a => a !== null).length;
+                });
+
+                function submitPostTest() {
+                    if (postTest.answers.includes(null)) {
+                        const firstUnanswered = postTest.answers.findIndex(a => a === null) + 1;
+                        notify('error', 'ยังทำข้อสอบไม่ครบ', `กรุณาตอบคำถามให้ครบทั้ง 20 ข้อก่อนกดส่ง (ยังไม่ได้ตอบข้อที่ ${firstUnanswered})`);
+                        return;
+                    }
+                    let score = 0;
+                    postTestQuestions.forEach((q, idx) => {
+                        if (postTest.answers[idx] === q.answer) score++;
+                    });
+                    postTest.score = score;
+                    postTest.submitted = true;
+                    notify('success', 'ส่งแบบทดสอบหลังเรียนสำเร็จ!', `คุณได้คะแนน ${score} / 20 คะแนน สามารถพิมพ์เกียรติบัตรได้ทันที`);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                const learningGainText = computed(() => {
+                    if (!preTest.submitted) return 'N/A';
+                    const prePct = (preTest.score / 10) * 100;
+                    const postPct = (postTest.score / 20) * 100;
+                    const diff = postPct - prePct;
+                    return (diff >= 0 ? '+' : '') + diff.toFixed(0) + '%';
+                });
+
+                const evaluationGrade = computed(() => {
+                    const pct = (postTest.score / 20) * 100;
+                    if (pct >= 80) return { label: 'ดีเยี่ยม (Excellent)', desc: 'ผ่านเกณฑ์ระดับดีเยี่ยม (80% ขึ้นไป)' };
+                    if (pct >= 70) return { label: 'ดี (Good)', desc: 'ผ่านเกณฑ์ระดับดี (70% - 79%)' };
+                    if (pct >= 50) return { label: 'ผ่านเกณฑ์ (Pass)', desc: 'ผ่านเกณฑ์การประเมินขั้นต่ำ (50% - 69%)' };
+                    return { label: 'ควรทบทวน (Review)', desc: 'ควรทบทวนเนื้อหาบทเรียนเพิ่มเติม' };
+                });
+
+                const currentDateThai = computed(() => {
+                    const months = [
+                        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+                    ];
+                    const d = new Date();
+                    return `${d.getDate()} ${months[d.getMonth()]} พ.ศ. ${d.getFullYear() + 543}`;
+                });
+
+                function printCertificate() {
+                    window.print();
+                }
+
+                return {
+                    activeTab,
+                    activeChapter,
+                    packetSimMode,
+                    currentLab,
+                    showPostTestReview,
+                    toast,
+                    student,
+                    registerStudent,
+                    chapters,
+                    ipSim,
+                    autoFillValidIP,
+                    validateIPSim,
+                    cmdOutput,
+                    runCmdSim,
+                    preTestQuestions,
+                    preTest,
+                    submitPreTest,
+                    labMeta,
+                    labStatus,
+                    t568bPalette,
+                    lab1,
+                    addWireToPin,
+                    getPinWireColor,
+                    getPinWireName,
+                    verifyLab1,
+                    lab2,
+                    verifyLab2,
+                    lab3,
+                    verifyLab3,
+                    winNetForm,
+                    verifyWinNetLab,
+                    labCmdInput,
+                    labCmdHistory,
+                    executeLabCommand,
+                    lab14SelectedFault,
+                    verifyLab14,
+                    lab16CablePlugged,
+                    verifyLab16,
+                    lab18Sites,
+                    verifyLab18,
+                    lab19,
+                    verifyLab19,
+                    lab20,
+                    verifyLab20,
+                    practicePassedCount,
+                    practiceScore,
+                    postTestQuestions,
+                    postTest,
+                    postTestAnsweredCount,
+                    submitPostTest,
+                    learningGainText,
+                    evaluationGrade,
+                    currentDateThai,
+                    printCertificate
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
