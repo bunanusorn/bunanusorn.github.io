@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สื่อการสอน: การคำนวณ Subnet Mask & IPv4 - ครู อนุสรณ์ บุญเจริญปัญญา</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue.js 3 Global Build CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่ทันสมัยและอ่านง่าย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brandRed: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+              800: '#991b1b',
+              900: '#7f1d1d',
+            },
+            brandYellow: {
+              50: '#fefce8',
+              100: '#fef9c3',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background-color: #faf9f6;
+      color: #1f2937;
+    }
+    .font-sarabun {
+      font-family: 'Sarabun', sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fef2f2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dc2626;
+      border-radius: 9999px;
+    }
+    /* Print Certificate Helper */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-area, #certificate-area * {
+        visibility: visible;
+      }
+      #certificate-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="app" class="flex-grow flex flex-col">
+    <!-- ==================== 1. HEADER & NAVIGATION ==================== -->
+    <header class="bg-gradient-to-r from-brandRed-900 via-brandRed-700 to-brandRed-800 text-white shadow-lg sticky top-0 z-40 border-b-4 border-brandYellow-400">
+      <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <!-- Title & Creator Badge -->
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="bg-brandYellow-400 text-brandRed-900 p-2.5 rounded-2xl shadow-md shrink-0 flex items-center justify-center">
+              <!-- Network Icon SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-brandYellow-400 text-brandRed-950 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+                  ฐานวิทย์ • เครือข่ายคอมพิวเตอร์
+                </span>
+                <span class="text-brandYellow-200 text-xs sm:text-sm font-medium">
+                  ผู้จัดทำ: <strong class="text-white underline decoration-brandYellow-400 decoration-2">ครู อนุสรณ์ บุญเจริญปัญญา</strong>
+                </span>
+              </div>
+              <h1 class="text-lg sm:text-2xl font-bold tracking-tight mt-0.5 leading-snug">
+                การคำนวณ Subnet Mask และการแบ่งเครือข่าย IPv4
+              </h1>
+            </div>
+          </div>
+
+          <!-- Progress Bar Box -->
+          <div class="bg-brandRed-950/60 backdrop-blur-sm border border-brandRed-500/40 rounded-2xl px-4 py-2.5 min-w-[230px]">
+            <div class="flex justify-between items-center text-xs mb-1.5">
+              <span class="text-brandYellow-200 font-medium">ความคืบหน้าการเรียนรู้</span>
+              <span class="font-bold text-brandYellow-400">{{ overallProgress }}%</span>
+            </div>
+            <div class="w-full bg-brandRed-950 rounded-full h-2.5 overflow-hidden p-0.5 border border-brandRed-700">
+              <div class="bg-gradient-to-r from-brandYellow-300 to-brandYellow-500 h-full rounded-full transition-all duration-500"
+                   :style="{ width: overallProgress + '%' }"></div>
+            </div>
+            <div class="text-[11px] text-red-200 mt-1 flex justify-between">
+              <span>Pre-test: {{ preTestSubmitted ? preTestScore + '/5' : 'ยังไม่ทำ' }}</span>
+              <span>ฝึกปฏิบัติ: {{ completedExercisesCount }}/5</span>
+              <span>Post-test: {{ postTestSubmitted ? postTestScore + '/5' : 'ยังไม่ทำ' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Main Navigation Tabs -->
+        <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+          <button
+            v-for="tab in tabs"
+            :key="tab.id"
+            @click="switchTab(tab.id)"
+            :class="[
+              'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 border-2',
+              activeTab === tab.id
+                ? 'bg-brandYellow-400 text-brandRed-950 border-brandYellow-300 shadow-md scale-[1.01]'
+                : 'bg-brandRed-800/70 text-red-100 border-transparent hover:bg-brandRed-700 hover:text-white'
+            ]"
+          >
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                  :class="activeTab === tab.id ? 'bg-brandRed-800 text-brandYellow-300' : 'bg-brandRed-950/60 text-brandYellow-400'">
+              {{ tab.step }}
+            </span>
+            <span class="truncate">{{ tab.label }}</span>
+            <span v-if="isTabCompleted(tab.id)" class="text-emerald-600 bg-white rounded-full p-0.5 shrink-0" title="ผ่านขั้นตอนแล้ว">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+            </span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner (แทนการใช้ alert) -->
+    <transition enter-active-class="transition duration-300 ease-out" enter-from-class="transform -translate-y-4 opacity-0" enter-to-class="transform translate-y-0 opacity-100" leave-active-class="transition duration-200 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
+      <div v-if="toastMessage" class="fixed bottom-5 right-5 z-50 max-w-sm bg-brandRed-900 text-white border-2 border-brandYellow-400 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <span class="bg-brandYellow-400 text-brandRed-950 font-bold rounded-full w-6 h-6 flex items-center justify-center text-sm shrink-0">!</span>
+        <p class="text-sm font-medium">{{ toastMessage }}</p>
+      </div>
+    </transition>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex-grow">
+
+      <!-- ============================================================== -->
+      <!-- TAB 1: แบบทดสอบก่อนเรียน (PRE-TEST)                            -->
+      <!-- ============================================================== -->
+      <section v-if="activeTab === 'pretest'" class="space-y-6">
+        <div class="bg-white rounded-3xl shadow-sm border border-red-100 overflow-hidden">
+          <div class="bg-gradient-to-r from-brandRed-700 to-brandRed-600 p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block bg-brandYellow-400 text-brandRed-950 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                ขั้นตอนที่ 1 • ประเมินพื้นฐาน
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold">แบบทดสอบก่อนเรียน (Pre-test)</h2>
+              <p class="text-red-100 text-sm mt-1">จำนวน 5 ข้อ (ปรนัย) เพื่อวัดพื้นฐานความเข้าใจก่อนเริ่มศึกษาบทเรียน (ทำผิดไม่เป็นไร ลองทำเต็มที่ครับ!)</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl px-4 py-3 text-center shrink-0 border border-white/20">
+              <div class="text-xs text-brandYellow-200">สถานะ</div>
+              <div class="text-lg font-bold text-brandYellow-300">
+                {{ preTestSubmitted ? `ได้ ${preTestScore} / 5 คะแนน` : 'รอทำแบบทดสอบ' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Name Input -->
+          <div class="p-6 bg-brandYellow-50/70 border-b border-yellow-200 flex flex-col sm:flex-row sm:items-center gap-3">
+            <label for="student-name-pre" class="text-sm font-bold text-brandRed-900 shrink-0">
+              ชื่อ-นามสกุล ผู้เรียน (สำหรับบันทึกผลและเกียรติบัตร):
+            </label>
+            <input
+              id="student-name-pre"
+              v-model="studentName"
+              type="text"
+              placeholder="พิมพ์ชื่อ-นามสกุล ของนักเรียนที่นี่..."
+              class="w-full sm:max-w-md px-4 py-2 rounded-xl border-2 border-yellow-300 focus:border-brandRed-600 focus:outline-none bg-white text-sm font-medium"
+            />
+          </div>
+
+          <!-- Questions List -->
+          <div class="p-6 space-y-6">
+            <div
+              v-for="(q, idx) in preTestQuestions"
+              :key="q.id"
+              class="p-5 rounded-2xl border-2 transition-all"
+              :class="preTestSubmitted
+                ? (preTestAnswers[idx] === q.answer ? 'border-emerald-300 bg-emerald-50/40' : 'border-red-300 bg-red-50/40')
+                : 'border-gray-100 bg-gray-50/60 hover:border-brandYellow-400'"
+            >
+              <div class="flex items-start gap-3">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-7 h-7 rounded-xl flex items-center justify-center text-sm shrink-0 mt-0.5">
+                  {{ idx + 1 }}
+                </span>
+                <div class="w-full">
+                  <p class="font-semibold text-gray-900 text-base mb-3">{{ q.question }}</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <label
+                      v-for="(opt, optIdx) in q.options"
+                      :key="optIdx"
+                      class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all text-sm"
+                      :class="[
+                        preTestSubmitted
+                          ? (optIdx === q.answer
+                              ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-semibold'
+                              : (preTestAnswers[idx] === optIdx ? 'bg-red-100 border-red-400 text-red-900' : 'bg-white border-gray-200 opacity-70'))
+                          : (preTestAnswers[idx] === optIdx
+                              ? 'bg-brandYellow-100 border-brandRed-600 text-brandRed-950 font-semibold shadow-sm'
+                              : 'bg-white border-gray-200 hover:bg-brandYellow-50')
+                      ]"
+                    >
+                      <input
+                        type="radio"
+                        :name="'pre-q-' + idx"
+                        :value="optIdx"
+                        v-model="preTestAnswers[idx]"
+                        :disabled="preTestSubmitted"
+                        class="accent-brandRed-600 w-4 h-4"
+                      />
+                      <span>{{ opt }}</span>
+                    </label>
+                  </div>
+
+                  <!-- Explanation after submit -->
+                  <div v-if="preTestSubmitted" class="mt-3 p-3 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-gray-700">
+                    <span class="font-bold" :class="preTestAnswers[idx] === q.answer ? 'text-emerald-700' : 'text-brandRed-700'">
+                      {{ preTestAnswers[idx] === q.answer ? '✓ ถูกต้อง!' : '✗ ยังไม่ถูก:' }}
+                    </span>
+                    {{ q.explanation }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100">
+              <div v-if="!preTestSubmitted" class="text-sm text-gray-600">
+                ตอบแล้ว <strong class="text-brandRed-700">{{ preTestAnsweredCount }}</strong> จาก 5 ข้อ
+              </div>
+              <div v-else class="flex items-center gap-3">
+                <span class="px-4 py-2 rounded-xl bg-brandYellow-100 text-brandRed-900 font-bold text-sm border border-brandYellow-300">
+                  ผลคะแนนก่อนเรียน: {{ preTestScore }} / 5 คะแนน
+                </span>
+              </div>
+
+              <div class="flex flex-wrap gap-3 ml-auto">
+                <button
+                  v-if="!preTestSubmitted"
+                  @click="submitPreTest"
+                  class="bg-brandRed-700 hover:bg-brandRed-800 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2"
+                >
+                  <span>ส่งคำตอบแบบทดสอบก่อนเรียน</span>
+                  <span>→</span>
+                </button>
+                <button
+                  v-else
+                  @click="switchTab('lesson')"
+                  class="bg-brandYellow-400 hover:bg-brandYellow-500 text-brandRed-950 font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2"
+                >
+                  <span>เข้าสู่เนื้อหาบทเรียนอย่างละเอียด</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- TAB 2: เนื้อหาบทเรียนอย่างละเอียด (LESSON CONTENT)             -->
+      <!-- ============================================================== -->
+      <section v-if="activeTab === 'lesson'" class="space-y-6">
+        <!-- Lesson Banner -->
+        <div class="bg-gradient-to-r from-brandRed-800 to-brandRed-700 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+          <div class="relative z-10 max-w-3xl">
+            <span class="bg-brandYellow-400 text-brandRed-950 text-xs font-bold px-3 py-1 rounded-full">
+              ขั้นตอนที่ 2 • ปูพื้นฐานตั้งแต่ศูนย์จนคำนวณคล่อง
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-2">คัมภีร์การคำนวณ Subnet Mask ฉบับผู้เริ่มต้น</h2>
+            <p class="text-red-100 font-sarabun text-base mt-2 leading-relaxed">
+              บทเรียนนี้ออกแบบมาให้เข้าใจง่ายเป็นลำดับขั้น เริ่มตั้งแต่โครงสร้างบิตของ IPv4 ความหมายของคำศัพท์สำคัญทุกคำ ไปจนถึงสูตรลัดและตัวอย่างการแบ่งซับเน็ตทีละขั้นตอน
+            </p>
+          </div>
+        </div>
+
+        <!-- Sub-module Selector Pills -->
+        <div class="flex flex-wrap gap-2 bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
+          <button
+            v-for="(mod, mIdx) in lessonModules"
+            :key="mIdx"
+            @click="activeLessonModule = mIdx"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+            :class="activeLessonModule === mIdx
+              ? 'bg-brandRed-700 text-brandYellow-300 shadow'
+              : 'bg-gray-100 text-gray-700 hover:bg-brandYellow-100 hover:text-brandRed-900'"
+          >
+            บทที่ {{ mIdx + 1 }}: {{ mod.shortTitle }}
+          </button>
+        </div>
+
+        <!-- MODULE 1: โครงสร้าง IPv4 และตารางเลขฐาน 2 -->
+        <div v-if="activeLessonModule === 0" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-red-100 space-y-6">
+          <div class="border-b border-gray-100 pb-4">
+            <span class="text-xs font-bold text-brandRed-600 uppercase">บทที่ 1 จาก 4</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">โครงสร้าง IPv4 (32 บิต) และตารางเทียบเลขฐาน 2</h3>
+          </div>
+
+          <div class="font-sarabun text-gray-700 space-y-4 text-base leading-relaxed">
+            <p>
+              <strong class="text-brandRed-700">IPv4 Address</strong> เปรียบเสมือน "บ้านเลขที่" ของอุปกรณ์ในระบบเครือข่าย มีความยาวทั้งหมด <strong class="bg-brandYellow-100 px-1.5 py-0.5 rounded">32 บิต (Bits)</strong> แต่เพื่อให้อ่านง่าย จึงแบ่งออกเป็น <strong class="text-brandRed-700">4 ชุด (เรียกว่า 4 Octets)</strong> คั่นด้วยจุด (.) โดยแต่ละชุดมีขนาด <strong>8 บิต</strong> (มีค่าได้ตั้งแต่ <code>0</code> ถึง <code>255</code>)
+            </p>
+          </div>
+
+          <!-- Visual 4 Octets Diagram -->
+          <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
+            <div class="text-xs font-bold text-gray-500 uppercase mb-3 text-center">ตัวอย่างการแยก 4 Octets ของ IP: 192.168.10.1</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-white p-3 rounded-xl border-2 border-brandRed-200 shadow-sm">
+                <div class="text-xs text-gray-500">Octet ที่ 1 (8 บิต)</div>
+                <div class="text-2xl font-mono font-bold text-brandRed-700 my-1">192</div>
+                <div class="text-xs font-mono bg-red-50 text-brandRed-800 py-1 rounded">11000000</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border-2 border-brandRed-200 shadow-sm">
+                <div class="text-xs text-gray-500">Octet ที่ 2 (8 บิต)</div>
+                <div class="text-2xl font-mono font-bold text-brandRed-700 my-1">168</div>
+                <div class="text-xs font-mono bg-red-50 text-brandRed-800 py-1 rounded">10101000</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border-2 border-brandRed-200 shadow-sm">
+                <div class="text-xs text-gray-500">Octet ที่ 3 (8 บิต)</div>
+                <div class="text-2xl font-mono font-bold text-brandRed-700 my-1">10</div>
+                <div class="text-xs font-mono bg-red-50 text-brandRed-800 py-1 rounded">00001010</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border-2 border-brandYellow-400 shadow-sm">
+                <div class="text-xs text-gray-500">Octet ที่ 4 (8 บิต)</div>
+                <div class="text-2xl font-mono font-bold text-amber-600 my-1">1</div>
+                <div class="text-xs font-mono bg-yellow-50 text-amber-800 py-1 rounded">00000001</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Magic 8-Bit Binary Table (128 -> 1) -->
+          <div class="space-y-3">
+            <h4 class="font-bold text-lg text-brandRed-900 flex items-center gap-2">
+              <span class="bg-brandYellow-400 text-brandRed-950 px-2.5 py-0.5 rounded-lg text-sm">หัวใจสำคัญ</span>
+              ตารางค่าประจำหลัก 8 บิต (ต้องจำให้แม่น!)
+            </h4>
+            <p class="text-sm text-gray-600 font-sarabun">
+              ใน 1 Octet (8 บิต) แต่ละตำแหน่งจากซ้ายไปขวาจะมีค่าประจำหลักลดลงทีละครึ่งหนึ่ง หากตำแหน่งไหนเป็นเลข <strong>1</strong> ให้นำค่านั้นมาบวกกัน:
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-center border-collapse rounded-xl overflow-hidden shadow-sm">
+                <thead>
+                  <tr class="bg-brandRed-800 text-brandYellow-300 text-xs sm:text-sm">
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 1 (ซ้ายสุด)</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 2</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 3</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 4</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 5</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 6</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 7</th>
+                    <th class="p-2.5 border border-brandRed-700">บิตที่ 8 (ขวาสุด)</th>
+                  </tr>
+                </thead>
+                <tbody class="font-mono">
+                  <tr class="bg-brandYellow-100 text-brandRed-950 font-bold text-base sm:text-lg">
+                    <td class="p-3 border border-yellow-300">128</td>
+                    <td class="p-3 border border-yellow-300">64</td>
+                    <td class="p-3 border border-yellow-300">32</td>
+                    <td class="p-3 border border-yellow-300">16</td>
+                    <td class="p-3 border border-yellow-300">8</td>
+                    <td class="p-3 border border-yellow-300">4</td>
+                    <td class="p-3 border border-yellow-300">2</td>
+                    <td class="p-3 border border-yellow-300">1</td>
+                  </tr>
+                  <tr class="bg-white text-xs text-gray-500">
+                    <td class="p-2 border border-gray-200">2<sup>7</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>6</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>5</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>4</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>3</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>2</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>1</sup></td>
+                    <td class="p-2 border border-gray-200">2<sup>0</sup></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Quick Cheat Sheet for Subnet Octet Values -->
+            <div class="bg-brandRed-50 border border-red-200 rounded-2xl p-4 mt-3">
+              <div class="font-bold text-brandRed-900 text-sm mb-2">ตารางลัดค่า Subnet Mask เมื่อเปิดบิต 1 จากซ้ายไปขวาใน 1 Octet:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center font-mono text-xs">
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">1 บิต (10000000)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 128</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">2 บิต (11000000)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 192</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">3 บิต (11100000)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 224</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">4 บิต (11110000)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 240</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">5 บิต (11111000)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 248</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">6 บิต (11111100)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 252</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">7 บิต (11111110)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 254</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-red-100">
+                  <div class="text-gray-500">8 บิต (11111111)</div>
+                  <div class="font-bold text-brandRed-700 text-sm mt-0.5">= 255</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 2: ความหมายของศัพท์สำคัญ 7 คำ -->
+        <div v-if="activeLessonModule === 1" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-red-100 space-y-6">
+          <div class="border-b border-gray-100 pb-4">
+            <span class="text-xs font-bold text-brandRed-600 uppercase">บทที่ 2 จาก 4</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">พจนานุกรมคำศัพท์: แต่ละค่าที่โจทย์ให้หา คืออะไร?</h3>
+            <p class="text-sm text-gray-600 mt-1">ทำความเข้าใจความหมายและสูตรคำนวณของค่าพื้นฐานทั้งหมดก่อนลงมือทำโจทย์</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-sarabun">
+            <!-- Term 1 -->
+            <div class="p-5 rounded-2xl bg-red-50/60 border border-red-200 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-white font-bold px-2.5 py-0.5 rounded-lg text-xs">1</span>
+                <h4 class="font-bold text-brandRed-900 text-lg font-sans">Subnet Mask (CIDR & ฐานสิบ)</h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                <strong>ความหมาย:</strong> "หน้ากากบิต" (32 บิต) ที่ทำหน้าที่ขีดเส้นแบ่งว่าส่วนไหนของ IP คือ <strong>ชื่อเครือข่าย (Network)</strong> และส่วนไหนคือ <strong>หมายเลขเครื่อง (Host)</strong>
+              </p>
+              <div class="bg-white p-3 rounded-xl text-xs space-y-1 border border-red-100">
+                <div>• <strong>แบบ CIDR (<code>/xx</code>):</strong> บอกจำนวนบิต <code>1</code> ที่เป็นส่วนเครือข่าย เช่น <code>/26</code> = มีบิต 1 จำนวน 26 ตัว เหลือบิต 0 (Host) = <code>32 - 26 = 6</code> บิต</div>
+                <div>• <strong>แบบฐานสิบ:</strong> แปลงบิต 1 และ 0 ทีละ 8 บิต เช่น <code>/26</code> คือ <code>255.255.255.192</code></div>
+              </div>
+            </div>
+
+            <!-- Term 2 -->
+            <div class="p-5 rounded-2xl bg-yellow-50/70 border border-yellow-300 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandYellow-500 text-brandRed-950 font-bold px-2.5 py-0.5 rounded-lg text-xs">2</span>
+                <h4 class="font-bold text-brandRed-900 text-lg font-sans">จำนวน IP ทั้งหมด vs Usable Hosts</h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                <strong>ความหมาย:</strong> จำนวนหมายเลข IP ที่เกิดขึ้นในซับเน็ตนั้น โดยดูจากจำนวนบิต Host (แทนด้วยตัวแปร <code class="font-bold">h</code>)
+              </p>
+              <div class="bg-white p-3 rounded-xl text-xs space-y-1 border border-yellow-200">
+                <div>• <strong>IP ทั้งหมด (Total IPs):</strong> สูตร <code>2<sup>h</sup></code> (รวม IP พิเศษหัว-ท้าย)</div>
+                <div>• <strong>Host ที่ใช้งานได้จริง (Usable Hosts):</strong> สูตร <code>2<sup>h</sup> - 2</code></div>
+                <div class="text-brandRed-700 font-semibold">ทำไมต้องลบ 2? เพราะต้องสงวน IP ตัวแรกไว้เป็น Network ID และตัวสุดท้ายไว้เป็น Broadcast!</div>
+              </div>
+            </div>
+
+            <!-- Term 3 -->
+            <div class="p-5 rounded-2xl bg-yellow-50/70 border border-yellow-300 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandYellow-500 text-brandRed-950 font-bold px-2.5 py-0.5 rounded-lg text-xs">3</span>
+                <h4 class="font-bold text-brandRed-900 text-lg font-sans">Block Size (ขนาดช่วงของซับเน็ต)</h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                <strong>ความหมาย:</strong> ระยะห่างหรือจำนวน IP ในแต่ละกลุ่มซับเน็ต ช่วยให้เราไล่หาขอบเขตเริ่มต้น-สิ้นสุดของแต่ละวงได้รวดเร็วโดยไม่ต้องแปลงเลขฐาน 2 ทั้งหมด
+              </p>
+              <div class="bg-white p-3 rounded-xl text-xs space-y-1 border border-yellow-200">
+                <div>• <strong>สูตรลัด:</strong> <code>256 - ค่า Octet ของ Subnet Mask ที่ไม่เป็น 255 หรือ 0</code></div>
+                <div>• <strong>ตัวอย่าง:</strong> Mask <code>255.255.255.192</code> → Block Size = <code>256 - 192 = 64</code> (ซับเน็ตจะกระโดดทีละ 64 คือ 0, 64, 128, 192)</div>
+              </div>
+            </div>
+
+            <!-- Term 4 -->
+            <div class="p-5 rounded-2xl bg-red-50/60 border border-red-200 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-white font-bold px-2.5 py-0.5 rounded-lg text-xs">4</span>
+                <h4 class="font-bold text-brandRed-900 text-lg font-sans">Network ID, Broadcast & Usable Range</h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                ใน 1 ซับเน็ต (เช่นช่วง <code>0 ถึง 63</code>) จะแบ่งหน้าที่ของหมายเลข IP ออกเป็น 3 ส่วนชัดเจน:
+              </p>
+              <div class="bg-white p-3 rounded-xl text-xs space-y-1 border border-red-100">
+                <div>• <strong>Network Address (ตัวแรก):</strong> เช่น <code>.0</code> ใช้ระบุชื่อวงเครือข่าย (ห้ามตั้งให้เครื่อง)</div>
+                <div>• <strong>Usable IP Range (ตรงกลาง):</strong> เช่น <code>.1 ถึง .62</code> แจกให้คอมพิวเตอร์/Router ใช้งานได้จริง</div>
+                <div>• <strong>Broadcast Address (ตัวสุดท้าย):</strong> เช่น <code>.63</code> ใช้ส่งข้อมูลหาทุกเครื่องในวงพร้อมกัน (ห้ามตั้งให้เครื่อง)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 3: วิธีคำนวณและแบ่งซับเน็ตทีละขั้นตอน -->
+        <div v-if="activeLessonModule === 2" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-red-100 space-y-6">
+          <div class="border-b border-gray-100 pb-4">
+            <span class="text-xs font-bold text-brandRed-600 uppercase">บทที่ 3 จาก 4</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">3 เทคนิคการแบ่งซับเน็ต (Step-by-Step)</h3>
+          </div>
+
+          <div class="space-y-5 font-sarabun">
+            <!-- Case 1 -->
+            <div class="border-l-4 border-brandRed-600 bg-gray-50 p-5 rounded-r-2xl space-y-2">
+              <h4 class="font-bold text-lg text-brandRed-900 font-sans">รูปแบบที่ 1: โจทย์กำหนด "จำนวน Host ที่ต้องการ" ต่อซับเน็ต</h4>
+              <p class="text-sm text-gray-700">
+                <strong>หลักการ:</strong> หาจำนวนบิต Host (<code class="font-bold">h</code>) ที่น้อยที่สุดที่ทำให้ <code class="bg-brandYellow-200 px-1.5 py-0.5 rounded font-bold">2<sup>h</sup> - 2 ≥ จำนวน Host ที่ต้องการ</code>
+              </p>
+              <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-1">
+                <div class="font-bold text-gray-800">ตัวอย่าง: ต้องการ 50 Hosts ต่อซับเน็ต</div>
+                <div>1) ลองแทนค่า <code class="font-mono">h</code>: ถ้า <code class="font-mono">h = 5</code> → <code class="font-mono">2<sup>5</sup> - 2 = 30</code> (ไม่พอ) | ถ้า <code class="font-mono">h = 6</code> → <code class="font-mono">2<sup>6</sup> - 2 = 62 ≥ 50</code> (ใช้ได้!)</div>
+                <div>2) เหลือบิต Network = <code class="font-mono">32 - 6 = /26</code> → Subnet Mask คือ <code class="font-mono text-brandRed-700 font-bold">255.255.255.192</code></div>
+              </div>
+            </div>
+
+            <!-- Case 2 -->
+            <div class="border-l-4 border-brandYellow-500 bg-gray-50 p-5 rounded-r-2xl space-y-2">
+              <h4 class="font-bold text-lg text-brandRed-900 font-sans">รูปแบบที่ 2: โจทย์กำหนด "จำนวนซับเน็ตที่ต้องการ"</h4>
+              <p class="text-sm text-gray-700">
+                <strong>หลักการ:</strong> หาจำนวนบิตที่ต้องยืมมาจากฝั่ง Host (<code class="font-bold">s</code>) ที่ทำให้ <code class="bg-brandYellow-200 px-1.5 py-0.5 rounded font-bold">2<sup>s</sup> ≥ จำนวนซับเน็ตที่ต้องการ</code>
+              </p>
+              <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-1">
+                <div class="font-bold text-gray-800">ตัวอย่าง: มีเครือข่าย 192.168.1.0/24 ต้องการแบ่งเป็น 6 ซับเน็ต</div>
+                <div>1) หาบิตที่ยืม <code class="font-mono">s</code>: <code class="font-mono">2<sup>2</sup> = 4</code> (ไม่พอ) | <code class="font-mono">2<sup>3</sup> = 8 ≥ 6</code> (ต้องยืม <strong>3 บิต</strong>)</div>
+                <div>2) CIDR ใหม่ = ของเดิม <code class="font-mono">/24 + 3 = /27</code> → Subnet Mask คือ <code class="font-mono text-brandRed-700 font-bold">255.255.255.224</code></div>
+              </div>
+            </div>
+
+            <!-- Case 3 -->
+            <div class="border-l-4 border-brandRed-800 bg-gray-50 p-5 rounded-r-2xl space-y-2">
+              <h4 class="font-bold text-lg text-brandRed-900 font-sans">รูปแบบที่ 3: การแบ่งแบบ VLSM (แต่ละแผนกขนาดไม่เท่ากัน)</h4>
+              <p class="text-sm text-gray-700">
+                <strong>กฎเหล็กของ VLSM:</strong> <span class="text-brandRed-700 font-bold underline">ต้องเรียงลำดับการจัดสรรจากแผนกที่ต้องการ Host มากที่สุด ไปหาน้อยที่สุดเสมอ!</span> เพื่อไม่ให้ช่วง IP ซ้อนทับกัน
+              </p>
+              <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-1">
+                <div>1) จัดสรรให้กลุ่มใหญ่สุดก่อน เริ่มที่ IP แรกของเครือข่าย (เช่น <code>.0</code>)</div>
+                <div>2) ดูว่ากลุ่มแรกจบที่ Broadcast เท่าไร กลุ่มถัดไปให้เริ่มต่อจาก <strong>Broadcast + 1</strong> ทันที</div>
+                <div>3) ทำซ้ำจนครบทุกแผนกและลิงก์เชื่อมต่อ Router (ลิงก์ Router ใช้ 2 Hosts จะใช้ <code>/30</code> เสมอ)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 4: ตัวอย่างโจทย์พร้อมเฉลยละเอียด -->
+        <div v-if="activeLessonModule === 3" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-red-100 space-y-6">
+          <div class="border-b border-gray-100 pb-4">
+            <span class="text-xs font-bold text-brandRed-600 uppercase">บทที่ 4 จาก 4</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">ตัวอย่างการคำนวณแบบจับมือทำ (Worked Example)</h3>
+          </div>
+
+          <div class="bg-brandYellow-50 border-2 border-brandYellow-300 rounded-2xl p-5 space-y-4">
+            <div class="font-bold text-brandRed-950 text-base sm:text-lg">
+              โจทย์ตัวอย่าง: เครื่องคอมพิวเตอร์ได้รับ IP <code class="bg-white px-2 py-0.5 rounded border border-yellow-300">192.168.10.75/26</code> จงหา Subnet Mask, Block Size, Network ID, Broadcast และ Usable Range
+            </div>
+
+            <div class="space-y-3 font-sarabun text-sm sm:text-base">
+              <div class="bg-white p-4 rounded-xl border border-yellow-200">
+                <div class="font-bold text-brandRed-700 font-sans">ขั้นตอนที่ 1: แปลง /26 เป็น Subnet Mask ฐานสิบ</div>
+                <p class="mt-1"><code>/26</code> คือบิต 1 จำนวน 26 ตัว = <code>8 + 8 + 8 + 2</code> บิต</p>
+                <p>3 ชุดแรกเต็ม 8 บิตจึงได้ <code>255.255.255</code> ส่วน Octet ที่ 4 เปิด 2 บิต (<code>128 + 64 = 192</code>)</p>
+                <p class="font-bold text-emerald-700 mt-1">คำตอบ Subnet Mask = 255.255.255.192</p>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border border-yellow-200">
+                <div class="font-bold text-brandRed-700 font-sans">ขั้นตอนที่ 2: หา Block Size</div>
+                <p class="mt-1">Octet ที่ 4 มีค่า <code>192</code> → นำมาลบออกจาก 256: <code>256 - 192 = 64</code></p>
+                <p>ดังนั้นซับเน็ตใน Octet ที่ 4 จะแบ่งออกเป็น 4 ช่วง คือ: <code>0–63</code>, <code>64–127</code>, <code>128–191</code>, <code>192–255</code></p>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border border-yellow-200">
+                <div class="font-bold text-brandRed-700 font-sans">ขั้นตอนที่ 3: เทียบตำแหน่งของ IP 192.168.10.75</div>
+                <p class="mt-1">เลข <code>75</code> ตกอยู่ในช่วง <strong>64 – 127</strong> ดังนั้น:</p>
+                <ul class="list-disc list-inside mt-1 space-y-1 font-medium">
+                  <li><strong>Network Address (ตัวแรก):</strong> <code class="text-brandRed-700">192.168.10.64</code></li>
+                  <li><strong>Broadcast Address (ตัวสุดท้าย):</strong> <code class="text-brandRed-700">192.168.10.127</code></li>
+                  <li><strong>Usable IP Range (ใช้งานได้จริง):</strong> <code class="text-emerald-700">192.168.10.65 ถึง 192.168.10.126</code> (จำนวน 62 เครื่อง)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Lesson Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button
+            v-if="activeLessonModule > 0"
+            @click="activeLessonModule--"
+            class="px-5 py-2.5 rounded-xl bg-white border-2 border-gray-200 hover:border-brandRed-600 text-gray-800 font-semibold text-sm transition-all"
+          >
+            ← บทก่อนหน้า
+          </button>
+          <div v-else></div>
+
+          <button
+            v-if="activeLessonModule < lessonModules.length - 1"
+            @click="activeLessonModule++"
+            class="px-6 py-2.5 rounded-xl bg-brandRed-700 hover:bg-brandRed-800 text-white font-bold text-sm shadow transition-all ml-auto"
+          >
+            อ่านบทถัดไป ({{ lessonModules[activeLessonModule + 1].shortTitle }}) →
+          </button>
+          <button
+            v-else
+            @click="switchTab('practice')"
+            class="px-6 py-3 rounded-xl bg-brandYellow-400 hover:bg-brandYellow-500 text-brandRed-950 font-bold text-sm shadow-md transition-all ml-auto"
+          >
+            ไปที่ห้องทดลองและแบบฝึกปฏิบัติ 5 ข้อ →
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- TAB 3: แบบฝึกปฏิบัติและห้องทดลองคำนวณ (PRACTICE & LAB)         -->
+      <!-- ============================================================== -->
+      <section v-if="activeTab === 'practice'" class="space-y-8">
+        <!-- PART A: INTERACTIVE SUBNET VISUALIZER -->
+        <div class="bg-white rounded-3xl shadow-sm border-2 border-brandYellow-300 overflow-hidden">
+          <div class="bg-gradient-to-r from-brandRed-900 to-brandRed-700 p-5 sm:p-6 text-white">
+            <span class="bg-brandYellow-400 text-brandRed-950 text-xs font-bold px-3 py-1 rounded-full">
+              ส่วน A • ห้องทดลองจำลองบิต (Interactive Subnet Visualizer)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold mt-2">ทดลองเลื่อนค่า CIDR (/24 ถึง /30) เพื่อดูการเปลี่ยนแปลงของบิต</h2>
+            <p class="text-red-100 text-xs sm:text-sm mt-1">
+              สังเกตสีของบิตใน Octet สุดท้าย: <span class="text-brandYellow-300 font-bold">สีแดง = บิตเครือข่าย (Network)</span> | <span class="text-gray-200 font-bold">สีเทา/เหลือง = บิตเครื่องลูกข่าย (Host)</span>
+            </p>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-6">
+            <!-- CIDR Slider Control -->
+            <div class="bg-brandYellow-50 p-4 sm:p-5 rounded-2xl border border-yellow-300">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <label for="cidr-slider" class="font-bold text-brandRed-950 text-base">
+                  เลือกค่า Prefix (CIDR): <span class="text-2xl font-mono text-brandRed-700 ml-1">/{{ labCidr }}</span>
+                </label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="c in [24, 25, 26, 27, 28, 29, 30]"
+                    :key="c"
+                    @click="labCidr = c"
+                    class="px-3 py-1 rounded-lg font-mono text-xs font-bold border transition-all"
+                    :class="labCidr === c ? 'bg-brandRed-700 text-brandYellow-300 border-brandRed-800 shadow' : 'bg-white text-gray-700 border-gray-300 hover:bg-red-50'"
+                  >
+                    /{{ c }}
+                  </button>
+                </div>
+              </div>
+              <input
+                id="cidr-slider"
+                type="range"
+                min="24"
+                max="30"
+                v-model.number="labCidr"
+                class="w-full accent-brandRed-700 cursor-pointer h-2.5 bg-yellow-200 rounded-lg"
+              />
+            </div>
+
+            <!-- 8-Bit Visual Boxes for 4th Octet -->
+            <div>
+              <div class="text-xs font-bold text-gray-500 uppercase mb-2 flex justify-between">
+                <span>การแสดงผล 8 บิตใน Octet ที่ 4 (เครือข่ายตัวอย่าง: 192.168.1.0/{{ labCidr }})</span>
+                <span>ยืมบิตมา {{ labCidr - 24 }} บิต | เหลือบิต Host {{ 32 - labCidr }} บิต</span>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                <div
+                  v-for="(bitWeight, index) in [128, 64, 32, 16, 8, 4, 2, 1]"
+                  :key="index"
+                  class="p-3 rounded-xl text-center border-2 transition-all duration-300"
+                  :class="index < (labCidr - 24)
+                    ? 'bg-brandRed-700 text-white border-brandRed-800 shadow-sm'
+                    : 'bg-brandYellow-100 text-brandRed-950 border-brandYellow-400'"
+                >
+                  <div class="text-[11px] opacity-80 font-mono">ค่า {{ bitWeight }}</div>
+                  <div class="text-xl font-mono font-bold my-0.5">
+                    {{ index < (labCidr - 24) ? '1' : '0' }}
+                  </div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider">
+                    {{ index < (labCidr - 24) ? 'Network' : 'Host' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculated Results Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                <div class="text-xs text-gray-500">Subnet Mask (ฐานสิบ)</div>
+                <div class="text-base sm:text-lg font-mono font-bold text-brandRed-700 mt-1">{{ labStats.mask }}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                <div class="text-xs text-gray-500">Block Size (ขนาดช่วง)</div>
+                <div class="text-base sm:text-lg font-mono font-bold text-amber-600 mt-1">{{ labStats.blockSize }} IP / วง</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                <div class="text-xs text-gray-500">จำนวนซับเน็ตที่แบ่งได้</div>
+                <div class="text-base sm:text-lg font-mono font-bold text-brandRed-800 mt-1">{{ labStats.subnets }} ซับเน็ต</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                <div class="text-xs text-gray-500">Host ที่ใช้งานได้จริง</div>
+                <div class="text-base sm:text-lg font-mono font-bold text-emerald-700 mt-1">{{ labStats.usableHosts }} เครื่อง / วง</div>
+              </div>
+            </div>
+
+            <!-- Sample Subnet Table for current CIDR -->
+            <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200">
+              <div class="text-xs font-bold text-gray-700 mb-2">ตัวอย่างตารางแบ่งซับเน็ตของ 192.168.1.0/{{ labCidr }} (แสดง 4 วงแรก):</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden">
+                  <thead>
+                    <tr class="bg-brandRed-800 text-brandYellow-300">
+                      <th class="p-2.5">วงที่</th>
+                      <th class="p-2.5">Network Address</th>
+                      <th class="p-2.5">Usable IP Range (ใช้งานได้จริง)</th>
+                      <th class="p-2.5">Broadcast Address</th>
+                    </tr>
+                  </thead>
+                  <tbody class="font-mono divide-y divide-gray-100">
+                    <tr v-for="row in labStats.sampleSubnets" :key="row.num" class="hover:bg-yellow-50/50">
+                      <td class="p-2.5 font-sans font-semibold text-gray-700">ซับเน็ต {{ row.num }}</td>
+                      <td class="p-2.5 text-brandRed-700 font-bold">{{ row.network }}</td>
+                      <td class="p-2.5 text-emerald-700">{{ row.range }}</td>
+                      <td class="p-2.5 text-amber-700">{{ row.broadcast }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART B: 5 SUBJECTIVE PRACTICE EXERCISES (EASY -> HARD) -->
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-5 rounded-3xl border border-red-100 shadow-sm">
+            <div>
+              <span class="bg-brandRed-700 text-brandYellow-300 text-xs font-bold px-3 py-1 rounded-full">
+                ส่วน B • แบบฝึกปฏิบัติอัตนัย 5 ข้อ (ตรวจคำตอบอัตโนมัติ)
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mt-2">ฝึกคำนวณทีละข้อ เรียงจากง่ายไปยาก</h2>
+              <p class="text-xs sm:text-sm text-gray-600">พิมพ์คำตอบลงในช่องว่างแล้วกด "ตรวจคำตอบ" หากติดขัดสามารถกดดูคำใบ้หรือเปิดเฉลยวิธีทำได้ครับ</p>
+            </div>
+            <div class="bg-brandYellow-100 border border-brandYellow-300 px-4 py-2.5 rounded-2xl text-center shrink-0">
+              <div class="text-xs text-brandRed-900 font-semibold">ทำผ่านแล้ว</div>
+              <div class="text-xl font-bold text-brandRed-700">{{ completedExercisesCount }} / 5 ข้อ</div>
+            </div>
+          </div>
+
+          <!-- Exercise Cards Loop -->
+          <div
+            v-for="(ex, exIdx) in exercises"
+            :key="ex.id"
+            class="bg-white rounded-3xl shadow-sm border-2 transition-all overflow-hidden"
+            :class="ex.passed ? 'border-emerald-400' : 'border-gray-100'"
+          >
+            <!-- Exercise Header -->
+            <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/70">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-2xl bg-brandRed-700 text-brandYellow-300 font-bold flex items-center justify-center text-base shrink-0">
+                  {{ exIdx + 1 }}
+                </span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full" :class="ex.badgeClass">
+                      {{ ex.level }}
+                    </span>
+                    <span v-if="ex.passed" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                      ✓ ผ่านข้อนี้แล้ว
+                    </span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-bold text-gray-900 mt-1">{{ ex.title }}</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Exercise Body -->
+            <div class="p-5 sm:p-6 space-y-4">
+              <p class="text-sm sm:text-base text-gray-800 font-sarabun leading-relaxed bg-brandYellow-50/60 p-4 rounded-2xl border border-yellow-200" v-html="ex.prompt"></p>
+
+              <!-- Input Fields for Sub-questions -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div v-for="(field, fIdx) in ex.fields" :key="fIdx" class="space-y-1.5">
+                  <label class="block text-xs font-bold text-gray-700">
+                    {{ field.label }}
+                  </label>
+                  <input
+                    type="text"
+                    v-model="field.userInput"
+                    :placeholder="field.placeholder"
+                    @keyup.enter="checkExercise(exIdx)"
+                    class="w-full px-3.5 py-2.5 rounded-xl border-2 font-mono text-sm focus:outline-none transition-all"
+                    :class="field.status === 'correct'
+                      ? 'border-emerald-500 bg-emerald-50/50 text-emerald-950'
+                      : (field.status === 'wrong' ? 'border-red-400 bg-red-50/50 text-red-950' : 'border-gray-200 focus:border-brandRed-600')"
+                  />
+                  <div v-if="field.status === 'correct'" class="text-xs text-emerald-700 font-semibold">✓ ถูกต้อง</div>
+                  <div v-if="field.status === 'wrong'" class="text-xs text-brandRed-700 font-semibold">✗ ยังไม่ตรง ลองตรวจสอบรูปแบบหรือคำนวณใหม่</div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                <button
+                  @click="checkExercise(exIdx)"
+                  class="bg-brandRed-700 hover:bg-brandRed-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all"
+                >
+                  ตรวจคำตอบข้อที่ {{ exIdx + 1 }}
+                </button>
+                <button
+                  @click="ex.showHint = !ex.showHint"
+                  class="bg-brandYellow-100 hover:bg-brandYellow-200 text-brandRed-950 font-semibold px-4 py-2.5 rounded-xl text-sm border border-brandYellow-300 transition-all"
+                >
+                  {{ ex.showHint ? 'ซ่อนคำใบ้' : '💡 ดูคำใบ้ (Hint)' }}
+                </button>
+                <button
+                  @click="ex.showSolution = !ex.showSolution"
+                  class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold px-4 py-2.5 rounded-xl text-sm transition-all"
+                >
+                  {{ ex.showSolution ? 'ซ่อนเฉลยวิธีทำ' : '📖 เปิดดูเฉลยและวิธีทำทีละขั้นตอน' }}
+                </button>
+              </div>
+
+              <!-- Hint Box -->
+              <div v-if="ex.showHint" class="p-4 rounded-2xl bg-yellow-50 border border-yellow-300 text-sm text-amber-950 font-sarabun">
+                <strong class="font-sans text-brandRed-800">คำใบ้:</strong> {{ ex.hint }}
+              </div>
+
+              <!-- Step-by-Step Solution Box -->
+              <div v-if="ex.showSolution" class="p-5 rounded-2xl bg-gray-900 text-gray-100 text-sm space-y-2 font-sarabun">
+                <div class="font-sans font-bold text-brandYellow-400 text-base border-b border-gray-700 pb-2">
+                  เฉลยและวิธีทำละเอียด ข้อที่ {{ exIdx + 1 }}
+                </div>
+                <div v-html="ex.solutionHtml" class="space-y-1.5 leading-relaxed"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Step CTA -->
+          <div class="flex justify-end pt-2">
+            <button
+              @click="switchTab('posttest')"
+              class="bg-brandYellow-400 hover:bg-brandYellow-500 text-brandRed-950 font-bold px-6 py-3.5 rounded-2xl shadow-md transition-all flex items-center gap-2"
+            >
+              <span>พร้อมแล้ว! ไปทำแบบทดสอบหลังเรียน (Post-test)</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- TAB 4: แบบทดสอบหลังเรียน & เกียรติบัตร (POST-TEST)             -->
+      <!-- ============================================================== -->
+      <section v-if="activeTab === 'posttest'" class="space-y-6">
+        <div class="bg-white rounded-3xl shadow-sm border border-red-100 overflow-hidden">
+          <div class="bg-gradient-to-r from-brandRed-800 to-brandRed-700 p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block bg-brandYellow-400 text-brandRed-950 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                ขั้นตอนที่ 4 • วัดผลสัมฤทธิ์หลังเรียน
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold">แบบทดสอบหลังเรียน (Post-test)</h2>
+              <p class="text-red-100 text-sm mt-1">จำนวน 5 ข้อ (โจทย์ชุดใหม่เพื่อวัดความเข้าใจที่แท้จริง) เมื่อส่งคำตอบจะได้รับตารางเปรียบเทียบผลและเกียรติบัตร</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl px-4 py-3 text-center shrink-0 border border-white/20">
+              <div class="text-xs text-brandYellow-200">คะแนนหลังเรียน</div>
+              <div class="text-lg font-bold text-brandYellow-300">
+                {{ postTestSubmitted ? `${postTestScore} / 5 คะแนน` : 'รอทำแบบทดสอบ' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Post-test Questions -->
+          <div class="p-6 space-y-6">
+            <div
+              v-for="(q, idx) in postTestQuestions"
+              :key="q.id"
+              class="p-5 rounded-2xl border-2 transition-all"
+              :class="postTestSubmitted
+                ? (postTestAnswers[idx] === q.answer ? 'border-emerald-300 bg-emerald-50/40' : 'border-red-300 bg-red-50/40')
+                : 'border-gray-100 bg-gray-50/60 hover:border-brandYellow-400'"
+            >
+              <div class="flex items-start gap-3">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-7 h-7 rounded-xl flex items-center justify-center text-sm shrink-0 mt-0.5">
+                  {{ idx + 1 }}
+                </span>
+                <div class="w-full">
+                  <p class="font-semibold text-gray-900 text-base mb-3">{{ q.question }}</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <label
+                      v-for="(opt, optIdx) in q.options"
+                      :key="optIdx"
+                      class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all text-sm"
+                      :class="[
+                        postTestSubmitted
+                          ? (optIdx === q.answer
+                              ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-semibold'
+                              : (postTestAnswers[idx] === optIdx ? 'bg-red-100 border-red-400 text-red-900' : 'bg-white border-gray-200 opacity-70'))
+                          : (postTestAnswers[idx] === optIdx
+                              ? 'bg-brandYellow-100 border-brandRed-600 text-brandRed-950 font-semibold shadow-sm'
+                              : 'bg-white border-gray-200 hover:bg-brandYellow-50')
+                      ]"
+                    >
+                      <input
+                        type="radio"
+                        :name="'post-q-' + idx"
+                        :value="optIdx"
+                        v-model="postTestAnswers[idx]"
+                        :disabled="postTestSubmitted"
+                        class="accent-brandRed-600 w-4 h-4"
+                      />
+                      <span>{{ opt }}</span>
+                    </label>
+                  </div>
+
+                  <div v-if="postTestSubmitted" class="mt-3 p-3 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-gray-700">
+                    <span class="font-bold" :class="postTestAnswers[idx] === q.answer ? 'text-emerald-700' : 'text-brandRed-700'">
+                      {{ postTestAnswers[idx] === q.answer ? '✓ ถูกต้อง!' : '✗ เฉลย:' }}
+                    </span>
+                    {{ q.explanation }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div v-if="!postTestSubmitted" class="pt-4 flex items-center justify-between border-t border-gray-100">
+              <div class="text-sm text-gray-600">
+                ตอบแล้ว <strong class="text-brandRed-700">{{ postTestAnsweredCount }}</strong> จาก 5 ข้อ
+              </div>
+              <button
+                @click="submitPostTest"
+                class="bg-brandRed-700 hover:bg-brandRed-800 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all"
+              >
+                ส่งคำตอบและดูสรุปผลการเรียนรู้ →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== LEARNING SUMMARY & MINI CERTIFICATE ==================== -->
+        <div v-if="postTestSubmitted" class="space-y-6">
+          <!-- Comparison Score Card -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-brandYellow-400">
+            <h3 class="text-xl font-bold text-brandRed-900 mb-4">สรุปผลการพัฒนาการเรียนรู้ (Pre-test vs Post-test)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                <div class="text-xs text-gray-500 font-semibold">คะแนนก่อนเรียน (Pre-test)</div>
+                <div class="text-3xl font-bold text-gray-800 mt-1">
+                  {{ preTestSubmitted ? preTestScore : '-' }} <span class="text-base font-normal text-gray-500">/ 5</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-red-50 border border-red-200">
+                <div class="text-xs text-brandRed-700 font-semibold">คะแนนหลังเรียน (Post-test)</div>
+                <div class="text-3xl font-bold text-brandRed-700 mt-1">
+                  {{ postTestScore }} <span class="text-base font-normal text-gray-500">/ 5</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-brandYellow-100 border border-yellow-300">
+                <div class="text-xs text-brandRed-900 font-semibold">พัฒนาการ / ผลการประเมิน</div>
+                <div class="text-2xl font-bold text-emerald-700 mt-1">{{ learningGrowthText }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Certificate -->
+          <div id="certificate-area" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-8 border-double border-brandRed-700 relative overflow-hidden text-center">
+            <!-- Decorative corner accents -->
+            <div class="absolute top-0 left-0 w-24 h-24 bg-brandYellow-400/30 rounded-br-full"></div>
+            <div class="absolute bottom-0 right-0 w-24 h-24 bg-brandRed-700/15 rounded-tl-full"></div>
+
+            <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+              <div class="inline-flex items-center gap-2 bg-brandRed-800 text-brandYellow-300 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase">
+                ★ เกียรติบัตรรับรองผ่านการเรียนรู้ (Certificate of Completion) ★
+              </div>
+
+              <h3 class="text-2xl sm:text-3xl font-bold text-brandRed-900 pt-2">
+                ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า
+              </h3>
+
+              <!-- Editable Student Name inside Certificate -->
+              <div class="py-2">
+                <input
+                  v-model="studentName"
+                  type="text"
+                  placeholder="คลิกเพื่อพิมพ์ชื่อ-นามสกุลผู้เรียน"
+                  class="text-center text-2xl sm:text-3xl font-bold text-brandRed-700 border-b-2 border-dashed border-brandYellow-500 focus:border-brandRed-700 focus:outline-none bg-yellow-50/40 px-4 py-1 rounded-t-xl w-full max-w-md"
+                />
+                <p class="text-[11px] text-gray-400 mt-1">(สามารถพิมพ์แก้ไขชื่อ-นามสกุลบนเกียรติบัตรได้ทันที)</p>
+              </div>
+
+              <p class="text-gray-700 font-sarabun text-base sm:text-lg leading-relaxed">
+                ได้ผ่านการอบรมและทดสอบความรู้ในบทเรียนออนไลน์ เรื่อง<br />
+                <strong class="text-brandRed-900 font-sans text-lg sm:text-xl">“การคำนวณ Subnet Mask และการแบ่งเครือข่าย IPv4”</strong><br />
+                ด้วยผลคะแนนแบบทดสอบหลังเรียน <strong>{{ postTestScore }} เต็ม 5 คะแนน</strong> และฝึกปฏิบัติครบตามเกณฑ์
+              </p>
+
+              <div class="pt-6 flex flex-col sm:flex-row items-center justify-around gap-6 border-t border-gray-200 mt-6">
+                <div class="text-center">
+                  <div class="text-sm font-semibold text-gray-600">วันที่ออกเกียรติบัตร</div>
+                  <div class="text-base font-bold text-gray-900 mt-1">{{ currentDateThai }}</div>
+                </div>
+                <div class="text-center">
+                  <div class="font-bold text-brandRed-800 text-lg underline decoration-brandYellow-400 decoration-2">
+                    ครู อนุสรณ์ บุญเจริญปัญญา
+                  </div>
+                  <div class="text-xs text-gray-600 mt-0.5">ครูผู้สอน / ผู้จัดทำสื่อการเรียนรู้</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Print / Retake Buttons -->
+          <div class="flex flex-wrap justify-center gap-3">
+            <button
+              @click="printCertificate"
+              class="bg-brandRed-700 hover:bg-brandRed-800 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2"
+            >
+              <span>🖨️ พิมพ์ / บันทึกเกียรติบัตร (PDF)</span>
+            </button>
+            <button
+              @click="resetPostTest"
+              class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-semibold px-5 py-3 rounded-xl transition-all"
+            >
+              ทำแบบทดสอบหลังเรียนอีกครั้ง
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-brandRed-950 text-red-200 py-5 px-4 mt-10 border-t-4 border-brandYellow-400">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+        <div>
+          สื่อการสอน Interactive: <strong class="text-white">การคำนวณ Subnet Mask และการแบ่งเครือข่าย IPv4</strong>
+        </div>
+        <div>
+          พัฒนาและเรียบเรียงโดย <strong class="text-brandYellow-400">ครู อนุสรณ์ บุญเจริญปัญญา</strong>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== VUE.JS 3 APPLICATION LOGIC ==================== -->
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          activeTab: 'pretest',
+          activeLessonModule: 0,
+          studentName: '',
+          toastMessage: '',
+          toastTimer: null,
+
+          tabs: [
+            { id: 'pretest', step: '1', label: 'แบบทดสอบก่อนเรียน' },
+            { id: 'lesson', step: '2', label: 'เนื้อหาบทเรียนละเอียด' },
+            { id: 'practice', step: '3', label: 'แบบฝึกปฏิบัติ & Lab' },
+            { id: 'posttest', step: '4', label: 'แบบทดสอบหลังเรียน' },
+          ],
+
+          lessonModules: [
+            { shortTitle: 'โครงสร้าง IPv4 & เลขฐาน 2' },
+            { shortTitle: 'ความหมายศัพท์สำคัญ 7 คำ' },
+            { shortTitle: '3 เทคนิคการแบ่งซับเน็ต' },
+            { shortTitle: 'ตัวอย่างคำนวณจับมือทำ' },
+          ],
+
+          // Pre-test State
+          preTestAnswers: [null, null, null, null, null],
+          preTestSubmitted: false,
+          preTestQuestions: [
+            {
+              id: 'pre1',
+              question: 'IPv4 Address 1 หมายเลข มีขนาดความยาวทั้งหมดกี่บิต (Bits)?',
+              options: ['16 บิต (2 Octets)', '32 บิต (4 Octets)', '64 บิต (8 Octets)', '128 บิต (16 Octets)'],
+              answer: 1,
+              explanation: 'IPv4 มีความยาว 32 บิต แบ่งเป็น 4 ชุด (Octets) ชุดละ 8 บิต คั่นด้วยเครื่องหมายจุด'
+            },
+            {
+              id: 'pre2',
+              question: 'ค่า CIDR /24 สามารถเขียนเป็น Subnet Mask แบบฐานสิบได้ตรงกับข้อใด?',
+              options: ['255.0.0.0', '255.255.0.0', '255.255.255.0', '255.255.255.128'],
+              answer: 2,
+              explanation: '/24 คือมีบิตเครือข่าย 24 บิต (8+8+8) จึงได้ 255.255.255.0'
+            },
+            {
+              id: 'pre3',
+              question: 'ในการคำนวณหาจำนวนเครื่องลูกข่ายที่ใช้งานได้จริง (Usable Hosts) เหตุใดจึงต้องนำจำนวน IP ทั้งหมดมา "ลบ 2" เสมอ?',
+              options: [
+                'หักค่า IP ของเครื่องแอดมินและเซิร์ฟเวอร์สำรอง',
+                'หักค่า Network Address และ Broadcast Address',
+                'หักค่า DNS Server และ DHCP Server',
+                'หักค่า Subnet Mask และ Default Gateway'
+              ],
+              answer: 1,
+              explanation: 'IP ตัวแรกของวงสงวนไว้เป็น Network Address และ IP ตัวสุดท้ายสงวนไว้เป็น Broadcast Address จึงนำมาตั้งให้เครื่องลูกข่ายไม่ได้'
+            },
+            {
+              id: 'pre4',
+              question: 'ถ้า Subnet Mask ใน Octet สุดท้ายมีค่าเท่ากับ 192 (255.255.255.192) ค่า Block Size จะเท่ากับเท่าใด?',
+              options: ['32', '64', '128', '192'],
+              answer: 1,
+              explanation: 'สูตรหา Block Size คือ 256 - 192 = 64'
+            },
+            {
+              id: 'pre5',
+              question: 'ในการแบ่งซับเน็ตแบบ VLSM (Variable Length Subnet Mask) ควรเริ่มต้นจัดสรร IP จากกลุ่มใดก่อน?',
+              options: [
+                'กลุ่มที่ต้องการจำนวน Host น้อยที่สุดไปมากที่สุด',
+                'กลุ่มที่ต้องการจำนวน Host มากที่สุดไปน้อยที่สุด',
+                'เรียงตามตัวอักษรชื่อแผนก A-Z',
+                'จัดสรรให้ลิงก์เชื่อมต่อ Router (/30) ก่อนเสมอ'
+              ],
+              answer: 1,
+              explanation: 'VLSM ต้องจัดสรรจากกลุ่มใหญ่สุดไปเล็กสุดเสมอ เพื่อป้องกันช่วง IP ซ้อนทับกันและจัดสรรพื้นที่ได้ลงตัว'
+            }
+          ],
+
+          // Lab Visualizer State
+          labCidr: 26,
+
+          // 5 Subjective Practice Exercises (Easy -> Hard)
+          exercises: [
+            {
+              id: 'ex1',
+              level: 'ระดับง่าย • ข้อที่ 1',
+              badgeClass: 'bg-emerald-100 text-emerald-800',
+              title: 'แปลง CIDR เป็น Subnet Mask และหาจำนวน Host',
+              prompt: 'กำหนดเครือข่าย <strong>192.168.10.0/24</strong> จงคำนวณหา:<br/>1) Subnet Mask แบบฐานสิบ &nbsp; 2) จำนวน IP Address ทั้งหมด &nbsp; 3) จำนวน Host ที่ใช้งานได้จริง',
+              passed: false,
+              showHint: false,
+              showSolution: false,
+              hint: '/24 มีบิตเครือข่าย 24 บิต เหลือบิต Host = 32 - 24 = 8 บิต ใช้สูตร 2^8 สำหรับ IP ทั้งหมด และ 2^8 - 2 สำหรับ Host ที่ใช้งานได้จริง',
+              fields: [
+                { label: '1. Subnet Mask แบบฐานสิบ', placeholder: 'เช่น 255.255.255.0', userInput: '', expected: ['255.255.255.0'], status: '' },
+                { label: '2. จำนวน IP ทั้งหมด (ตัวเลข)', placeholder: 'เช่น 256', userInput: '', expected: ['256'], status: '' },
+                { label: '3. จำนวน Host ที่ใช้งานได้จริง (ตัวเลข)', placeholder: 'เช่น 254', userInput: '', expected: ['254'], status: '' }
+              ],
+              solutionHtml: `
+                <div>1. <code>/24</code> คือมีบิตเครือข่าย 24 บิต (<code>11111111.11111111.11111111.00000000</code>) → Subnet Mask คือ <strong>255.255.255.0</strong></div>
+                <div>2. เหลือบิต Host = <code>32 - 24 = 8</code> บิต → จำนวน IP ทั้งหมด = <code>2<sup>8</sup> = <strong>256</strong></code> IP</div>
+                <div>3. จำนวน Host ที่ใช้งานได้จริง = <code>2<sup>8</sup> - 2 = 256 - 2 = <strong>254</strong></code> เครื่อง</div>
+              `
+            },
+            {
+              id: 'ex2',
+              level: 'ระดับง่าย-ปานกลาง • ข้อที่ 2',
+              badgeClass: 'bg-teal-100 text-teal-800',
+              title: 'หา Block Size, Network ID และ Broadcast Address',
+              prompt: 'กำหนด IP Address ของเครื่องลูกข่ายคือ <strong>192.168.50.130</strong> และ Subnet Mask คือ <strong>255.255.255.128 (/25)</strong> จงคำนวณหาค่าทั้ง 3 รายการ:',
+              passed: false,
+              showHint: false,
+              showSolution: false,
+              hint: 'หา Block Size ใน Octet ที่ 4 จาก 256 - 128 = 128 จะได้ช่วง 0–127 และ 128–255 แล้วดูว่า .130 อยู่ในช่วงใด',
+              fields: [
+                { label: '1. Block Size (ตัวเลข)', placeholder: 'เช่น 128', userInput: '', expected: ['128'], status: '' },
+                { label: '2. Network Address', placeholder: 'เช่น 192.168.50.128', userInput: '', expected: ['192.168.50.128'], status: '' },
+                { label: '3. Broadcast Address', placeholder: 'เช่น 192.168.50.255', userInput: '', expected: ['192.168.50.255'], status: '' }
+              ],
+              solutionHtml: `
+                <div>1. Block Size ใน Octet ที่ 4 = <code>256 - 128 = <strong>128</strong></code> (แบ่งซับเน็ตได้เป็นช่วง <code>0–127</code> และ <code>128–255</code>)</div>
+                <div>2. IP <code>192.168.50.130</code> อยู่ในช่วง <code>128–255</code> → Network Address คือ <strong>192.168.50.128</strong></div>
+                <div>3. Broadcast Address คือ <strong>192.168.50.255</strong></div>
+              `
+            },
+            {
+              id: 'ex3',
+              level: 'ระดับปานกลาง • ข้อที่ 3',
+              badgeClass: 'bg-amber-100 text-amber-800',
+              title: 'แบ่งเครือข่ายตามจำนวน Host ที่ต้องการ (Class B)',
+              prompt: 'ต้องการแบ่งเครือข่ายหลัก <strong>172.16.0.0/16</strong> ให้แต่ละแผนกมี Host ใช้งานได้อย่างน้อย <strong>1,000 เครื่อง</strong> ต่อซับเน็ต จงคำนวณหา:',
+              passed: false,
+              showHint: false,
+              showSolution: false,
+              hint: '2^10 - 2 = 1,022 เครื่อง (พอสำหรับ 1,000 เครื่อง) ดังนั้นใช้บิต Host 10 บิต เหลือบิต Network = 32 - 10 = /22',
+              fields: [
+                { label: '1. Subnet Mask ใหม่ (ฐานสิบ)', placeholder: 'เช่น 255.255.252.0', userInput: '', expected: ['255.255.252.0'], status: '' },
+                { label: '2. จำนวนซับเน็ตทั้งหมดที่สร้างได้', placeholder: 'เช่น 64', userInput: '', expected: ['64'], status: '' },
+                { label: '3. Usable IP Range ของซับเน็ตที่ 1', placeholder: 'เช่น 172.16.0.1-172.16.3.254', userInput: '', expected: ['172.16.0.1-172.16.3.254', '172.16.0.1ถึง172.16.3.254'], status: '' }
+              ],
+              solutionHtml: `
+                <div>1. หาบิต Host (h) ที่ <code>2<sup>10</sup> - 2 = 1,022 ≥ 1,000</code> → ใช้บิต Host = 10 บิต → Prefix ใหม่ = <code>32 - 10 = /22</code> → Subnet Mask คือ <strong>255.255.252.0</strong></div>
+                <div>2. ยืมบิตมา <code>22 - 16 = 6</code> บิต → จำนวนซับเน็ตทั้งหมด = <code>2<sup>6</sup> = <strong>64</strong></code> ซับเน็ต</div>
+                <div>3. Block Size ใน Octet ที่ 3 = <code>256 - 252 = 4</code> → ซับเน็ตที่ 1 คือ <code>172.16.0.0</code> ถึง <code>172.16.3.255</code> → ช่วงใช้งานได้จริง = <strong>172.16.0.1 - 172.16.3.254</strong></div>
+              `
+            },
+            {
+              id: 'ex4',
+              level: 'ระดับปานกลาง-ยาก • ข้อที่ 4',
+              badgeClass: 'bg-orange-100 text-orange-800',
+              title: 'หา Subnet Mask จากจำนวนซับเน็ตที่ต้องการในคลาส B',
+              prompt: 'กำหนดเครือข่าย <strong>172.20.0.0/16</strong> ต้องการแบ่งออกเป็น <strong>30 ซับเน็ต</strong> เท่าๆ กัน จงคำนวณหา:',
+              passed: false,
+              showHint: false,
+              showSolution: false,
+              hint: '2^5 = 32 >= 30 ต้องยืมมา 5 บิตจาก /16 กลายเป็น /21 และเหลือบิต Host = 32 - 21 = 11 บิต',
+              fields: [
+                { label: '1. ค่า Prefix ใหม่ (/xx)', placeholder: 'เช่น /21', userInput: '', expected: ['/21', '21'], status: '' },
+                { label: '2. Subnet Mask แบบฐานสิบ', placeholder: 'เช่น 255.255.248.0', userInput: '', expected: ['255.255.248.0'], status: '' },
+                { label: '3. จำนวน Host ที่ใช้งานได้จริงต่อซับเน็ต', placeholder: 'เช่น 2046', userInput: '', expected: ['2046', '2,046'], status: '' }
+              ],
+              solutionHtml: `
+                <div>1. หาบิตที่ยืม (s) ที่ <code>2<sup>5</sup> = 32 ≥ 30</code> → ยืมมา 5 บิต → Prefix ใหม่ = <code>16 + 5 = <strong>/21</strong></code></div>
+                <div>2. Octet ที่ 3 เปิด 5 บิต (<code>128+64+32+16+8 = 248</code>) → Subnet Mask คือ <strong>255.255.248.0</strong></div>
+                <div>3. เหลือบิต Host = <code>32 - 21 = 11</code> บิต → Host ที่ใช้งานได้จริง = <code>2<sup>11</sup> - 2 = 2,048 - 2 = <strong>2046</strong></code> เครื่อง</div>
+              `
+            },
+            {
+              id: 'ex5',
+              level: 'ระดับยาก (VLSM) • ข้อที่ 5',
+              badgeClass: 'bg-red-100 text-brandRed-800',
+              title: 'จัดสรร IP แบบ VLSM ให้หลายแผนกและลิงก์ Router',
+              prompt: 'กำหนดเครือข่ายหลัก <strong>192.168.100.0/24</strong> จงจัดสรร IP แบบ VLSM (เรียงจากใหญ่ไปเล็ก):<br/>• <strong>ฝ่ายผลิต:</strong> 60 Hosts &nbsp;|&nbsp; • <strong>ฝ่ายบัญชี:</strong> 25 Hosts &nbsp;|&nbsp; • <strong>ลิงก์ Router:</strong> 2 Hosts<br/>จงระบุ Network Address พร้อม /CIDR ของทั้ง 3 กลุ่ม:',
+              passed: false,
+              showHint: false,
+              showSolution: false,
+              hint: 'ฝ่ายผลิตใช้ /26 (Block 64 เริ่ม .0), ฝ่ายบัญชีใช้ /27 (Block 32 เริ่มต่อจาก .64), ลิงก์ Router ใช้ /30 (Block 4 เริ่มต่อจาก .96)',
+              fields: [
+                { label: '1. ฝ่ายผลิต (60 Hosts) Network/CIDR', placeholder: 'เช่น 192.168.100.0/26', userInput: '', expected: ['192.168.100.0/26'], status: '' },
+                { label: '2. ฝ่ายบัญชี (25 Hosts) Network/CIDR', placeholder: 'เช่น 192.168.100.64/27', userInput: '', expected: ['192.168.100.64/27'], status: '' },
+                { label: '3. ลิงก์ Router (2 Hosts) Network/CIDR', placeholder: 'เช่น 192.168.100.96/30', userInput: '', expected: ['192.168.100.96/30'], status: '' }
+              ],
+              solutionHtml: `
+                <div>1. <strong>ฝ่ายผลิต (60 Hosts):</strong> ใช้ 6 บิต Host (<code>2<sup>6</sup>-2 = 62</code>) → <strong>192.168.100.0/26</strong> (Usable: <code>.1 - .62</code>, Broadcast: <code>.63</code>)</div>
+                <div>2. <strong>ฝ่ายบัญชี (25 Hosts):</strong> ใช้ 5 บิต Host (<code>2<sup>5</sup>-2 = 30</code>) เริ่มต่อที่ <code>.64</code> → <strong>192.168.100.64/27</strong> (Usable: <code>.65 - .94</code>, Broadcast: <code>.95</code>)</div>
+                <div>3. <strong>ลิงก์ Router (2 Hosts):</strong> ใช้ 2 บิต Host (<code>2<sup>2</sup>-2 = 2</code>) เริ่มต่อที่ <code>.96</code> → <strong>192.168.100.96/30</strong> (Usable: <code>.97 - .98</code>, Broadcast: <code>.99</code>)</div>
+              `
+            }
+          ],
+
+          // Post-test State (New Numbers to test real understanding)
+          postTestAnswers: [null, null, null, null, null],
+          postTestSubmitted: false,
+          postTestQuestions: [
+            {
+              id: 'post1',
+              question: 'เครือข่าย 192.168.20.0/27 มีจำนวน Host ที่ใช้งานได้จริง (Usable Hosts) กี่เครื่อง?',
+              options: ['14 เครื่อง', '30 เครื่อง', '32 เครื่อง', '62 เครื่อง'],
+              answer: 1,
+              explanation: '/27 เหลือบิต Host = 32 - 27 = 5 บิต คำนวณได้ 2^5 - 2 = 32 - 2 = 30 เครื่อง'
+            },
+            {
+              id: 'post2',
+              question: 'เครื่องลูกข่ายมี IP Address คือ 192.168.80.200/26 ข้อใดคือ Network Address ของเครื่องนี้?',
+              options: ['192.168.80.0', '192.168.80.128', '192.168.80.192', '192.168.80.255'],
+              answer: 2,
+              explanation: '/26 มี Block Size = 64 แบ่งช่วงเป็น 0, 64, 128, 192 เลข 200 อยู่ในช่วง 192–255 ดังนั้น Network Address คือ 192.168.80.192'
+            },
+            {
+              id: 'post3',
+              question: 'หากต้องการแบ่งเครือข่ายให้แต่ละซับเน็ตรองรับเครื่องลูกข่ายได้อย่างน้อย 500 เครื่อง ควรเลือกใช้ Subnet Mask ใดจึงจะเหมาะสมที่สุด?',
+              options: ['255.255.255.0 (/24)', '255.255.254.0 (/23)', '255.255.252.0 (/22)', '255.255.248.0 (/21)'],
+              answer: 1,
+              explanation: '/23 เหลือบิต Host = 9 บิต ซึ่ง 2^9 - 2 = 512 - 2 = 510 เครื่อง เพียงพอสำหรับ 500 เครื่องและประหยัด IP ที่สุด'
+            },
+            {
+              id: 'post4',
+              question: 'สำหรับลิงก์เชื่อมต่อแบบจุดต่อจุด (Point-to-Point) ระหว่าง Router 2 ตัว ที่ต้องการ IP ใช้งานจริงเพียง 2 หมายเลข ควรใช้ Prefix ใด?',
+              options: ['/28', '/29', '/30', '/32'],
+              answer: 2,
+              explanation: '/30 เหลือบิต Host 2 บิต คำนวณได้ 2^2 - 2 = 2 IP ใช้งานได้จริง พอดีสำหรับ Router 2 ฝั่ง'
+            },
+            {
+              id: 'post5',
+              question: 'ข้อใดคือ Broadcast Address ของซับเน็ต 10.0.10.64/27?',
+              options: ['10.0.10.63', '10.0.10.94', '10.0.10.95', '10.0.10.127'],
+              answer: 2,
+              explanation: '/27 มี Block Size = 32 เมื่อเริ่มที่ .64 ซับเน็ตนี้จะครอบคลุม .64 ถึง .95 ดังนั้น Broadcast Address คือ 10.0.10.95'
+            }
+          ]
+        };
+      },
+
+      computed: {
+        preTestAnsweredCount() {
+          return this.preTestAnswers.filter(a => a !== null).length;
+        },
+        preTestScore() {
+          return this.preTestQuestions.reduce((sum, q, idx) => {
+            return sum + (this.preTestAnswers[idx] === q.answer ? 1 : 0);
+          }, 0);
+        },
+        postTestAnsweredCount() {
+          return this.postTestAnswers.filter(a => a !== null).length;
+        },
+        postTestScore() {
+          return this.postTestQuestions.reduce((sum, q, idx) => {
+            return sum + (this.postTestAnswers[idx] === q.answer ? 1 : 0);
+          }, 0);
+        },
+        completedExercisesCount() {
+          return this.exercises.filter(e => e.passed).length;
+        },
+        overallProgress() {
+          // Pre-test (20%) + Exercises (50%, 10% each) + Post-test (30%)
+          let pct = 0;
+          if (this.preTestSubmitted) pct += 20;
+          pct += this.completedExercisesCount * 10;
+          if (this.postTestSubmitted) pct += 30;
+          return pct;
+        },
+        labStats() {
+          const borrowed = this.labCidr - 24;
+          const hostBits = 32 - this.labCidr;
+          const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+          let lastOctet = 0;
+          for (let i = 0; i < borrowed; i++) {
+            lastOctet += weights[i];
+          }
+          const blockSize = 256 - lastOctet;
+          const subnets = Math.pow(2, borrowed);
+          const usableHosts = Math.pow(2, hostBits) - 2;
+
+          const sampleSubnets = [];
+          const countToShow = Math.min(subnets, 4);
+          for (let s = 0; s < countToShow; s++) {
+            const start = s * blockSize;
+            const end = start + blockSize - 1;
+            sampleSubnets.push({
+              num: s + 1,
+              network: `192.168.1.${start}`,
+              range: `192.168.1.${start + 1} - 192.168.1.${end - 1}`,
+              broadcast: `192.168.1.${end}`
+            });
+          }
+
+          return {
+            mask: `255.255.255.${lastOctet}`,
+            blockSize,
+            subnets,
+            usableHosts,
+            sampleSubnets
+          };
+        },
+        learningGrowthText() {
+          if (!this.preTestSubmitted) {
+            return this.postTestScore >= 4 ? 'ดีเยี่ยม!' : 'ผ่านเกณฑ์';
+          }
+          const diff = this.postTestScore - this.preTestScore;
+          if (diff > 0) return `เพิ่มขึ้น +${diff} คะแนน 🎉`;
+          if (diff === 0 && this.postTestScore >= 4) return 'รักษามาตรฐานยอดเยี่ยม 🌟';
+          return 'ทบทวนเพิ่มเติมได้เสมอ 💪';
+        },
+        currentDateThai() {
+          const months = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+          ];
+          const d = new Date();
+          return `${d.getDate()} ${months[d.getMonth()]} พ.ศ. ${d.getFullYear() + 543}`;
+        }
+      },
+
+      methods: {
+        showToast(msg) {
+          this.toastMessage = msg;
+          if (this.toastTimer) clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => {
+            this.toastMessage = '';
+          }, 3500);
+        },
+        switchTab(tabId) {
+          this.activeTab = tabId;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        isTabCompleted(tabId) {
+          if (tabId === 'pretest') return this.preTestSubmitted;
+          if (tabId === 'practice') return this.completedExercisesCount === 5;
+          if (tabId === 'posttest') return this.postTestSubmitted;
+          return false;
+        },
+        submitPreTest() {
+          if (this.preTestAnsweredCount < 5) {
+            this.showToast('กรุณาตอบแบบทดสอบก่อนเรียนให้ครบทั้ง 5 ข้อครับ');
+            return;
+          }
+          this.preTestSubmitted = true;
+          this.showToast(`บันทึกคะแนนก่อนเรียนแล้ว: ได้ ${this.preTestScore}/5 คะแนน`);
+        },
+        normalizeAnswer(str) {
+          return String(str || '')
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, '')
+            .replace(/–|—/g, '-');
+        },
+        checkExercise(exIdx) {
+          const ex = this.exercises[exIdx];
+          let allCorrect = true;
+
+          ex.fields.forEach(field => {
+            const cleanUser = this.normalizeAnswer(field.userInput);
+            const isMatch = field.expected.some(ans => this.normalizeAnswer(ans) === cleanUser);
+            if (isMatch) {
+              field.status = 'correct';
+            } else {
+              field.status = 'wrong';
+              allCorrect = false;
+            }
+          });
+
+          if (allCorrect) {
+            ex.passed = true;
+            this.showToast(`ยอดเยี่ยม! ข้อที่ ${exIdx + 1} ถูกต้องทั้งหมด`);
+          } else {
+            this.showToast(`ข้อที่ ${exIdx + 1} ยังมีบางช่องไม่ถูกต้อง ลองตรวจสอบอีกครั้งครับ`);
+          }
+        },
+        submitPostTest() {
+          if (this.postTestAnsweredCount < 5) {
+            this.showToast('กรุณาตอบแบบทดสอบหลังเรียนให้ครบทั้ง 5 ข้อครับ');
+            return;
+          }
+          this.postTestSubmitted = true;
+          this.showToast(`ส่งแบบทดสอบหลังเรียนสำเร็จ! ได้ ${this.postTestScore}/5 คะแนน`);
+        },
+        resetPostTest() {
+          this.postTestAnswers = [null, null, null, null, null];
+          this.postTestSubmitted = false;
+        },
+        printCertificate() {
+          if (!this.studentName.trim()) {
+            this.showToast('กรุณากรอกชื่อ-นามสกุลบนเกียรติบัตรก่อนสั่งพิมพ์ครับ');
+            return;
+          }
+          window.print();
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
