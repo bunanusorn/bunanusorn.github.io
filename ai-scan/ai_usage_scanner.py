@@ -112,6 +112,8 @@ class Finding:
     detail: str
     line: int = 0
     score: int = 1    # 1 = อ่อน, 2 = กลาง, 3 = แรง
+    location: str = ""   # ตำแหน่ง เช่น ชีต 'ขาย' เซลล์ B5 / บรรทัด 12
+    snippet: str = ""    # ข้อความตรงที่พบ (ตัดสั้น)
 
 
 # ---------------------------------------------------------------- ตัวช่วย
@@ -146,6 +148,7 @@ IMPORT_RE = re.compile(
 
 def scan_text(path, text, ext, findings):
     lines = text.splitlines()
+    n0 = len(findings)
     is_dep_file = os.path.basename(path).lower() in (
         "requirements.txt", "pyproject.toml", "package.json", "pipfile", "environment.yml", "setup.py")
 
@@ -183,6 +186,11 @@ def scan_text(path, text, ext, findings):
                 score = 1 if "อ่อน" in name else 3 if "ระบุ" in name or "Co-authored" in name else 2
                 findings.append(Finding(path, "text", name, i, score))
 
+    for fd in findings[n0:]:
+        if fd.line and not fd.snippet:
+            fd.location = f"บรรทัด {fd.line}"
+            fd.snippet = "(ซ่อนเพื่อความปลอดภัย)" if fd.category == "key" else lines[fd.line - 1].strip()[:150]
+
 
 def scan_image(path, max_bytes, findings):
     try:
@@ -205,6 +213,13 @@ def scan_ooxml(path, findings):
                         m = re.search(pat, xml)
                         if m:
                             findings.append(Finding(path, "doc-meta", f"{name} ('{m.group()}')", 0, 3))
+                    g = GEN_TOOLS.search(xml)
+                    if g and not any(f.category == "generated" and f.path == path for f in findings):
+                        findings.append(Finding(
+                            path, "generated",
+                            f"ไฟล์สร้างด้วยไลบรารีโค้ด '{g.group()}' ไม่ได้สร้างจากโปรแกรม Office โดยตรง "
+                            "(มักมาจากสคริปต์ที่ AI หรือโปรแกรมเมอร์เขียน)",
+                            0, 2, f"เมทาดาทาไฟล์ ({part})", ""))
     except (zipfile.BadZipFile, OSError):
         pass
 
@@ -213,43 +228,222 @@ FORMULA_AI = re.compile(
     r"=\s*(?:_xll\.)?(COPILOT|GPT|GPT\d*|CHATGPT|CLAUDE|GEMINI|OPENAI|ASK_?AI|AI|LLM)\s*\(", re.I)
 
 
+import xml.etree.ElementTree as ET
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+RNS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+MAX_XML = 200 * 1024 * 1024
+
+
+def _xml(z, name):
+    """อ่าน XML จาก zip อย่างระวัง (ข้ามไฟล์ใหญ่ผิดปกติหรือมี ENTITY)"""
+    if z.getinfo(name).file_size > MAX_XML:
+        return None
+    data = z.read(name)
+    if b"<!ENTITY" in data:
+        return None
+    try:
+        return ET.fromstring(data)
+    except ET.ParseError:
+        return None
+
+
+def _sheet_names(z):
+    names = {}
+    try:
+        wbx = _xml(z, "xl/workbook.xml")
+        rels = _xml(z, "xl/_rels/workbook.xml.rels")
+        rid = {r.get("Id"): r.get("Target") for r in rels}
+        for sh in wbx.iter(NS + "sheet"):
+            t = rid.get(sh.get(RNS))
+            if t:
+                t = t.lstrip("/")
+                names[t if t.startswith("xl/") else "xl/" + t] = sh.get("name")
+    except Exception:
+        pass
+    return names
+
+
+def _shared_strings(z):
+    out = []
+    try:
+        root = _xml(z, "xl/sharedStrings.xml")
+        for si in root.iter(NS + "si"):
+            out.append("".join(t.text or "" for t in si.iter(NS + "t")))
+    except Exception:
+        pass
+    return out
+
+
+def _add_cell_findings(path, text, where, findings):
+    tmp = []
+    scan_text(path, text, ".txt", tmp)
+    for t in tmp:
+        t.line = 0
+        t.location = where
+        t.snippet = "(ซ่อนเพื่อความปลอดภัย)" if t.category == "key" else " ".join(text.split())[:150]
+    findings.extend(tmp)
+
+
+REF_RE = re.compile(r"(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(])")
+ADV_FUNCS = re.compile(r"\b(LET|LAMBDA|XLOOKUP|XMATCH|FILTER|SORTBY|UNIQUE|SEQUENCE|TEXTJOIN|REDUCE|MAP)\s*\(|_xlfn\.", re.I)
+NOTE_RE = re.compile(r"^\s*(•|\d+\)|-\s|\*\s)")
+
+
+def _norm_formula(text, row):
+    """แปลงสูตรเป็นรูปแบบสัมพัทธ์ (R1C1 แบบง่าย) เพื่อเทียบว่าทุกแถวใช้สูตรเดียวกันไหม"""
+    text = re.sub(r'"[^"]*"', '"S"', text)
+
+    def rep(m):
+        cabs, col, rabs, r = m.groups()
+        return f"{cabs}{col}${r}" if rabs else f"{cabs}{col}[{int(r) - row}]"
+    return REF_RE.sub(rep, text)
+
+
+def _formula_style(path, sheet, fcells, notes, findings):
+    """ตรวจ 'ความเป๊ะ' ของสูตรในชีตเดียว: ยิ่งเป๊ะสม่ำเสมอ ยิ่งสอดคล้องกับไฟล์ที่ AI/สคริปต์สร้าง
+    (เป็นข้อบ่งชี้เชิงรูปแบบ ไม่ใช่การพิสูจน์ — คนที่ทำละเอียดก็อาจเป๊ะได้)"""
+    if len(fcells) < 5:
+        return
+    cols, shared_norm, texts = {}, {}, []
+    for col, row, text, si, child in fcells:
+        if child:
+            norm = shared_norm.get(si)
+        else:
+            norm = _norm_formula(text, row)
+            texts.append(text)
+            if si is not None:
+                shared_norm[si] = norm
+        if norm is not None:
+            cols.setdefault(col, []).append(norm)
+    loc = f"ชีต '{sheet}'"
+
+    consistent = [c for c, ns in cols.items() if len(ns) >= 5 and len(set(ns)) == 1]
+    if len(consistent) >= 3:
+        findings.append(Finding(path, "pattern",
+            f"สูตรสม่ำเสมอทุกแถวในหลายคอลัมน์ ({len(consistent)} คอลัมน์) ไม่มีแถวใดหลุดรูปแบบ",
+            0, 1, f"{loc} คอลัมน์ {', '.join(sorted(consistent))}", ""))
+
+    d = [t for t in texts if re.search(r"IFERROR\s*\(.*(INDEX|MATCH|VLOOKUP|HLOOKUP)", t, re.I)]
+    if len(d) >= 3:
+        findings.append(Finding(path, "pattern",
+            f"ครอบ IFERROR ให้การค้นหา (INDEX/MATCH/VLOOKUP) ครบทุกจุด ({len(d)} สูตร) — ลักษณะการเขียนเชิงป้องกันแบบ AI",
+            0, 2, loc, ("=" + d[0])[:150]))
+
+    adv = [t for t in texts if ADV_FUNCS.search(t)]
+    if adv:
+        findings.append(Finding(path, "pattern",
+            f"ใช้ฟังก์ชันขั้นสูง/ทันสมัย ({len(adv)} สูตร) เช่น LET/XLOOKUP/FILTER/TEXTJOIN",
+            0, 2, loc, ("=" + adv[0])[:150]))
+
+    ab = [t for t in texts if re.search(r"\$[A-Z]+\$\d+:\$[A-Z]+\$\d+", t)]
+    if len(ab) >= 3:
+        findings.append(Finding(path, "pattern",
+            f"อ้างอิงช่วงแบบ absolute ($A$2:$A$6) ถูกต้องครบทุกสูตรค้นหา ({len(ab)} สูตร)",
+            0, 1, loc, ("=" + ab[0])[:150]))
+
+    if len(texts) >= 8:
+        magic = 0
+        for t in texts:
+            body = REF_RE.sub("", re.sub(r'"[^"]*"', "", t))
+            if any(float(x) not in (0, 1, 2, 100) for x in re.findall(r"(?<![A-Za-z_.])\d+(?:\.\d+)?", body)):
+                magic += 1
+        if magic == 0:
+            findings.append(Finding(path, "pattern",
+                f"สูตรทั้ง {len(texts)} สูตรสะอาด ไม่มีตัวเลขคงที่ฝังในสูตรเลย (อ้างอิงเซลล์ล้วน)",
+                0, 1, loc, ""))
+
+    if notes:
+        where, text = notes[0]
+        findings.append(Finding(path, "pattern",
+            f"มีหมายเหตุ/คำอธิบายยาวแบบหัวข้อย่อยฝังในชีต ({len(notes)} จุด) — ลักษณะการอธิบายแบบ AI",
+            0, 1, where, " ".join(text.split())[:150]))
+
+
 def scan_excel_content(path, findings):
-    """ตรวจเนื้อหาใน .xlsx/.xlsm: ข้อความในเซลล์, สูตร AI, คอมเมนต์, มาโคร VBA"""
+    """ตรวจ .xlsx/.xlsm ทีละเซลล์: ข้อความ, สูตร AI, คอมเมนต์, มาโคร VBA (ระบุชีต+เซลล์)"""
     try:
         z = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError):
         return
     with z:
+        names, sst = _sheet_names(z), _shared_strings(z)
         for name in z.namelist():
             low = name.lower()
             if low.endswith("vbaproject.bin"):
                 data = z.read(name)
                 for pat, label in API_PATTERNS.items():
                     if re.search(pat.encode(), data, re.I):
-                        findings.append(Finding(path, "api", f"{label} ในมาโคร VBA", 0, 3))
+                        findings.append(Finding(path, "api", f"{label} ในมาโคร VBA", 0, 3, "มาโคร VBA", ""))
                 continue
-            if not (low.startswith("xl/") and low.endswith(".xml")):
-                continue
-            if not any(k in low for k in ("sharedstrings", "worksheets/", "comments", "threadedcomments")):
-                continue
-            xml = z.read(name).decode("utf-8", "ignore")
-            sheet = os.path.basename(name)
+            if low.startswith("xl/worksheets/") and low.endswith(".xml"):
+                root = _xml(z, name)
+                if root is None:
+                    continue
+                sheet = names.get(name, os.path.basename(name))
+                fcells, notes = [], []
+                for c in root.iter(NS + "c"):
+                    ref, t = c.get("r", "?"), c.get("t")
+                    where = f"ชีต '{sheet}' เซลล์ {ref}"
+                    f = c.find(NS + "f")
+                    if f is not None:
+                        mm = re.match(r"([A-Z]+)(\d+)$", ref)
+                        if mm and (f.text or f.get("t") == "shared"):
+                            fcells.append((mm.group(1), int(mm.group(2)), f.text or "", f.get("si"), not f.text))
+                    if f is not None and f.text:
+                        m = FORMULA_AI.search("=" + f.text)
+                        if m:
+                            findings.append(Finding(path, "formula", f"สูตร AI {m.group(1).upper()}()", 0, 3,
+                                                    where, ("=" + f.text)[:150]))
+                    v = c.find(NS + "v")
+                    text = None
+                    if t == "s" and v is not None and v.text and v.text.isdigit() and int(v.text) < len(sst):
+                        text = sst[int(v.text)]
+                    elif t == "inlineStr":
+                        text = "".join(x.text or "" for x in c.iter(NS + "t"))
+                    elif t == "str" and v is not None:
+                        text = v.text
+                    if text:
+                        _add_cell_findings(path, text, where, findings)
+                        if len(text) >= 40 and NOTE_RE.match(text):
+                            notes.append((where, text))
+                _formula_style(path, sheet, fcells, notes, findings)
+            elif low.startswith("xl/comments") and low.endswith(".xml"):
+                root = _xml(z, name)
+                if root is None:
+                    continue
+                for cm in root.iter(NS + "comment"):
+                    text = "".join(x.text or "" for x in cm.iter(NS + "t"))
+                    if text:
+                        _add_cell_findings(path, text, f"คอมเมนต์ที่เซลล์ {cm.get('ref', '?')}", findings)
 
-            # สูตรที่เรียกใช้ AI เช่น =COPILOT(...), =GPT(...)
-            for f in re.findall(r"<f[^>]*>(.*?)</f>", xml, re.S):
-                f = re.sub(r"&amp;|&quot;|&lt;|&gt;", " ", f)
-                m = FORMULA_AI.search("=" + f)
-                if m:
-                    findings.append(Finding(path, "formula", f"สูตร AI {m.group(1).upper()}() ใน {sheet}", 0, 3))
 
-            # ข้อความในเซลล์/คอมเมนต์ -> ตรวจวลีและ key/endpoint
-            text = "\n".join(re.findall(r"<t[^>]*>(.*?)</t>", xml, re.S))
-            tmp = []
-            scan_text(path, text, ".txt", tmp)
-            for t in tmp:
-                t.line = 0
-                t.detail += f" [{sheet}]"
-            findings.extend(tmp)
+GEN_TOOLS = re.compile(
+    r"openpyxl|xlsxwriter|python-docx|python-pptx|pptxgenjs|sheetjs|apache poi|epplus|closedxml|docx4j|exceljs",
+    re.I)
+
+
+def scan_xlsx_structure(path, findings):
+    """ร่องรอยเชิงโครงสร้าง: ไฟล์ที่มีสูตรแต่ไม่เคยถูกเปิด/บันทึกใน Excel จริง (ไม่มี calcChain, ไม่มี lastModifiedBy)"""
+    try:
+        with zipfile.ZipFile(path) as z:
+            names = z.namelist()
+            core = z.read("docProps/core.xml").decode("utf-8", "ignore") if "docProps/core.xml" in names else ""
+            has_formula = False
+            for n in names:
+                if n.startswith("xl/worksheets/") and n.endswith(".xml") and z.getinfo(n).file_size < 100_000_000:
+                    if re.search(rb"<f[ >]", z.read(n)):
+                        has_formula = True
+                        break
+            never_saved = (has_formula and "xl/calcChain.xml" not in names
+                           and "lastModifiedBy" not in core)
+            if never_saved:
+                findings.append(Finding(
+                    path, "generated",
+                    "มีสูตรแต่ไม่มีร่องรอยว่าเคยเปิด/บันทึกใน Excel (ไม่มี calcChain และไม่มีผู้แก้ไขล่าสุด) "
+                    "สอดคล้องกับไฟล์ที่ถูกสร้างอัตโนมัติด้วยโค้ด",
+                    0, 1, "โครงสร้างไฟล์", ""))
+    except (zipfile.BadZipFile, OSError, KeyError):
+        pass
 
 
 def scan_xls_legacy(path, findings):
@@ -283,6 +477,25 @@ def scan_pdf(path, findings):
                 return
 
 
+def scan_file(path, max_bytes, findings):
+    ext = os.path.splitext(path)[1].lower()
+    if ext in IMAGE_EXT:
+        scan_image(path, max_bytes, findings)
+    elif ext in OOXML_EXT or ext == ".xlsm":
+        scan_ooxml(path, findings)
+        if ext in (".xlsx", ".xlsm"):
+            scan_excel_content(path, findings)
+            scan_xlsx_structure(path, findings)
+    elif ext == ".xls":
+        scan_xls_legacy(path, findings)
+    elif ext == ".pdf":
+        scan_pdf(path, findings)
+    else:
+        text = read_text(path, max_bytes)
+        if text is not None:
+            scan_text(path, text, ext, findings)
+
+
 def scan_dir(root, max_bytes):
     findings, scanned = [], 0
     for dirpath, dirnames, filenames in os.walk(root):
@@ -291,68 +504,58 @@ def scan_dir(root, max_bytes):
             path = os.path.join(dirpath, fn)
             if os.path.abspath(path) == os.path.abspath(__file__):
                 continue  # ไม่สแกนตัวเอง
-            ext = os.path.splitext(fn)[1].lower()
             scanned += 1
-            if ext in IMAGE_EXT:
-                scan_image(path, max_bytes, findings)
-            elif ext in OOXML_EXT or ext == ".xlsm":
-                scan_ooxml(path, findings)
-                if ext in (".xlsx", ".xlsm"):
-                    scan_excel_content(path, findings)
-            elif ext == ".xls":
-                scan_xls_legacy(path, findings)
-            elif ext == ".pdf":
-                scan_pdf(path, findings)
-            else:
-                text = read_text(path, max_bytes)
-                if text is not None:
-                    scan_text(path, text, ext, findings)
+            scan_file(path, max_bytes, findings)
     return scanned, findings
 
 
 # ---------------------------------------------------------------- รายงาน
-def print_report(root, scanned, findings):
-    print("=" * 70)
-    print(f"รายงานตรวจการใช้ AI   โฟลเดอร์: {os.path.abspath(root)}")
-    print(f"สแกนไฟล์ทั้งหมด: {scanned}   พบข้อบ่งชี้: {len(findings)}")
-    print("=" * 70)
+CAT_NAMES = {"library": "ไลบรารี AI", "api": "API endpoint", "key": "API key",
+             "text": "ข้อความแบบ AI", "image-meta": "เมทาดาทารูปภาพ", "doc-meta": "เมทาดาทาเอกสาร",
+             "formula": "สูตร AI", "generated": "ร่องรอยการสร้างด้วยโค้ด",
+             "pattern": "รูปแบบสูตร/ไฟล์เป๊ะผิดปกติ"}
+
+
+def build_report_text(source, scanned, findings, rel=None):
+    """สร้างรายงานข้อความ เฉพาะส่วนที่พบร่องรอย AI พร้อมตำแหน่งและข้อความที่พบ
+    rel: ฟังก์ชันแปลง path เป็นชื่อที่ใช้แสดง"""
+    rel = rel or (lambda p: p)
+    L = ["=" * 70, "รายงานตรวจการใช้ AI", f"ที่มา: {source}",
+         f"สแกนไฟล์ทั้งหมด: {scanned}   พบข้อบ่งชี้: {len(findings)}", "=" * 70]
     if not findings:
-        print("ไม่พบร่องรอยการใช้ AI (ไม่ได้แปลว่าไม่มีการใช้ เพราะอาจไม่หลงเหลือร่องรอย)")
-        return
+        L.append("\nไม่พบร่องรอยการใช้ AI (ไม่ได้แปลว่าไม่มีการใช้ เพราะอาจไม่หลงเหลือร่องรอย)")
+    else:
+        by_cat = Counter(f.category for f in findings)
+        L.append("\nสรุปตามประเภท:")
+        L += [f"  - {CAT_NAMES.get(c, c)}: {n}" for c, n in by_cat.most_common()]
+        per_file = defaultdict(list)
+        for f in findings:
+            per_file[f.path].append(f)
+        ranked = sorted(per_file.items(), key=lambda kv: -sum(x.score for x in kv[1]))
+        L.append("\nส่วนที่พบร่องรอย AI (เรียงตามไฟล์ที่คะแนนสูงสุดก่อน):")
+        for path, fs in ranked:
+            total = sum(x.score for x in fs)
+            level = "สูง" if total >= 6 else "กลาง" if total >= 3 else "ต่ำ"
+            L.append(f"\n[{level} | คะแนน {total}] {rel(path)}")
+            seen = set()
+            for x in fs:
+                key = (x.category, x.detail, x.location, x.snippet)
+                if key in seen:
+                    continue
+                seen.add(key)
+                L.append(f"  • [{CAT_NAMES.get(x.category, x.category)}] {x.detail}")
+                if x.location:
+                    L.append(f"      ตำแหน่ง : {x.location}")
+                if x.snippet:
+                    L.append(f"      พบข้อความ: {x.snippet}")
+        if by_cat.get("key"):
+            L.append("\n⚠ พบ API key ฝังในไฟล์ ควรเพิกถอน (revoke) และย้ายไปเก็บใน environment variable")
+    L.append("\nหมายเหตุ: ผลเป็นข้อบ่งชี้ ไม่ใช่การพิสูจน์ — ข้อความที่ AI เขียนแล้วถูกแก้ไขอาจไม่เหลือร่องรอย")
+    return "\n".join(L)
 
-    by_cat = Counter(f.category for f in findings)
-    print("\nสรุปตามประเภท:")
-    names = {"library": "ไลบรารี AI", "api": "API endpoint", "key": "API key",
-             "text": "ข้อความแบบ AI", "image-meta": "เมทาดาทารูปภาพ", "doc-meta": "เมทาดาทาเอกสาร"}
-    for c, n in by_cat.most_common():
-        print(f"  - {names.get(c, c)}: {n}")
 
-    tools = Counter(f.detail.split(" (")[0].split(":")[0] for f in findings if f.category in ("library", "api"))
-    if tools:
-        print("\nเครื่องมือ/บริการ AI ที่พบ:")
-        for t, n in tools.most_common():
-            print(f"  - {t}: {n} จุด")
-
-    per_file = defaultdict(list)
-    for f in findings:
-        per_file[f.path].append(f)
-    ranked = sorted(per_file.items(), key=lambda kv: -sum(x.score for x in kv[1]))
-
-    print("\nไฟล์ที่มีข้อบ่งชี้ (เรียงตามคะแนน):")
-    for path, fs in ranked:
-        total = sum(x.score for x in fs)
-        level = "สูง" if total >= 6 else "กลาง" if total >= 3 else "ต่ำ"
-        print(f"\n[{level} | คะแนน {total}] {path}")
-        seen = set()
-        for x in fs:
-            key = (x.category, x.detail)
-            if key in seen:
-                continue
-            seen.add(key)
-            loc = f" (บรรทัด {x.line})" if x.line else ""
-            print(f"    • [{x.category}] {x.detail}{loc}")
-    if by_cat.get("key"):
-        print("\n⚠ พบ API key ฝังในไฟล์ ควรเพิกถอน (revoke) และย้ายไปเก็บใน environment variable")
+def print_report(root, scanned, findings):
+    print(build_report_text(os.path.abspath(root), scanned, findings))
 
 
 def main():
