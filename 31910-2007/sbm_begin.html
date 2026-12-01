@@ -648,117 +648,273 @@
       <!-- TAB 3: แบบฝึกปฏิบัติและห้องทดลองคำนวณ (PRACTICE & LAB)         -->
       <!-- ============================================================== -->
       <section v-if="activeTab === 'practice'" class="space-y-8">
-        <!-- PART A: INTERACTIVE SUBNET VISUALIZER -->
+        <!-- PART A: INTERACTIVE SUBNET LAB (เลื่อนค่า + สูตรแทนค่าสด) -->
         <div class="bg-white rounded-3xl shadow-sm border-2 border-brandYellow-300 overflow-hidden">
           <div class="bg-gradient-to-r from-brandRed-900 to-brandRed-700 p-5 sm:p-6 text-white">
             <span class="bg-brandYellow-400 text-brandRed-950 text-xs font-bold px-3 py-1 rounded-full">
-              ส่วน A • ห้องทดลองจำลองบิต (Interactive Subnet Visualizer)
+              ส่วน A • ห้องทดลอง Subnet Lab (เลื่อนค่า แล้วดูสูตรเปลี่ยนตามทันที)
             </span>
-            <h2 class="text-xl sm:text-2xl font-bold mt-2">ทดลองเลื่อนค่า CIDR (/24 ถึง /30) เพื่อดูการเปลี่ยนแปลงของบิต</h2>
+            <h2 class="text-xl sm:text-2xl font-bold mt-2">ลองเลื่อน CIDR และเปลี่ยน IP เพื่อดูว่าสูตรแต่ละตัวได้ค่าอย่างไร</h2>
             <p class="text-red-100 text-xs sm:text-sm mt-1">
-              สังเกตสีของบิตใน Octet สุดท้าย: <span class="text-brandYellow-300 font-bold">สีแดง = บิตเครือข่าย (Network)</span> | <span class="text-gray-200 font-bold">สีเทา/เหลือง = บิตเครื่องลูกข่าย (Host)</span>
+              <span class="text-brandYellow-300 font-bold">สีแดง = บิตเครือข่าย (Network)</span> |
+              <span class="text-gray-100 font-bold">สีเหลือง = บิตเครื่องลูกข่าย (Host)</span> |
+              คลิกที่บิตใดก็ได้เพื่อย้ายเส้นแบ่งไปที่บิตนั้น
             </p>
           </div>
 
           <div class="p-5 sm:p-6 space-y-6">
-            <!-- CIDR Slider Control -->
-            <div class="bg-brandYellow-50 p-4 sm:p-5 rounded-2xl border border-yellow-300">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <label for="cidr-slider" class="font-bold text-brandRed-950 text-base">
-                  เลือกค่า Prefix (CIDR): <span class="text-2xl font-mono text-brandRed-700 ml-1">/{{ labCidr }}</span>
-                </label>
-                <div class="flex flex-wrap gap-1.5">
-                  <button
-                    v-for="c in [24, 25, 26, 27, 28, 29, 30]"
-                    :key="c"
-                    @click="labCidr = c"
-                    class="px-3 py-1 rounded-lg font-mono text-xs font-bold border transition-all"
-                    :class="labCidr === c ? 'bg-brandRed-700 text-brandYellow-300 border-brandRed-800 shadow' : 'bg-white text-gray-700 border-gray-300 hover:bg-red-50'"
-                  >
-                    /{{ c }}
+
+            <!-- STEP A1: INPUT CONTROLS -->
+            <div class="bg-brandYellow-50 p-4 sm:p-5 rounded-2xl border border-yellow-300 space-y-5">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-6 h-6 rounded-lg flex items-center justify-center text-xs">1</span>
+                <h3 class="font-bold text-brandRed-950">ตั้งค่า IP Address และ Prefix</h3>
+              </div>
+
+              <!-- IP presets + octet inputs -->
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-gray-700">ตัวอย่าง IP สำเร็จรูป:</span>
+                  <button v-for="p in labPresets" :key="p.label" @click="applyLabPreset(p)"
+                          class="px-3 py-1 rounded-lg text-xs font-mono font-bold border bg-white text-gray-700 border-gray-300 hover:bg-red-50 transition-all">
+                    {{ p.label }}
                   </button>
                 </div>
+                <div class="flex flex-wrap items-end gap-2">
+                  <div v-for="(oct, oi) in labIp" :key="oi" class="flex items-end gap-2">
+                    <div>
+                      <div class="text-[11px] text-gray-500 font-semibold mb-0.5">Octet {{ oi + 1 }}</div>
+                      <input type="number" min="0" max="255" v-model.number="labIp[oi]"
+                             class="w-20 px-2 py-2 rounded-xl border-2 font-mono text-center font-bold text-base focus:outline-none"
+                             :class="oi === labStats.octetIdx ? 'border-brandRed-600 bg-red-50 text-brandRed-800' : 'border-gray-300 bg-white focus:border-brandRed-600'" />
+                    </div>
+                    <span v-if="oi < 3" class="font-mono font-bold text-xl text-gray-500 pb-1.5">.</span>
+                  </div>
+                  <span class="font-mono font-bold text-xl text-brandRed-700 pb-1.5">/{{ labCidr }}</span>
+                </div>
               </div>
-              <input
-                id="cidr-slider"
-                type="range"
-                min="24"
-                max="30"
-                v-model.number="labCidr"
-                class="w-full accent-brandRed-700 cursor-pointer h-2.5 bg-yellow-200 rounded-lg"
-              />
+
+              <!-- Base prefix selector -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-gray-700">เครือข่ายเดิมก่อนแบ่ง (Prefix ตั้งต้น):</span>
+                <button v-for="b in [8, 16, 24]" :key="b" @click="setLabBase(b)"
+                        class="px-3 py-1 rounded-lg font-mono text-xs font-bold border transition-all"
+                        :class="labBase === b ? 'bg-brandRed-700 text-brandYellow-300 border-brandRed-800 shadow' : 'bg-white text-gray-700 border-gray-300 hover:bg-red-50'">
+                  /{{ b }} ({{ b === 8 ? 'Class A' : (b === 16 ? 'Class B' : 'Class C') }})
+                </button>
+              </div>
+
+              <!-- CIDR slider -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label for="cidr-slider" class="font-bold text-brandRed-950 text-base">
+                    เลื่อนค่า Prefix (CIDR):
+                    <span class="text-3xl font-mono text-brandRed-700 ml-1">/{{ labCidr }}</span>
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <button @click="stepLabCidr(-1)" :disabled="labCidr <= labBase"
+                            class="w-9 h-9 rounded-xl bg-white border-2 border-brandRed-600 text-brandRed-700 font-bold text-lg hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed">−</button>
+                    <button @click="stepLabCidr(1)" :disabled="labCidr >= 30"
+                            class="w-9 h-9 rounded-xl bg-brandRed-700 text-brandYellow-300 font-bold text-lg hover:bg-brandRed-800 disabled:opacity-30 disabled:cursor-not-allowed">+</button>
+                  </div>
+                </div>
+                <input id="cidr-slider" type="range" :min="labBase" max="30" step="1" v-model.number="labCidr"
+                       class="w-full accent-brandRed-700 cursor-pointer h-2.5 bg-yellow-200 rounded-lg" />
+                <div class="flex justify-between text-[11px] font-mono text-gray-500 mt-1">
+                  <span>/{{ labBase }} (ยังไม่แบ่ง)</span>
+                  <span>← ซับเน็ตน้อย/ใหญ่ | ซับเน็ตมาก/เล็ก →</span>
+                  <span>/30 (เล็กสุด)</span>
+                </div>
+                <div class="mt-2 text-xs sm:text-sm text-brandRed-900 bg-white border border-yellow-300 rounded-xl p-2.5">
+                  💡 เลื่อนไปทางขวา = ยืมบิตจากฝั่ง Host มาเพิ่มฝั่ง Network → <strong>ซับเน็ตเพิ่มขึ้น แต่แต่ละซับเน็ตมี Host น้อยลง</strong>
+                </div>
+              </div>
             </div>
 
-            <!-- 8-Bit Visual Boxes for 4th Octet -->
-            <div>
-              <div class="text-xs font-bold text-gray-500 uppercase mb-2 flex justify-between">
-                <span>การแสดงผล 8 บิตใน Octet ที่ 4 (เครือข่ายตัวอย่าง: 192.168.1.0/{{ labCidr }})</span>
-                <span>ยืมบิตมา {{ labCidr - 24 }} บิต | เหลือบิต Host {{ 32 - labCidr }} บิต</span>
+            <!-- STEP A2: 32-BIT VISUAL -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-6 h-6 rounded-lg flex items-center justify-center text-xs">2</span>
+                <h3 class="font-bold text-brandRed-950">แผนภาพ 32 บิตของ Subnet Mask (คลิกที่บิตเพื่อย้ายเส้นแบ่ง)</h3>
               </div>
-              <div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                <div
-                  v-for="(bitWeight, index) in [128, 64, 32, 16, 8, 4, 2, 1]"
-                  :key="index"
-                  class="p-3 rounded-xl text-center border-2 transition-all duration-300"
-                  :class="index < (labCidr - 24)
-                    ? 'bg-brandRed-700 text-white border-brandRed-800 shadow-sm'
-                    : 'bg-brandYellow-100 text-brandRed-950 border-brandYellow-400'"
-                >
-                  <div class="text-[11px] opacity-80 font-mono">ค่า {{ bitWeight }}</div>
-                  <div class="text-xl font-mono font-bold my-0.5">
-                    {{ index < (labCidr - 24) ? '1' : '0' }}
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                <div v-for="(oct, oi) in labStats.maskOctets" :key="oi"
+                     class="rounded-2xl p-3 border-2 transition-all"
+                     :class="oi === labStats.octetIdx ? 'border-brandRed-600 bg-red-50/50 shadow' : 'border-gray-200 bg-gray-50'">
+                  <div class="flex justify-between items-center text-[11px] mb-1.5">
+                    <span class="font-semibold text-gray-600">Octet {{ oi + 1 }}</span>
+                    <span v-if="oi === labStats.octetIdx" class="bg-brandRed-700 text-brandYellow-300 px-1.5 py-0.5 rounded-md font-bold">Octet ที่แบ่ง</span>
                   </div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider">
-                    {{ index < (labCidr - 24) ? 'Network' : 'Host' }}
+                  <div class="grid grid-cols-8 gap-1">
+                    <button v-for="(bit, bi) in oct.bits" :key="bi"
+                            @click="clickLabBit(oi * 8 + bi)"
+                            class="rounded-md text-center py-1 border transition-all duration-200 hover:scale-110"
+                            :class="bit.net ? 'bg-brandRed-700 text-white border-brandRed-800' : 'bg-brandYellow-100 text-brandRed-950 border-brandYellow-400'"
+                            :title="'บิตที่ ' + (oi * 8 + bi + 1) + ' (ค่าประจำหลัก ' + bit.weight + ')'">
+                      <div class="text-[9px] opacity-80 font-mono leading-none">{{ bit.weight }}</div>
+                      <div class="font-mono font-bold text-sm leading-tight">{{ bit.net ? 1 : 0 }}</div>
+                    </button>
+                  </div>
+                  <div class="mt-2 text-center font-mono text-xs">
+                    <div class="text-gray-500">{{ oct.sumText }}</div>
+                    <div class="font-bold text-brandRed-700 text-base">= {{ oct.value }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-gray-900 text-gray-100 rounded-2xl p-3 text-center font-mono text-sm sm:text-base">
+                Subnet Mask = <span class="text-brandYellow-300 font-bold">{{ labStats.mask }}</span>
+                <span class="text-gray-400 mx-2">=</span>
+                <span class="text-red-300">/{{ labCidr }}</span>
+                <span class="text-gray-400 ml-2 text-xs">(บิต 1 จำนวน {{ labCidr }} ตัว, บิต 0 จำนวน {{ labStats.hostBits }} ตัว)</span>
+              </div>
+            </div>
+
+            <!-- STEP A3: LIVE FORMULAS -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-6 h-6 rounded-lg flex items-center justify-center text-xs">3</span>
+                <h3 class="font-bold text-brandRed-950">สูตรคำนวณ พร้อมแทนค่าจริงที่เลื่อนอยู่ตอนนี้</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div v-for="f in labStats.formulas" :key="f.no" class="rounded-2xl border-2 p-4 space-y-2" :class="f.boxClass">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center" :class="f.badgeClass">{{ f.no }}</span>
+                    <h4 class="font-bold text-gray-900 text-sm sm:text-base">{{ f.title }}</h4>
+                  </div>
+                  <div class="text-xs text-gray-500">สูตร</div>
+                  <div class="font-mono text-sm bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-gray-800" v-html="f.formula"></div>
+                  <div class="text-xs text-gray-500">แทนค่า</div>
+                  <div class="font-mono text-sm bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-brandRed-800" v-html="f.subst"></div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-gray-600 font-sarabun" v-html="f.note"></span>
+                    <span class="font-mono font-bold text-lg px-3 py-0.5 rounded-lg bg-white border-2 shrink-0" :class="f.resultClass">{{ f.result }}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Calculated Results Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
-                <div class="text-xs text-gray-500">Subnet Mask (ฐานสิบ)</div>
-                <div class="text-base sm:text-lg font-mono font-bold text-brandRed-700 mt-1">{{ labStats.mask }}</div>
+            <!-- STEP A4: AND OPERATION -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-6 h-6 rounded-lg flex items-center justify-center text-xs">4</span>
+                <h3 class="font-bold text-brandRed-950">หา Network ID ด้วยการ AND บิต และ Broadcast ด้วยการเปลี่ยนบิต Host เป็น 1</h3>
               </div>
-              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
-                <div class="text-xs text-gray-500">Block Size (ขนาดช่วง)</div>
-                <div class="text-base sm:text-lg font-mono font-bold text-amber-600 mt-1">{{ labStats.blockSize }} IP / วง</div>
-              </div>
-              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
-                <div class="text-xs text-gray-500">จำนวนซับเน็ตที่แบ่งได้</div>
-                <div class="text-base sm:text-lg font-mono font-bold text-brandRed-800 mt-1">{{ labStats.subnets }} ซับเน็ต</div>
-              </div>
-              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
-                <div class="text-xs text-gray-500">Host ที่ใช้งานได้จริง</div>
-                <div class="text-base sm:text-lg font-mono font-bold text-emerald-700 mt-1">{{ labStats.usableHosts }} เครื่อง / วง</div>
-              </div>
-            </div>
-
-            <!-- Sample Subnet Table for current CIDR -->
-            <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200">
-              <div class="text-xs font-bold text-gray-700 mb-2">ตัวอย่างตารางแบ่งซับเน็ตของ 192.168.1.0/{{ labCidr }} (แสดง 4 วงแรก):</div>
               <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden">
+                <table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden shadow-sm min-w-[640px]">
                   <thead>
                     <tr class="bg-brandRed-800 text-brandYellow-300">
-                      <th class="p-2.5">วงที่</th>
-                      <th class="p-2.5">Network Address</th>
-                      <th class="p-2.5">Usable IP Range (ใช้งานได้จริง)</th>
-                      <th class="p-2.5">Broadcast Address</th>
+                      <th class="p-2 text-left">แถว</th>
+                      <th class="p-2">Octet 1</th>
+                      <th class="p-2">Octet 2</th>
+                      <th class="p-2">Octet 3</th>
+                      <th class="p-2">Octet 4</th>
+                      <th class="p-2 text-left">ฐานสิบ</th>
                     </tr>
                   </thead>
-                  <tbody class="font-mono divide-y divide-gray-100">
-                    <tr v-for="row in labStats.sampleSubnets" :key="row.num" class="hover:bg-yellow-50/50">
-                      <td class="p-2.5 font-sans font-semibold text-gray-700">ซับเน็ต {{ row.num }}</td>
-                      <td class="p-2.5 text-brandRed-700 font-bold">{{ row.network }}</td>
-                      <td class="p-2.5 text-emerald-700">{{ row.range }}</td>
-                      <td class="p-2.5 text-amber-700">{{ row.broadcast }}</td>
+                  <tbody class="divide-y divide-gray-100">
+                    <tr v-for="row in labStats.bitRows" :key="row.label" :class="row.rowClass">
+                      <td class="p-2 font-semibold text-gray-800 whitespace-nowrap">{{ row.label }}</td>
+                      <td v-for="(o, oi) in row.octets" :key="oi" class="p-2 text-center font-mono tracking-wider">
+                        <span v-for="(b, bi) in o" :key="bi" :class="b.net ? 'text-brandRed-700 font-bold' : 'text-amber-600'">{{ b.v }}</span>
+                      </td>
+                      <td class="p-2 font-mono font-bold whitespace-nowrap" :class="row.textClass">{{ row.dec }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+              <p class="text-xs text-gray-600 font-sarabun">
+                กฎ AND: <code>1 AND 1 = 1</code> นอกนั้นเป็น <code>0</code> → บิต Host ของ IP จะถูก "ล้างเป็น 0" ได้ Network ID | ส่วน Broadcast คือเปลี่ยนบิต Host ทั้งหมดเป็น <code>1</code>
+              </p>
             </div>
+
+            <!-- STEP A5: RESULT SUMMARY + SUBNET TABLE -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandRed-700 text-brandYellow-300 font-bold w-6 h-6 rounded-lg flex items-center justify-center text-xs">5</span>
+                <h3 class="font-bold text-brandRed-950">ผลลัพธ์ของ IP ที่กรอก และซับเน็ตข้างเคียง</h3>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-3 rounded-2xl bg-red-50 border border-red-200">
+                  <div class="text-xs text-gray-500">Network Address</div>
+                  <div class="text-sm sm:text-base font-mono font-bold text-brandRed-700 mt-1">{{ labStats.network }}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-xs text-gray-500">Usable Range</div>
+                  <div class="text-[11px] sm:text-xs font-mono font-bold text-emerald-700 mt-1 break-all">{{ labStats.firstHost }} – {{ labStats.lastHost }}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-yellow-50 border border-yellow-300">
+                  <div class="text-xs text-gray-500">Broadcast Address</div>
+                  <div class="text-sm sm:text-base font-mono font-bold text-amber-700 mt-1">{{ labStats.broadcast }}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+                  <div class="text-xs text-gray-500">IP นี้เป็นซับเน็ตที่</div>
+                  <div class="text-sm sm:text-base font-mono font-bold text-gray-800 mt-1">{{ labStats.subnetIndex.toLocaleString() }} / {{ labStats.subnets.toLocaleString() }}</div>
+                </div>
+              </div>
+
+              <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200">
+                <div class="text-xs font-bold text-gray-700 mb-2">ซับเน็ตรอบๆ IP ที่กรอก (แถวที่ไฮไลต์คือซับเน็ตที่ IP ของคุณอยู่):</div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden min-w-[560px]">
+                    <thead>
+                      <tr class="bg-brandRed-800 text-brandYellow-300">
+                        <th class="p-2.5">วงที่</th>
+                        <th class="p-2.5">Network Address</th>
+                        <th class="p-2.5">Usable IP Range</th>
+                        <th class="p-2.5">Broadcast Address</th>
+                      </tr>
+                    </thead>
+                    <tbody class="font-mono divide-y divide-gray-100">
+                      <tr v-for="row in labStats.sampleSubnets" :key="row.num"
+                          :class="row.current ? 'bg-brandYellow-100 font-bold' : 'hover:bg-yellow-50/50'">
+                        <td class="p-2.5 font-sans font-semibold text-gray-700">
+                          {{ row.num.toLocaleString() }}
+                          <span v-if="row.current" class="ml-1 text-[10px] bg-brandRed-700 text-brandYellow-300 px-1.5 py-0.5 rounded-md">IP ของคุณ</span>
+                        </td>
+                        <td class="p-2.5 text-brandRed-700">{{ row.network }}</td>
+                        <td class="p-2.5 text-emerald-700">{{ row.range }}</td>
+                        <td class="p-2.5 text-amber-700">{{ row.broadcast }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP A6: REVERSE HELPER (from required hosts) -->
+            <div class="bg-brandYellow-50 border-2 border-brandYellow-300 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-brandYellow-500 text-brandRed-950 font-bold w-6 h-6 rounded-lg flex items-center justify-center text-xs">6</span>
+                <h3 class="font-bold text-brandRed-950">ตัวช่วยย้อนกลับ: โจทย์บอกจำนวน Host แล้วต้องใช้ /เท่าไร?</h3>
+              </div>
+              <div>
+                <label for="hosts-slider" class="text-sm font-bold text-brandRed-950">
+                  ต้องการ Host อย่างน้อย:
+                  <span class="font-mono text-2xl text-brandRed-700 ml-1">{{ labHostsNeed.toLocaleString() }}</span> เครื่อง
+                </label>
+                <input id="hosts-slider" type="range" min="2" max="1000" step="1" v-model.number="labHostsNeed"
+                       class="w-full accent-brandRed-700 cursor-pointer h-2.5 bg-yellow-200 rounded-lg mt-1" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button v-for="n in [2, 10, 30, 50, 100, 254, 500, 1000]" :key="n" @click="labHostsNeed = n"
+                          class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold border bg-white text-gray-700 border-gray-300 hover:bg-red-50">{{ n }}</button>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl border border-yellow-300 p-3 text-sm font-mono space-y-1">
+                <div class="text-gray-500 text-xs font-sans">หา h น้อยที่สุดที่ทำให้ 2<sup>h</sup> − 2 ≥ จำนวน Host ที่ต้องการ</div>
+                <div v-for="t in labStats.hostTries" :key="t.h" :class="t.ok ? 'text-emerald-700 font-bold' : 'text-gray-500'">
+                  ลอง h = {{ t.h }} → 2<sup>{{ t.h }}</sup> − 2 = {{ t.usable.toLocaleString() }}
+                  {{ t.ok ? '≥ ' + labHostsNeed.toLocaleString() + ' ✓ ใช้ได้!' : '< ' + labHostsNeed.toLocaleString() + ' ✗ ไม่พอ' }}
+                </div>
+                <div class="pt-1 text-brandRed-800 font-bold">
+                  → h = {{ labStats.needH }} บิต → Prefix = 32 − {{ labStats.needH }} = /{{ 32 - labStats.needH }}
+                </div>
+              </div>
+              <button @click="applyHostsToLab"
+                      class="bg-brandRed-700 hover:bg-brandRed-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all">
+                ใช้ค่า /{{ 32 - labStats.needH }} นี้ในห้องทดลองด้านบน ↑
+              </button>
+            </div>
+
           </div>
         </div>
 
@@ -1154,6 +1310,14 @@
 
           // Lab Visualizer State
           labCidr: 26,
+          labBase: 24,
+          labIp: [192, 168, 1, 10],
+          labHostsNeed: 50,
+          labPresets: [
+            { label: "192.168.1.10 (Class C)", ip: [192, 168, 1, 10], base: 24, cidr: 26 },
+            { label: "172.16.5.77 (Class B)", ip: [172, 16, 5, 77], base: 16, cidr: 22 },
+            { label: "10.1.2.3 (Class A)", ip: [10, 1, 2, 3], base: 8, cidr: 12 }
+          ],
 
           // 5 Subjective Practice Exercises (Easy -> Hard)
           exercises: [
@@ -1336,36 +1500,166 @@
           return pct;
         },
         labStats() {
-          const borrowed = this.labCidr - 24;
-          const hostBits = 32 - this.labCidr;
           const weights = [128, 64, 32, 16, 8, 4, 2, 1];
-          let lastOctet = 0;
-          for (let i = 0; i < borrowed; i++) {
-            lastOctet += weights[i];
-          }
-          const blockSize = 256 - lastOctet;
+          const n = Math.min(30, Math.max(this.labBase, Number(this.labCidr) || this.labBase));
+          const base = this.labBase;
+          const hostBits = 32 - n;
+          const borrowed = n - base;
+          const total = Math.pow(2, hostBits);
+          const usable = total - 2;
           const subnets = Math.pow(2, borrowed);
-          const usableHosts = Math.pow(2, hostBits) - 2;
 
+          // IP ที่กรอก (บังคับให้อยู่ในช่วง 0-255)
+          const ip = this.labIp.map(v => {
+            const x = Math.round(Number(v));
+            return Number.isFinite(x) ? Math.min(255, Math.max(0, x)) : 0;
+          });
+
+          // Subnet Mask / Network / Broadcast รายอ็อกเต็ต
+          const maskOct = [0, 1, 2, 3].map(o => {
+            let v = 0;
+            for (let b = 0; b < 8; b++) if (o * 8 + b < n) v += weights[b];
+            return v;
+          });
+          const netOct = ip.map((v, o) => v & maskOct[o]);
+          const bcOct = netOct.map((v, o) => v | (~maskOct[o] & 255));
+
+          // Octet ที่ถูกแบ่ง (Octet ที่เส้นแบ่งตกอยู่)
+          const octetIdx = Math.ceil(n / 8) - 1;
+          const bitsIn = n - octetIdx * 8;          // 1..8
+          const maskInterest = maskOct[octetIdx];
+          const blockSize = 256 - maskInterest;      // = 2^(8-bitsIn)
+          const ipInterest = ip[octetIdx];
+          const netInterest = Math.floor(ipInterest / blockSize) * blockSize;
+          const bcInterest = netInterest + blockSize - 1;
+          const oName = octetIdx + 1;
+
+          const maskOctets = maskOct.map((val, o) => {
+            const bits = weights.map((w, b) => ({ weight: w, net: o * 8 + b < n }));
+            const on = bits.filter(b => b.net).map(b => b.weight);
+            let sumText;
+            if (on.length === 0) sumText = 'ไม่มีบิต 1';
+            else if (on.length === 8) sumText = 'เปิดครบ 8 บิต';
+            else sumText = on.join(' + ');
+            return { bits, value: val, sumText };
+          });
+
+          const pad8 = v => v.toString(2).padStart(8, '0');
+          const bitsOf = (v, o, forceHostOne) => pad8(v).split('').map((ch, b) => {
+            const isNet = o * 8 + b < n;
+            return { v: (forceHostOne && !isNet) ? '1' : ch, net: isNet };
+          });
+          const toIp = x => [Math.floor(x / 16777216) % 256, (x >>> 16) & 255, (x >>> 8) & 255, x & 255].join('.');
+          const ipStr = a => a.join('.');
+
+          const bitRows = [
+            { label: 'IP Address', octets: ip.map((v, o) => bitsOf(v, o, false)), dec: ipStr(ip), rowClass: '', textClass: 'text-gray-800' },
+            { label: 'Subnet Mask', octets: maskOct.map((v, o) => bitsOf(v, o, false)), dec: ipStr(maskOct), rowClass: 'bg-gray-50', textClass: 'text-brandRed-700' },
+            { label: 'Network ID (IP AND Mask)', octets: netOct.map((v, o) => bitsOf(v, o, false)), dec: ipStr(netOct), rowClass: 'bg-red-50/60', textClass: 'text-brandRed-700' },
+            { label: 'Broadcast (Host บิต → 1)', octets: bcOct.map((v, o) => bitsOf(v, o, true)), dec: ipStr(bcOct), rowClass: 'bg-yellow-50', textClass: 'text-amber-700' }
+          ];
+
+          // ซับเน็ตข้างเคียง
+          const ipNum = ip[0] * 16777216 + ip[1] * 65536 + ip[2] * 256 + ip[3];
+          const baseSize = Math.pow(2, 32 - base);
+          const baseNet = Math.floor(ipNum / baseSize) * baseSize;
+          const netNum = netOct[0] * 16777216 + netOct[1] * 65536 + netOct[2] * 256 + netOct[3];
+          const subnetIndex = Math.floor((netNum - baseNet) / total) + 1;
+          const showCount = Math.min(5, subnets);
+          const startNum = Math.max(1, Math.min(subnetIndex - 2, subnets - showCount + 1));
           const sampleSubnets = [];
-          const countToShow = Math.min(subnets, 4);
-          for (let s = 0; s < countToShow; s++) {
-            const start = s * blockSize;
-            const end = start + blockSize - 1;
+          for (let k = 0; k < showCount; k++) {
+            const num = startNum + k;
+            const nNet = baseNet + (num - 1) * total;
+            const nBc = nNet + total - 1;
             sampleSubnets.push({
-              num: s + 1,
-              network: `192.168.1.${start}`,
-              range: `192.168.1.${start + 1} - 192.168.1.${end - 1}`,
-              broadcast: `192.168.1.${end}`
+              num,
+              current: num === subnetIndex,
+              network: toIp(nNet),
+              range: `${toIp(nNet + 1)} – ${toIp(nBc - 1)}`,
+              broadcast: toIp(nBc)
             });
           }
 
+          // สูตรทั้งหมด พร้อมแทนค่า
+          const formulas = [
+            {
+              no: 1, title: 'จำนวนบิต Host (h)',
+              formula: 'h = 32 − n',
+              subst: `h = 32 − ${n} = ${hostBits}`,
+              note: 'บิต 0 ที่เหลือหลังหักบิตเครือข่าย', result: hostBits,
+              boxClass: 'border-red-200 bg-red-50/50', badgeClass: 'bg-brandRed-700 text-white', resultClass: 'border-brandRed-600 text-brandRed-700'
+            },
+            {
+              no: 2, title: 'จำนวน IP ทั้งหมดต่อซับเน็ต',
+              formula: 'Total = 2<sup>h</sup>',
+              subst: `Total = 2<sup>${hostBits}</sup> = ${total.toLocaleString()}`,
+              note: 'รวม Network ID และ Broadcast', result: total.toLocaleString(),
+              boxClass: 'border-yellow-300 bg-yellow-50/60', badgeClass: 'bg-brandYellow-500 text-brandRed-950', resultClass: 'border-amber-500 text-amber-700'
+            },
+            {
+              no: 3, title: 'Host ที่ใช้งานได้จริง (Usable)',
+              formula: 'Usable = 2<sup>h</sup> − 2',
+              subst: `Usable = 2<sup>${hostBits}</sup> − 2 = ${total.toLocaleString()} − 2 = ${usable.toLocaleString()}`,
+              note: 'ลบ Network ID กับ Broadcast', result: usable.toLocaleString(),
+              boxClass: 'border-emerald-200 bg-emerald-50/50', badgeClass: 'bg-emerald-600 text-white', resultClass: 'border-emerald-500 text-emerald-700'
+            },
+            {
+              no: 4, title: 'จำนวนบิตที่ยืมมาแบ่งซับเน็ต (s)',
+              formula: 's = n − Prefix ตั้งต้น',
+              subst: `s = ${n} − ${base} = ${borrowed}`,
+              note: `เทียบกับ /${base} ที่เลือกไว้`, result: borrowed,
+              boxClass: 'border-red-200 bg-red-50/50', badgeClass: 'bg-brandRed-700 text-white', resultClass: 'border-brandRed-600 text-brandRed-700'
+            },
+            {
+              no: 5, title: 'จำนวนซับเน็ตที่แบ่งได้',
+              formula: 'Subnets = 2<sup>s</sup>',
+              subst: `Subnets = 2<sup>${borrowed}</sup> = ${subnets.toLocaleString()}`,
+              note: 'ยืมบิตยิ่งมาก ซับเน็ตยิ่งเยอะ', result: subnets.toLocaleString(),
+              boxClass: 'border-yellow-300 bg-yellow-50/60', badgeClass: 'bg-brandYellow-500 text-brandRed-950', resultClass: 'border-amber-500 text-amber-700'
+            },
+            {
+              no: 6, title: `Block Size (Octet ที่ ${oName})`,
+              formula: 'Block = 256 − ค่า Mask ของ Octet ที่แบ่ง',
+              subst: `Block = 256 − ${maskInterest} = ${blockSize}`,
+              note: `ซับเน็ตกระโดดทีละ ${blockSize} ใน Octet ที่ ${oName}`, result: blockSize,
+              boxClass: 'border-emerald-200 bg-emerald-50/50', badgeClass: 'bg-emerald-600 text-white', resultClass: 'border-emerald-500 text-emerald-700'
+            },
+            {
+              no: 7, title: `Network Address (Octet ที่ ${oName})`,
+              formula: 'Net = ⌊ค่า IP ÷ Block⌋ × Block',
+              subst: `Net = ⌊${ipInterest} ÷ ${blockSize}⌋ × ${blockSize} = ${Math.floor(ipInterest / blockSize)} × ${blockSize} = ${netInterest}`,
+              note: `ได้ Network = ${ipStr(netOct)}`, result: netInterest,
+              boxClass: 'border-red-200 bg-red-50/50', badgeClass: 'bg-brandRed-700 text-white', resultClass: 'border-brandRed-600 text-brandRed-700'
+            },
+            {
+              no: 8, title: `Broadcast Address (Octet ที่ ${oName})`,
+              formula: 'Broadcast = Net + Block − 1',
+              subst: `Broadcast = ${netInterest} + ${blockSize} − 1 = ${bcInterest}`,
+              note: `Octet หลังจากนี้เป็น 255 → ${ipStr(bcOct)}`, result: bcInterest,
+              boxClass: 'border-yellow-300 bg-yellow-50/60', badgeClass: 'bg-brandYellow-500 text-brandRed-950', resultClass: 'border-amber-500 text-amber-700'
+            }
+          ];
+
+          // ตัวช่วยย้อนกลับจากจำนวน Host
+          const need = Math.max(2, Number(this.labHostsNeed) || 2);
+          let needH = 2;
+          while (Math.pow(2, needH) - 2 < need) needH++;
+          const hostTries = [];
+          for (let h = Math.max(2, needH - 2); h <= needH; h++) {
+            const u = Math.pow(2, h) - 2;
+            hostTries.push({ h, usable: u, ok: u >= need });
+          }
+
           return {
-            mask: `255.255.255.${lastOctet}`,
-            blockSize,
-            subnets,
-            usableHosts,
-            sampleSubnets
+            mask: ipStr(maskOct),
+            hostBits, total, usable, borrowed, subnets, blockSize,
+            octetIdx, maskOctets, bitRows, formulas,
+            network: ipStr(netOct),
+            broadcast: ipStr(bcOct),
+            firstHost: toIp(netNum + 1),
+            lastHost: toIp(netNum + total - 2),
+            subnetIndex, sampleSubnets, needH, hostTries
           };
         },
         learningGrowthText() {
@@ -1388,6 +1682,36 @@
       },
 
       methods: {
+        setLabBase(b) {
+          this.labBase = b;
+          if (this.labCidr < b) this.labCidr = b;
+        },
+        stepLabCidr(d) {
+          const next = this.labCidr + d;
+          if (next >= this.labBase && next <= 30) this.labCidr = next;
+        },
+        clickLabBit(i) {
+          const n = i + 1;
+          if (n < this.labBase || n > 30) {
+            this.showToast(`เลือกได้เฉพาะ /${this.labBase} ถึง /30 ครับ`);
+            return;
+          }
+          this.labCidr = n;
+        },
+        applyLabPreset(p) {
+          this.labIp = [...p.ip];
+          this.labBase = p.base;
+          this.labCidr = p.cidr;
+        },
+        applyHostsToLab() {
+          const n = 32 - this.labStats.needH;
+          if (n < this.labBase) {
+            this.labBase = [24, 16, 8].find(b => b <= n) || 8;
+          }
+          this.labCidr = Math.min(30, n);
+          this.showToast(`ตั้งค่าห้องทดลองเป็น /${this.labCidr} แล้ว เลื่อนขึ้นไปดูผลด้านบนได้เลย`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
         showToast(msg) {
           this.toastMessage = msg;
           if (this.toastTimer) clearTimeout(this.toastTimer);
