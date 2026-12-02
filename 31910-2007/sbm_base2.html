@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการสอน: การแปลงเลขฐาน 2 เป็น ฐาน 10, 8 และ 16</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'bounce-short': 'bounce 0.5s ease-in-out 1',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .bit-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bit-card:active {
+            transform: scale(0.92);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+<div id="app" class="flex-grow flex flex-col">
+    <!-- Top Navigation / Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-md shadow-blue-500/20">
+                    01
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700">
+                        เรียนรู้การแปลงเลขฐาน 2
+                    </h1>
+                    <p class="text-xs text-slate-500">Binary (ฐาน 2) <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> ฐาน 10, ฐาน 8 และ ฐาน 16</p>
+                </div>
+            </div>
+
+            <!-- Main Mode Switcher -->
+            <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+                <button 
+                    @click="mainMode = 'learn'"
+                    :class="mainMode === 'learn' ? 'bg-white text-blue-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+                    class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>ห้องทดลองแปลงเลข</span>
+                </button>
+                <button 
+                    @click="mainMode = 'table'"
+                    :class="mainMode === 'table' ? 'bg-white text-indigo-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+                    class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-table"></i>
+                    <span>ตารางเทียบเลข</span>
+                </button>
+                <button 
+                    @click="switchToQuiz"
+                    :class="mainMode === 'quiz' ? 'bg-white text-purple-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+                    class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>แบบฝึกหัด</span>
+                    <span v-if="quizScore > 0" class="bg-purple-100 text-purple-700 text-xs px-1.5 py-0.5 rounded-full font-bold">{{ quizScore }}</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex-grow">
+
+        <!-- ========================================================= -->
+        <!-- MODE 1: INTERACTIVE CONVERTER & STEP-BY-STEP VISUALIZER   -->
+        <!-- ========================================================= -->
+        <div v-if="mainMode === 'learn'" class="space-y-6 animate-fade-in">
+            
+            <!-- Color Legend Bar -->
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/80 shadow-sm text-xs sm:text-sm">
+                <span class="font-medium text-slate-500">รหัสสีช่วยจำ:</span>
+                <span class="flex items-center gap-1.5 font-medium text-blue-700"><span class="w-3 h-3 rounded-full bg-blue-500"></span> ฐาน 2 (Binary)</span>
+                <span class="flex items-center gap-1.5 font-medium text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> ฐาน 10 (Decimal)</span>
+                <span class="flex items-center gap-1.5 font-medium text-amber-700"><span class="w-3 h-3 rounded-full bg-amber-500"></span> ฐาน 8 (Octal)</span>
+                <span class="flex items-center gap-1.5 font-medium text-purple-700"><span class="w-3 h-3 rounded-full bg-purple-500"></span> ฐาน 16 (Hex)</span>
+            </div>
+
+            <!-- Input Section: Binary Builder -->
+            <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border-2 border-blue-100 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-400 via-blue-600 to-indigo-500"></div>
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-1">
+                            <i class="fa-solid fa-microchip"></i> ขั้นตอนที่ 1: กำหนดเลขฐาน 2
+                        </span>
+                        <h2 class="text-xl font-bold text-slate-800">คลิกสลับบิต (0 / 1) หรือพิมพ์เลขฐาน 2 ด้านล่าง</h2>
+                    </div>
+
+                    <!-- Controls: Bit length & Randomize -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200 text-xs font-medium">
+                            <span class="px-2 text-slate-500">จำนวนบิต:</span>
+                            <button v-for="len in [4, 8, 12]" :key="len"
+                                @click="setBitLength(len)"
+                                :class="bitLength === len ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'"
+                                class="px-2.5 py-1 rounded-lg transition">
+                                {{ len }} บิต
+                            </button>
+                        </div>
+                        <button @click="randomizeBinary" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 border border-blue-200">
+                            <i class="fa-solid fa-shuffle"></i> สุ่มโจทย์
+                        </button>
+                        <button @click="clearBinary" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs sm:text-sm font-medium transition">
+                            ล้างค่า (0)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Bit Toggles -->
+                <div class="mb-6">
+                    <div class="flex flex-wrap justify-center gap-2 sm:gap-3">
+                        <div v-for="(bit, idx) in bitsArray" :key="idx" class="flex flex-col items-center">
+                            <!-- Power of 2 label -->
+                            <span class="text-[11px] font-mono text-slate-400 mb-1">2<sup>{{ bitsArray.length - 1 - idx }}</sup></span>
+                            
+                            <!-- Toggle Button -->
+                            <button 
+                                @click="toggleBit(idx)"
+                                :class="bit === '1' 
+                                    ? 'bg-blue-600 text-white border-blue-700 shadow-lg shadow-blue-500/30 -translate-y-0.5' 
+                                    : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-blue-300 hover:text-blue-500'"
+                                class="bit-card w-11 h-14 sm:w-14 sm:h-16 rounded-2xl border-2 font-mono text-2xl sm:text-3xl font-bold flex items-center justify-center cursor-pointer select-none">
+                                {{ bit }}
+                            </button>
+
+                            <!-- Positional Weight -->
+                            <span :class="bit === '1' ? 'text-blue-600 font-bold' : 'text-slate-400'" class="text-xs font-mono mt-1.5">
+                                {{ Math.pow(2, bitsArray.length - 1 - idx) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direct Text Input & Copy -->
+                <div class="max-w-md mx-auto">
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">ฐาน 2</span>
+                        <input 
+                            type="text" 
+                            :value="binaryString"
+                            @input="handleTextInput"
+                            maxlength="16"
+                            placeholder="พิมพ์เลข 0 หรือ 1..."
+                            class="w-full pl-16 pr-12 py-3 bg-slate-50 border-2 border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl font-mono text-lg font-bold tracking-widest text-slate-800 outline-none transition">
+                        <button @click="copyText(binaryString)" title="คัดลอกเลขฐาน 2" class="absolute right-3 text-slate-400 hover:text-blue-600 p-2 rounded-lg transition">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <p v-if="inputError" class="text-red-500 text-xs mt-1.5 text-center font-medium">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> {{ inputError }}
+                    </p>
+                </div>
+            </section>
+
+            <!-- Real-time Conversion Result Cards -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Base 10 Result Card -->
+                <div @click="activeStepTab = 'dec'" 
+                    :class="activeStepTab === 'dec' ? 'ring-4 ring-emerald-500/20 border-emerald-500 bg-emerald-50/30' : 'border-slate-200 bg-white hover:border-emerald-300'"
+                    class="cursor-pointer rounded-2xl p-5 border-2 transition-all shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">ฐาน 10 (Decimal)</span>
+                        <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                            ดูวิธีคิด <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </span>
+                    </div>
+                    <div class="my-2 flex items-baseline justify-between">
+                        <span class="font-mono text-3xl sm:text-4xl font-bold text-emerald-700 break-all">{{ decimalValue }}</span>
+                        <span class="text-sm font-mono text-emerald-600/70"><sub>10</sub></span>
+                    </div>
+                    <p class="text-xs text-slate-500">ระบบตัวเลขที่ใช้ในชีวิตประจำวัน (0-9)</p>
+                </div>
+
+                <!-- Base 8 Result Card -->
+                <div @click="activeStepTab = 'oct'" 
+                    :class="activeStepTab === 'oct' ? 'ring-4 ring-amber-500/20 border-amber-500 bg-amber-50/30' : 'border-slate-200 bg-white hover:border-amber-300'"
+                    class="cursor-pointer rounded-2xl p-5 border-2 transition-all shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">ฐาน 8 (Octal)</span>
+                        <span class="text-xs text-amber-600 font-medium flex items-center gap-1">
+                            ดูวิธีคิด <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </span>
+                    </div>
+                    <div class="my-2 flex items-baseline justify-between">
+                        <span class="font-mono text-3xl sm:text-4xl font-bold text-amber-600 break-all">{{ octalValue }}</span>
+                        <span class="text-sm font-mono text-amber-600/70"><sub>8</sub></span>
+                    </div>
+                    <p class="text-xs text-slate-500">จัดกลุ่มเลขฐาน 2 ทีละ 3 บิต (0-7)</p>
+                </div>
+
+                <!-- Base 16 Result Card -->
+                <div @click="activeStepTab = 'hex'" 
+                    :class="activeStepTab === 'hex' ? 'ring-4 ring-purple-500/20 border-purple-500 bg-purple-50/30' : 'border-slate-200 bg-white hover:border-purple-300'"
+                    class="cursor-pointer rounded-2xl p-5 border-2 transition-all shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">ฐาน 16 (Hexadecimal)</span>
+                        <span class="text-xs text-purple-600 font-medium flex items-center gap-1">
+                            ดูวิธีคิด <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </span>
+                    </div>
+                    <div class="my-2 flex items-baseline justify-between">
+                        <span class="font-mono text-3xl sm:text-4xl font-bold text-purple-700 break-all">{{ hexValue }}</span>
+                        <span class="text-sm font-mono text-purple-600/70"><sub>16</sub></span>
+                    </div>
+                    <p class="text-xs text-slate-500">จัดกลุ่มเลขฐาน 2 ทีละ 4 บิต (0-9, A-F)</p>
+                </div>
+            </section>
+
+            <!-- Step-by-Step Visual Breakdown Section -->
+            <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- Tabs Header -->
+                <div class="flex border-b border-slate-200 bg-slate-50/70 overflow-x-auto">
+                    <button 
+                        @click="activeStepTab = 'dec'"
+                        :class="activeStepTab === 'dec' ? 'border-b-4 border-emerald-500 text-emerald-800 bg-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
+                        class="flex-1 py-4 px-4 text-sm sm:text-base whitespace-nowrap transition flex items-center justify-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        วิธีคิด: ฐาน 2 <i class="fa-solid fa-arrow-right text-xs"></i> ฐาน 10
+                    </button>
+                    <button 
+                        @click="activeStepTab = 'oct'"
+                        :class="activeStepTab === 'oct' ? 'border-b-4 border-amber-500 text-amber-800 bg-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
+                        class="flex-1 py-4 px-4 text-sm sm:text-base whitespace-nowrap transition flex items-center justify-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        วิธีคิด: ฐาน 2 <i class="fa-solid fa-arrow-right text-xs"></i> ฐาน 8
+                    </button>
+                    <button 
+                        @click="activeStepTab = 'hex'"
+                        :class="activeStepTab === 'hex' ? 'border-b-4 border-purple-500 text-purple-800 bg-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
+                        class="flex-1 py-4 px-4 text-sm sm:text-base whitespace-nowrap transition flex items-center justify-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                        วิธีคิด: ฐาน 2 <i class="fa-solid fa-arrow-right text-xs"></i> ฐาน 16
+                    </button>
+                </div>
+
+                <!-- Tab 1: Binary to Decimal Breakdown -->
+                <div v-if="activeStepTab === 'dec'" class="p-5 sm:p-8 animate-fade-in">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                        <i class="fa-solid fa-lightbulb text-emerald-600 text-xl mt-0.5"></i>
+                        <div class="text-sm text-emerald-900">
+                            <p class="font-bold mb-1">หลักการแปลงฐาน 2 เป็น ฐาน 10 (กระจายค่าประจำหลัก):</p>
+                            <p>นำตัวเลขแต่ละบิต (จากขวาไปซ้าย) มาคูณกับค่าประจำหลัก <strong>2<sup>0</sup>, 2<sup>1</sup>, 2<sup>2</sup>, ...</strong> แล้วนำผลลัพธ์ทั้งหมดมาบวกกัน (ทริคง่ายๆ: บวกเฉพาะหลักที่เป็นเลข <strong>1</strong> เท่านั้น!)</p>
+                        </div>
+                    </div>
+
+                    <!-- Visual Calculation Table -->
+                    <div class="overflow-x-auto pb-4">
+                        <div class="inline-flex min-w-full justify-center">
+                            <table class="border-collapse text-center font-mono">
+                                <thead>
+                                    <tr>
+                                        <th class="p-2 text-xs font-sans text-slate-400 text-right pr-4">เลขฐาน 2:</th>
+                                        <td v-for="(item, i) in decimalBreakdown" :key="'b'+i" class="p-1.5">
+                                            <span :class="item.bit === 1 ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'"
+                                                class="inline-block w-10 h-10 leading-10 rounded-xl font-bold text-lg">
+                                                {{ item.bit }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th class="p-2 text-xs font-sans text-slate-400 text-right pr-4">ค่าประจำหลัก:</th>
+                                        <td v-for="(item, i) in decimalBreakdown" :key="'p'+i" class="p-1.5 text-xs text-slate-500">
+                                            2<sup>{{ item.power }}</sup><br>
+                                            <span class="font-bold text-slate-700">({{ item.weight }})</span>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-t border-slate-200">
+                                        <th class="p-2 text-xs font-sans text-slate-400 text-right pr-4">ผลคูณ:</th>
+                                        <td v-for="(item, i) in decimalBreakdown" :key="'m'+i" class="p-1.5">
+                                            <span :class="item.bit === 1 ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-300' : 'text-slate-300'"
+                                                class="inline-block px-2.5 py-1 rounded-lg text-sm">
+                                                {{ item.product }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Summation Equation -->
+                    <div class="mt-4 bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 text-center">
+                        <p class="text-xs text-slate-500 mb-2">นำค่าในหลักที่เป็น 1 มารวมกัน:</p>
+                        <div class="font-mono text-base sm:text-xl flex flex-wrap items-center justify-center gap-2">
+                            <template v-if="activeDecimalTerms.length > 0">
+                                <span v-for="(val, idx) in activeDecimalTerms" :key="idx" class="flex items-center gap-2">
+                                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-bold">{{ val }}</span>
+                                    <span v-if="idx < activeDecimalTerms.length - 1" class="text-slate-400 font-bold">+</span>
+                                </span>
+                            </template>
+                            <span v-else class="px-3 py-1 bg-slate-200 text-slate-600 rounded-lg font-bold">0</span>
+                            <span class="text-slate-500 font-bold mx-1">=</span>
+                            <span class="px-4 py-1.5 bg-emerald-600 text-white rounded-xl font-bold text-xl sm:text-2xl shadow-md shadow-emerald-500/20">
+                                {{ decimalValue }}<sub>10</sub>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Binary to Octal Breakdown -->
+                <div v-if="activeStepTab === 'oct'" class="p-5 sm:p-8 animate-fade-in">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                        <i class="fa-solid fa-lightbulb text-amber-600 text-xl mt-0.5"></i>
+                        <div class="text-sm text-amber-900">
+                            <p class="font-bold mb-1">หลักการแปลงฐาน 2 เป็น ฐาน 8 (จัดกลุ่มทีละ 3 บิต):</p>
+                            <p>เพราะ 2<sup>3</sup> = 8 เราจึงแบ่งเลขฐาน 2 ออกเป็นกลุ่มละ <strong>3 บิต โดยนับจากขวาไปซ้าย</strong> (หากกลุ่มซ้ายสุดไม่ครบ 3 บิต ให้เติม <strong>0</strong> ด้านหน้า) จากนั้นแปลงแต่ละกลุ่มด้วยรหัสน้ำหนัก <strong>4 - 2 - 1</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Visual 3-bit Groups -->
+                    <div class="flex flex-wrap justify-center gap-4 sm:gap-6 my-6">
+                        <div v-for="(group, gIdx) in octalGroups" :key="gIdx" 
+                            class="bg-amber-50/50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col items-center min-w-[130px] shadow-sm">
+                            <span class="text-xs font-semibold text-amber-700 mb-2">กลุ่มที่ {{ gIdx + 1 }}</span>
+                            
+                            <!-- 3 Bits Display -->
+                            <div class="flex gap-1.5 mb-2">
+                                <div v-for="(bObj, bIdx) in group.bits" :key="bIdx" class="flex flex-col items-center">
+                                    <span :class="bObj.isPadded ? 'bg-amber-100/60 text-amber-500 border-dashed border-amber-400' : (bObj.val === '1' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-slate-600 border-slate-300')"
+                                        class="w-9 h-10 rounded-lg border-2 font-mono font-bold text-lg flex items-center justify-center">
+                                        {{ bObj.val }}
+                                    </span>
+                                    <span class="text-[11px] font-mono text-slate-400 mt-1">{{ bObj.weight }}</span>
+                                </div>
+                            </div>
+                            <span v-if="group.hasPadding" class="text-[10px] text-amber-600 mb-1">(เติม 0 ด้านหน้าให้ครบ 3 บิต)</span>
+
+                            <!-- Arrow down -->
+                            <i class="fa-solid fa-arrow-down text-amber-400 my-1"></i>
+
+                            <!-- Group Result -->
+                            <div class="w-12 h-12 rounded-xl bg-amber-500 text-white font-mono font-bold text-2xl flex items-center justify-center shadow-md shadow-amber-500/20">
+                                {{ group.octDigit }}
+                            </div>
+                            <span class="text-[11px] text-slate-500 mt-1.5 font-mono">{{ group.calcText }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Final Combined Octal -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center">
+                        <span class="text-sm text-slate-600 mr-2">นำเลขฐาน 8 ของแต่ละกลุ่มมาเรียงต่อกัน:</span>
+                        <span class="px-4 py-1.5 bg-amber-500 text-white rounded-xl font-mono font-bold text-xl sm:text-2xl shadow-md shadow-amber-500/20">
+                            {{ octalValue }}<sub>8</sub>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Binary to Hexadecimal Breakdown -->
+                <div v-if="activeStepTab === 'hex'" class="p-5 sm:p-8 animate-fade-in">
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                        <i class="fa-solid fa-lightbulb text-purple-600 text-xl mt-0.5"></i>
+                        <div class="text-sm text-purple-900">
+                            <p class="font-bold mb-1">หลักการแปลงฐาน 2 เป็น ฐาน 16 (จัดกลุ่มทีละ 4 บิต):</p>
+                            <p>เพราะ 2<sup>4</sup> = 16 เราจึงแบ่งเลขฐาน 2 ออกเป็นกลุ่มละ <strong>4 บิต โดยนับจากขวาไปซ้าย</strong> (หากกลุ่มซ้ายสุดไม่ครบ 4 บิต ให้เติม <strong>0</strong> ด้านหน้า) แปลงแต่ละกลุ่มด้วยรหัสน้ำหนัก <strong>8 - 4 - 2 - 1</strong> และถ้าได้ค่า 10–15 ให้แทนด้วย <strong>A–F</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- A-F Quick Reminder Pill -->
+                    <div class="flex flex-wrap justify-center gap-2 mb-6 text-xs font-mono">
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold">10 = A</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold">11 = B</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold">12 = C</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold">13 = D</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold">14 = E</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold">15 = F</span>
+                    </div>
+
+                    <!-- Visual 4-bit Groups -->
+                    <div class="flex flex-wrap justify-center gap-4 sm:gap-6 my-6">
+                        <div v-for="(group, gIdx) in hexGroups" :key="gIdx" 
+                            class="bg-purple-50/50 border-2 border-purple-300 rounded-2xl p-4 flex flex-col items-center min-w-[155px] shadow-sm">
+                            <span class="text-xs font-semibold text-purple-700 mb-2">กลุ่มที่ {{ gIdx + 1 }}</span>
+                            
+                            <!-- 4 Bits Display -->
+                            <div class="flex gap-1.5 mb-2">
+                                <div v-for="(bObj, bIdx) in group.bits" :key="bIdx" class="flex flex-col items-center">
+                                    <span :class="bObj.isPadded ? 'bg-purple-100/60 text-purple-400 border-dashed border-purple-400' : (bObj.val === '1' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-slate-600 border-slate-300')"
+                                        class="w-8 h-10 rounded-lg border-2 font-mono font-bold text-lg flex items-center justify-center">
+                                        {{ bObj.val }}
+                                    </span>
+                                    <span class="text-[11px] font-mono text-slate-400 mt-1">{{ bObj.weight }}</span>
+                                </div>
+                            </div>
+                            <span v-if="group.hasPadding" class="text-[10px] text-purple-600 mb-1">(เติม 0 ด้านหน้าให้ครบ 4 บิต)</span>
+
+                            <!-- Arrow down -->
+                            <i class="fa-solid fa-arrow-down text-purple-400 my-1"></i>
+
+                            <!-- Group Result -->
+                            <div class="flex items-center gap-2">
+                                <span v-if="group.decVal >= 10" class="text-xs font-mono text-slate-500">({{ group.decVal }} &rarr;)</span>
+                                <div class="w-12 h-12 rounded-xl bg-purple-600 text-white font-mono font-bold text-2xl flex items-center justify-center shadow-md shadow-purple-500/20">
+                                    {{ group.hexDigit }}
+                                </div>
+                            </div>
+                            <span class="text-[11px] text-slate-500 mt-1.5 font-mono">{{ group.calcText }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Final Combined Hex -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center">
+                        <span class="text-sm text-slate-600 mr-2">นำเลขฐาน 16 ของแต่ละกลุ่มมาเรียงต่อกัน:</span>
+                        <span class="px-4 py-1.5 bg-purple-600 text-white rounded-xl font-mono font-bold text-xl sm:text-2xl shadow-md shadow-purple-500/20">
+                            {{ hexValue }}<sub>16</sub>
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODE 2: QUICK REFERENCE CHEAT SHEET TABLE                 -->
+        <!-- ========================================================= -->
+        <div v-if="mainMode === 'table'" class="animate-fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">ตารางเปรียบเทียบเลขฐาน (0 - 15)</h2>
+                        <p class="text-sm text-slate-500 mt-1">ใช้สำหรับเทียบค่า 3 บิต (ฐาน 8) และ 4 บิต (ฐาน 16) ได้อย่างรวดเร็ว</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs bg-indigo-50 text-indigo-800 px-3 py-2 rounded-xl border border-indigo-200">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>คลิกที่แถวใดก็ได้เพื่อนำไปทดลองในห้องแปลงเลข</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm">
+                                <th class="py-3.5 px-4 border-b border-slate-200 text-emerald-700">ฐาน 10 (Decimal)</th>
+                                <th class="py-3.5 px-4 border-b border-slate-200 text-blue-700">ฐาน 2 (4 บิต: 8-4-2-1)</th>
+                                <th class="py-3.5 px-4 border-b border-slate-200 text-amber-700">ฐาน 8 (Octal)</th>
+                                <th class="py-3.5 px-4 border-b border-slate-200 text-purple-700">ฐาน 16 (Hex)</th>
+                                <th class="py-3.5 px-4 border-b border-slate-200 text-slate-500">ทดลอง</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-mono text-base">
+                            <tr v-for="n in 16" :key="n-1" 
+                                @click="loadFromTable(n-1)"
+                                class="hover:bg-blue-50/60 cursor-pointer transition">
+                                <td class="py-3 px-4 font-bold text-emerald-700 bg-emerald-50/20">{{ n - 1 }}</td>
+                                <td class="py-3 px-4 font-bold text-blue-700 tracking-widest">
+                                    {{ (n - 1).toString(2).padStart(4, '0') }}
+                                </td>
+                                <td class="py-3 px-4 font-bold text-amber-600 bg-amber-50/20">
+                                    {{ (n - 1).toString(8) }}
+                                    <span v-if="(n-1) <= 7" class="text-[10px] font-sans font-normal text-amber-600/80 block">(กลุ่ม 3 บิต)</span>
+                                </td>
+                                <td class="py-3 px-4 font-bold text-purple-700 bg-purple-50/20">
+                                    {{ (n - 1).toString(16).toUpperCase() }}
+                                    <span v-if="(n-1) >= 10" class="text-xs font-sans font-normal text-purple-500 ml-1">({{ n - 1 }})</span>
+                                </td>
+                                <td class="py-3 px-4 font-sans text-xs">
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-600 transition">
+                                        เลือกค่านี้
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODE 3: INTERACTIVE QUIZ MODE                             -->
+        <!-- ========================================================= -->
+        <div v-if="mainMode === 'quiz'" class="animate-fade-in max-w-2xl mx-auto space-y-6">
+            
+            <!-- Score & Streak Header -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center shadow-sm">
+                    <span class="text-xs text-slate-500 block">คะแนนสะสม</span>
+                    <span class="text-2xl font-bold text-purple-700 font-mono">{{ quizScore }}</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center shadow-sm">
+                    <span class="text-xs text-slate-500 block">ตอบถูกต่อเนื่อง</span>
+                    <span class="text-2xl font-bold text-amber-500 font-mono">
+                        {{ quizStreak }} <i v-if="quizStreak >= 3" class="fa-solid fa-fire text-orange-500 text-lg"></i>
+                    </span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center shadow-sm">
+                    <span class="text-xs text-slate-500 block">ระดับความยาก</span>
+                    <select v-model="quizDifficulty" @change="generateQuiz" class="mt-1 text-sm font-bold text-slate-700 bg-slate-100 rounded-lg px-2 py-1 outline-none cursor-pointer">
+                        <option value="easy">ง่าย (4 บิต)</option>
+                        <option value="medium">ปานกลาง (6 บิต)</option>
+                        <option value="hard">ท้าทาย (8 บิต)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-purple-100 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-500 via-pink-500 to-amber-500"></div>
+
+                <!-- Target Base Badge -->
+                <div class="flex items-center justify-between mb-6">
+                    <span class="text-xs font-semibold text-slate-400">ข้อที่ {{ quizCount }}</span>
+                    <span :class="{
+                        'bg-emerald-100 text-emerald-800': currentQuiz.targetBase === 10,
+                        'bg-amber-100 text-amber-800': currentQuiz.targetBase === 8,
+                        'bg-purple-100 text-purple-800': currentQuiz.targetBase === 16
+                    }" class="px-3 py-1 rounded-full text-xs font-bold">
+                        แปลงเป็น {{ currentQuiz.targetName }}
+                    </span>
+                </div>
+
+                <!-- Question Display -->
+                <div class="text-center my-6">
+                    <p class="text-sm text-slate-500 mb-3">จงแปลงเลขฐาน 2 ต่อไปนี้ให้เป็น <strong class="text-slate-800">{{ currentQuiz.targetName }}</strong></p>
+                    <div class="inline-flex items-baseline bg-blue-50 border-2 border-blue-200 px-6 py-4 rounded-2xl">
+                        <span class="font-mono text-3xl sm:text-4xl font-bold text-blue-700 tracking-widest">{{ currentQuiz.binary }}</span>
+                        <span class="font-mono text-base font-bold text-blue-500 ml-1"><sub>2</sub></span>
+                    </div>
+                </div>
+
+                <!-- Answer Form -->
+                <form @submit.prevent="checkQuizAnswer" class="max-w-sm mx-auto space-y-4">
+                    <div>
+                        <input 
+                            ref="quizInputRef"
+                            type="text" 
+                            v-model="userQuizAnswer"
+                            :disabled="quizAnswered"
+                            :placeholder="`พิมพ์คำตอบ${currentQuiz.targetName}...`"
+                            class="w-full px-4 py-3.5 text-center font-mono text-2xl font-bold uppercase bg-slate-50 border-2 border-slate-300 focus:border-purple-500 focus:bg-white rounded-2xl outline-none transition disabled:opacity-70">
+                    </div>
+
+                    <div v-if="!quizAnswered" class="flex gap-2">
+                        <button type="submit" 
+                            :disabled="!userQuizAnswer.trim()"
+                            class="flex-1 py-3.5 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-300 text-white font-bold rounded-2xl shadow-md shadow-purple-500/20 transition cursor-pointer">
+                            <i class="fa-solid fa-check mr-1.5"></i> ตรวจคำตอบ
+                        </button>
+                        <button type="button" @click="showQuizExplanation = !showQuizExplanation"
+                            class="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium rounded-2xl text-sm transition" title="ดูคำใบ้">
+                            <i class="fa-regular fa-lightbulb"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Feedback Banner -->
+                <div v-if="quizAnswered" class="mt-6 animate-fade-in">
+                    <div v-if="quizIsCorrect" class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center text-2xl mx-auto mb-2 animate-bounce-short">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-emerald-800">ยอดเยี่ยม! คำตอบถูกต้อง</h3>
+                        <p class="text-sm text-emerald-700 mt-1">
+                            {{ currentQuiz.binary }}<sub>2</sub> = <strong>{{ currentQuiz.correctAnswer }}<sub>{{ currentQuiz.targetBase }}</sub></strong>
+                        </p>
+                    </div>
+
+                    <div v-else class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 text-center">
+                        <div class="w-12 h-12 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xl mx-auto mb-2">
+                            <i class="fa-solid fa-xmark"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-rose-800">ยังไม่ถูกนะครับ ลองดูเฉลยด้านล่าง!</h3>
+                        <p class="text-sm text-rose-700 mt-1">
+                            คำตอบที่ถูกต้องคือ <strong class="font-mono text-lg bg-white px-2 py-0.5 rounded border border-rose-200">{{ currentQuiz.correctAnswer }}<sub>{{ currentQuiz.targetBase }}</sub></strong>
+                        </p>
+                    </div>
+
+                    <!-- Next Question Button -->
+                    <div class="mt-4 flex justify-center gap-3">
+                        <button @click="generateQuiz" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition flex items-center gap-2">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Hint / Solution Explanation -->
+                <div v-if="quizAnswered || showQuizExplanation" class="mt-6 pt-5 border-t border-slate-200 animate-fade-in">
+                    <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-chalkboard-user text-purple-600"></i>
+                        <span>คำอธิบายวิธีคิด:</span>
+                    </h4>
+                    <div class="bg-slate-50 rounded-2xl p-4 text-sm text-slate-700 space-y-2 font-mono border border-slate-200">
+                        <p v-for="(line, idx) in currentQuiz.explanationLines" :key="idx" class="leading-relaxed">
+                            {{ line }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification for Copy -->
+    <div v-if="toastMessage" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm flex items-center gap-2 animate-fade-in z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span>{{ toastMessage }}</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-8">
+        <p>สื่อการสอนอินเทอร์แอคทีฟ เรื่อง ระบบตัวเลขฐาน (Binary Number Conversion) • พัฒนาด้วย Vue 3 & Tailwind CSS</p>
+    </footer>
+</div>
+
+<script>
+const { createApp, ref, computed, nextTick } = Vue;
+
+createApp({
+    setup() {
+        // Navigation Mode: 'learn' | 'table' | 'quiz'
+        const mainMode = ref('learn');
+        const activeStepTab = ref('dec'); // 'dec' | 'oct' | 'hex'
+        const toastMessage = ref('');
+
+        // Binary Input State (Default: 10110101 = 181)
+        const bitLength = ref(8);
+        const binaryString = ref('10110101');
+        const inputError = ref('');
+
+        // Helper: Show temporary toast
+        const showToast = (msg) => {
+            toastMessage.value = msg;
+            setTimeout(() => {
+                toastMessage.value = '';
+            }, 2200);
+        };
+
+        // Copy to clipboard using execCommand fallback for iframe safety
+        const copyText = (text) => {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(`คัดลอก "${text}" เรียบร้อยแล้ว`);
+        };
+
+        // Array of individual bits for Visual Toggles
+        const bitsArray = computed(() => {
+            const clean = binaryString.value.replace(/[^01]/g, '') || '0';
+            return clean.padStart(bitLength.value, '0').slice(-bitLength.value).split('');
+        });
+
+        // Toggle individual bit button
+        const toggleBit = (index) => {
+            inputError.value = '';
+            const arr = [...bitsArray.value];
+            arr[index] = arr[index] === '1' ? '0' : '1';
+            binaryString.value = arr.join('');
+        };
+
+        // Handle direct text typing
+        const handleTextInput = (e) => {
+            const raw = e.target.value;
+            if (/[^01]/.test(raw)) {
+                inputError.value = 'กรุณากรอกเฉพาะเลข 0 และ 1 เท่านั้น';
+            } else {
+                inputError.value = '';
+            }
+            const sanitized = raw.replace(/[^01]/g, '');
+            binaryString.value = sanitized || '0';
+            if (sanitized.length > bitLength.value && sanitized.length <= 12) {
+                bitLength.value = sanitized.length <= 8 ? 8 : 12;
+            }
+        };
+
+        // Set number of visual bit boxes
+        const setBitLength = (len) => {
+            bitLength.value = len;
+            const clean = binaryString.value.replace(/[^01]/g, '') || '0';
+            binaryString.value = clean.padStart(len, '0').slice(-len);
+            inputError.value = '';
+        };
+
+        // Generate random binary number
+        const randomizeBinary = () => {
+            inputError.value = '';
+            let res = '';
+            for (let i = 0; i < bitLength.value; i++) {
+                res += Math.random() > 0.45 ? '1' : '0';
+            }
+            // Ensure at least one '1' so it's interesting
+            if (!res.includes('1')) {
+                res = res.slice(0, -1) + '1';
+            }
+            binaryString.value = res;
+        };
+
+        const clearBinary = () => {
+            inputError.value = '';
+            binaryString.value = '0'.repeat(bitLength.value);
+        };
+
+        // ==========================================
+        // COMPUTED CONVERSIONS (BASE 10, 8, 16)
+        // ==========================================
+        const cleanBinary = computed(() => {
+            const s = binaryString.value.replace(/[^01]/g, '');
+            return s.length > 0 ? s : '0';
+        });
+
+        const decimalValue = computed(() => {
+            return parseInt(cleanBinary.value, 2);
+        });
+
+        const octalValue = computed(() => {
+            return decimalValue.value.toString(8);
+        });
+
+        const hexValue = computed(() => {
+            return decimalValue.value.toString(16).toUpperCase();
+        });
+
+        // ==========================================
+        // STEP-BY-STEP VISUAL BREAKDOWNS
+        // ==========================================
+        
+        // 1. Decimal Breakdown
+        const decimalBreakdown = computed(() => {
+            const arr = cleanBinary.value.split('');
+            const len = arr.length;
+            return arr.map((b, idx) => {
+                const bit = parseInt(b, 10);
+                const power = len - 1 - idx;
+                const weight = Math.pow(2, power);
+                return {
+                    bit,
+                    power,
+                    weight,
+                    product: bit * weight
+                };
+            });
+        });
+
+        const activeDecimalTerms = computed(() => {
+            return decimalBreakdown.value
+                .filter(item => item.bit === 1)
+                .map(item => item.weight);
+        });
+
+        // 2. Octal Breakdown (Groups of 3 bits from right to left)
+        const octalGroups = computed(() => {
+            const raw = cleanBinary.value;
+            const remainder = raw.length % 3;
+            const padCount = remainder === 0 ? 0 : 3 - remainder;
+            const padded = '0'.repeat(padCount) + raw;
+            
+            const groups = [];
+            const weights = [4, 2, 1];
+            
+            for (let i = 0; i < padded.length; i += 3) {
+                const chunk = padded.slice(i, i + 3);
+                const bits = chunk.split('').map((val, bIdx) => ({
+                    val,
+                    weight: weights[bIdx],
+                    isPadded: (i + bIdx) < padCount
+                }));
+                
+                const octDigit = parseInt(chunk, 2).toString(8);
+                const activeWeights = bits.filter(b => b.val === '1').map(b => b.weight);
+                const calcText = activeWeights.length > 0 ? `${activeWeights.join('+')} = ${octDigit}` : '0 = 0';
+                
+                groups.push({
+                    bits,
+                    octDigit,
+                    hasPadding: i === 0 && padCount > 0,
+                    calcText
+                });
+            }
+            return groups;
+        });
+
+        // 3. Hex Breakdown (Groups of 4 bits from right to left)
+        const hexGroups = computed(() => {
+            const raw = cleanBinary.value;
+            const remainder = raw.length % 4;
+            const padCount = remainder === 0 ? 0 : 4 - remainder;
+            const padded = '0'.repeat(padCount) + raw;
+            
+            const groups = [];
+            const weights = [8, 4, 2, 1];
+            
+            for (let i = 0; i < padded.length; i += 4) {
+                const chunk = padded.slice(i, i + 4);
+                const bits = chunk.split('').map((val, bIdx) => ({
+                    val,
+                    weight: weights[bIdx],
+                    isPadded: (i + bIdx) < padCount
+                }));
+                
+                const decVal = parseInt(chunk, 2);
+                const hexDigit = decVal.toString(16).toUpperCase();
+                const activeWeights = bits.filter(b => b.val === '1').map(b => b.weight);
+                const calcText = activeWeights.length > 0 
+                    ? `${activeWeights.join('+')} = ${decVal}${decVal >= 10 ? ` (${hexDigit})` : ''}` 
+                    : '0 = 0';
+                
+                groups.push({
+                    bits,
+                    decVal,
+                    hexDigit,
+                    hasPadding: i === 0 && padCount > 0,
+                    calcText
+                });
+            }
+            return groups;
+        });
+
+        // Load number from Reference Table into Converter
+        const loadFromTable = (num) => {
+            bitLength.value = 4;
+            binaryString.value = num.toString(2).padStart(4, '0');
+            mainMode.value = 'learn';
+            showToast(`โหลดเลข ${num} (${binaryString.value}₂) เข้าสู่ห้องทดลองแล้ว`);
+        };
+
+        // ==========================================
+        // INTERACTIVE QUIZ SYSTEM
+        // ==========================================
+        const quizScore = ref(0);
+        const quizStreak = ref(0);
+        const quizCount = ref(0);
+        const quizDifficulty = ref('easy'); // 'easy' | 'medium' | 'hard'
+        const userQuizAnswer = ref('');
+        const quizAnswered = ref(false);
+        const quizIsCorrect = ref(false);
+        const showQuizExplanation = ref(false);
+        const quizInputRef = ref(null);
+
+        const currentQuiz = ref({
+            binary: '1010',
+            targetBase: 10,
+            targetName: 'ฐาน 10 (Decimal)',
+            correctAnswer: '10',
+            explanationLines: []
+        });
+
+        const generateQuiz = () => {
+            quizCount.value++;
+            userQuizAnswer.value = '';
+            quizAnswered.value = false;
+            quizIsCorrect.value = false;
+            showQuizExplanation.value = false;
+
+            const len = quizDifficulty.value === 'easy' ? 4 : (quizDifficulty.value === 'medium' ? 6 : 8);
+            let bin = '';
+            for (let i = 0; i < len; i++) {
+                bin += Math.random() > 0.45 ? '1' : '0';
+            }
+            if (!bin.includes('1')) bin = bin.slice(0, -1) + '1';
+
+            const dec = parseInt(bin, 2);
+            const bases = [10, 8, 16];
+            const targetBase = bases[Math.floor(Math.random() * bases.length)];
+
+            let targetName = '';
+            let correctAnswer = '';
+            let explanationLines = [];
+
+            if (targetBase === 10) {
+                targetName = 'ฐาน 10 (Decimal)';
+                correctAnswer = dec.toString(10);
+                
+                const terms = [];
+                for (let i = 0; i < bin.length; i++) {
+                    if (bin[i] === '1') {
+                        const power = bin.length - 1 - i;
+                        terms.push(`2^${power} (${Math.pow(2, power)})`);
+                    }
+                }
+                explanationLines = [
+                    `1. หาค่าประจำหลักของบิตที่เป็นเลข 1 จากขวาไปซ้าย:`,
+                    `   พบเลข 1 ในตำแหน่ง: ${terms.join(', ')}`,
+                    `2. นำค่าประจำหลักทั้งหมดมาบวกกัน = ${correctAnswer} (ฐาน 10)`
+                ];
+            } else if (targetBase === 8) {
+                targetName = 'ฐาน 8 (Octal)';
+                correctAnswer = dec.toString(8);
+                
+                const padCount = (3 - (bin.length % 3)) % 3;
+                const padded = '0'.repeat(padCount) + bin;
+                const chunks = padded.match(/.{1,3}/g);
+                const mapped = chunks.map(c => `${c} → ${parseInt(c, 2).toString(8)}`);
+
+                explanationLines = [
+                    `1. แบ่ง ${bin} เป็นกลุ่มละ 3 บิตจากขวาไปซ้าย${padCount > 0 ? ` (เติม 0 ด้านหน้า ${padCount} ตัว)` : ''}: [ ${chunks.join(' | ')} ]`,
+                    `2. แปลงแต่ละกลุ่มด้วยรหัส 4-2-1: ${mapped.join(' , ')}`,
+                    `3. นำตัวเลขมาเรียงต่อกันได้คำตอบคือ ${correctAnswer} (ฐาน 8)`
+                ];
+            } else {
+                targetName = 'ฐาน 16 (Hexadecimal)';
+                correctAnswer = dec.toString(16).toUpperCase();
+                
+                const padCount = (4 - (bin.length % 4)) % 4;
+                const padded = '0'.repeat(padCount) + bin;
+                const chunks = padded.match(/.{1,4}/g);
+                const mapped = chunks.map(c => {
+                    const d = parseInt(c, 2);
+                    const h = d.toString(16).toUpperCase();
+                    return `${c} → ${d}${d >= 10 ? ` (${h})` : ''}`;
+                });
+
+                explanationLines = [
+                    `1. แบ่ง ${bin} เป็นกลุ่มละ 4 บิตจากขวาไปซ้าย${padCount > 0 ? ` (เติม 0 ด้านหน้า ${padCount} ตัว)` : ''}: [ ${chunks.join(' | ')} ]`,
+                    `2. แปลงแต่ละกลุ่มด้วยรหัส 8-4-2-1: ${mapped.join(' , ')}`,
+                    `3. นำตัวเลข/ตัวอักษรมาเรียงต่อกันได้คำตอบคือ ${correctAnswer} (ฐาน 16)`
+                ];
+            }
+
+            currentQuiz.value = {
+                binary: bin,
+                targetBase,
+                targetName,
+                correctAnswer,
+                explanationLines
+            };
+
+            nextTick(() => {
+                if (quizInputRef.value) quizInputRef.value.focus();
+            });
+        };
+
+        const checkQuizAnswer = () => {
+            if (!userQuizAnswer.value.trim() || quizAnswered.value) return;
+            
+            // Normalize user answer (trim leading zeros except single '0', uppercase)
+            let normalizedUser = userQuizAnswer.value.trim().toUpperCase().replace(/^0+(?=\d|[A-F])/, '');
+            if (normalizedUser === '') normalizedUser = '0';
+
+            quizAnswered.value = true;
+            if (normalizedUser === currentQuiz.value.correctAnswer) {
+                quizIsCorrect.value = true;
+                quizScore.value += 10;
+                quizStreak.value += 1;
+            } else {
+                quizIsCorrect.value = false;
+                quizStreak.value = 0;
+            }
+        };
+
+        const switchToQuiz = () => {
+            mainMode.value = 'quiz';
+            if (quizCount.value === 0) {
+                generateQuiz();
+            }
+        };
+
+        return {
+            mainMode,
+            activeStepTab,
+            toastMessage,
+            copyText,
+            bitLength,
+            binaryString,
+            inputError,
+            bitsArray,
+            toggleBit,
+            handleTextInput,
+            setBitLength,
+            randomizeBinary,
+            clearBinary,
+            decimalValue,
+            octalValue,
+            hexValue,
+            decimalBreakdown,
+            activeDecimalTerms,
+            octalGroups,
+            hexGroups,
+            loadFromTable,
+            // Quiz
+            quizScore,
+            quizStreak,
+            quizCount,
+            quizDifficulty,
+            userQuizAnswer,
+            quizAnswered,
+            quizIsCorrect,
+            showQuizExplanation,
+            quizInputRef,
+            currentQuiz,
+            generateQuiz,
+            checkQuizAnswer,
+            switchToQuiz
+        };
+    }
+}).mount('#app');
+</script>
+</body>
+</html>
