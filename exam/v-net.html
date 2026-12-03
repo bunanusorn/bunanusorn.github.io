@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบเตรียมสอบ V-NET ภาษาอังกฤษ (ระดับ ปวช.) - 100 ข้อ</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Vue 3 (Global Build via CDN) -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <!-- Google Fonts: Prompt, Sarabun & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+            serifThai: ['Sarabun', 'serif'],
+            en: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Custom Scrollbar for Question Grid */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Certificate Gold & Guilloche Pattern Styling */
+    .certificate-frame {
+      background: linear-gradient(135deg, #ffffff 0%, #fcfbf7 100%);
+      background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px), radial-gradient(#e2e8f0 0.65px, #fcfbf7 0.65px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+
+    /* Dedicated Print Styles so ONLY the Certificate prints cleanly on 1 page */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-certificate,
+      #printable-certificate * {
+        visibility: visible !important;
+      }
+      #printable-certificate {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 16px !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <div id="app" class="flex-1 flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md shadow-indigo-200 font-bold text-lg">
+            V
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
+              V-NET English Prep <span class="text-indigo-600">(ปวช.)</span>
+            </h1>
+            <p class="text-xs text-slate-500 hidden sm:block">แบบทดสอบวัดระดับคำศัพท์และไวยากรณ์ 100 ข้อ พร้อมใบประกาศนียบัตร</p>
+          </div>
+        </div>
+
+        <!-- Quiz Status Header Controls -->
+        <div v-if="screen === 'quiz'" class="flex items-center gap-2 sm:gap-4">
+          <!-- Timer Pill -->
+          <button
+            @click="timerEnabled = !timerEnabled"
+            title="คลิกเพื่อเปิด/ปิดตัวจับเวลา"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition"
+            :class="timerEnabled ? (timeLeft < 300 ? 'bg-red-50 text-red-700 border-red-200 animate-pulse' : 'bg-slate-100 text-slate-700 border-slate-200') : 'bg-slate-50 text-slate-400 border-slate-200'"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span v-if="timerEnabled" class="font-en font-semibold">{{ formattedTime }}</span>
+            <span v-else>ปิดเวลา</span>
+          </button>
+
+          <!-- Submit Exam Button -->
+          <button
+            @click="openSubmitModal"
+            class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5"
+          >
+            <span>ส่งข้อสอบ</span>
+            <span class="bg-emerald-800/40 px-1.5 py-0.5 rounded text-xs">{{ answeredCount }}/100</span>
+          </button>
+        </div>
+
+        <!-- Result Screen Quick Actions -->
+        <div v-if="screen === 'result'" class="flex items-center gap-2">
+          <button
+            @click="scrollToCertificate"
+            class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+          >
+            ดูใบประกาศฯ
+          </button>
+          <button
+            @click="resetQuiz"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition"
+          >
+            ทำแบบทดสอบใหม่
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: WELCOME & SETUP                                             -->
+    <!-- ===================================================================== -->
+    <main v-if="screen === 'welcome'" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-r from-indigo-700 via-blue-700 to-indigo-800 px-6 sm:px-10 py-8 sm:py-10 text-white relative overflow-hidden">
+          <div class="relative z-10 max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-medium mb-3 backdrop-blur-sm">
+              ✨ ประเมินผลด้วยเกณฑ์มาตรฐาน Gemini English Proficiency Standard
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-bold tracking-tight mb-3">
+              เตรียมความพร้อมสอบ V-NET ภาษาอังกฤษ (ระดับ ปวช.)
+            </h2>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+              คลังข้อสอบเสมือนจริงจำนวน <strong class="text-white">100 ข้อ</strong> ครอบคลุมทั้งคำศัพท์ในงานอาชีพและชีวิตประจำวัน (50 ข้อ) และหลักไวยากรณ์สำคัญ (50 ข้อ) พร้อมเฉลยละเอียดภาษาไทยและออกใบประกาศนียบัตรทันทีหลังสอบเสร็จ
+            </p>
+          </div>
+          <!-- Decorative circles -->
+          <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-xl"></div>
+          <div class="absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-blue-400/20 blur-lg"></div>
+        </div>
+
+        <!-- Form & Exam Info -->
+        <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Left: Student Details & Mode Selection -->
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-800 mb-1">ข้อมูลผู้เข้าสอบ (สำหรับแสดงบนใบประกาศนียบัตร)</h3>
+              <p class="text-xs text-slate-500">กรุณากรอกชื่อ-นามสกุลจริงเพื่อใช้พิมพ์ใบประกาศรับรองผลการทดสอบ</p>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                  ชื่อ - นามสกุล <span class="text-red-500">*</span>
+                </label>
+                <input
+                  v-model.trim="student.name"
+                  type="text"
+                  placeholder="เช่น นายกิตติพงศ์ ใจดี หรือ Miss Kanokwan Srisuk"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-slate-800"
+                />
+                <p v-if="nameError" class="text-xs text-red-600 mt-1">{{ nameError }}</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1">
+                    รหัสนักศึกษา (ไม่บังคับ)
+                  </label>
+                  <input
+                    v-model.trim="student.studentId"
+                    type="text"
+                    placeholder="เช่น 6620101001"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1">
+                    สาขาวิชา / แผนกวิชา (ไม่บังคับ)
+                  </label>
+                  <input
+                    v-model.trim="student.department"
+                    type="text"
+                    placeholder="เช่น เทคโนโลยีธุรกิจดิจิทัล / ช่างยนต์"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-slate-800"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Exam Mode Selector -->
+            <div class="pt-2">
+              <label class="block text-sm font-semibold text-slate-800 mb-3">เลือกรูปแบบการทำแบบทดสอบ</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <!-- Full Exam Mode -->
+                <div
+                  @click="mode = 'exam'"
+                  class="cursor-pointer rounded-2xl p-4 border-2 transition relative"
+                  :class="mode === 'exam' ? 'border-indigo-600 bg-indigo-50/60 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'"
+                >
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-bold text-slate-800 text-sm">🎯 โหมดสอบจริง (Full Exam)</span>
+                    <span class="w-5 h-5 rounded-full border flex items-center justify-center" :class="mode === 'exam' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'">
+                      <span v-if="mode === 'exam'" class="w-2 h-2 rounded-full bg-white"></span>
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    ทำข้อสอบรวดเดียว 100 ข้อ จับเวลา 90 นาที ส่งคำตอบแล้วตรวจคะแนนพร้อมดูเฉลยทีเดียวเหมือนสนามสอบ V-NET จริง
+                  </p>
+                </div>
+
+                <!-- Practice Mode -->
+                <div
+                  @click="mode = 'practice'"
+                  class="cursor-pointer rounded-2xl p-4 border-2 transition relative"
+                  :class="mode === 'practice' ? 'border-indigo-600 bg-indigo-50/60 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'"
+                >
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-bold text-slate-800 text-sm">💡 โหมดฝึกซ้อม (Practice)</span>
+                    <span class="w-5 h-5 rounded-full border flex items-center justify-center" :class="mode === 'practice' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'">
+                      <span v-if="mode === 'practice'" class="w-2 h-2 rounded-full bg-white"></span>
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    เฉลยคำตอบที่ถูกต้องพร้อมคำอธิบายภาษาไทยทันทีหลังจากเลือกตอบแต่ละข้อ เหมาะสำหรับทบทวนความรู้
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button
+                @click="startQuiz"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-base shadow-lg shadow-indigo-200 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+              >
+                <span>เริ่มทำแบบทดสอบ 100 ข้อ</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Exam Structure & Gemini Rubric -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-6 border border-slate-200/80 flex flex-col justify-between space-y-5">
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                โครงสร้างข้อสอบ (100 ข้อ)
+              </h4>
+              <div class="space-y-2.5 text-sm">
+                <div class="bg-white p-3 rounded-xl border border-slate-200/70 flex justify-between items-center">
+                  <div>
+                    <p class="font-semibold text-slate-800">Part 1: Vocabulary (คำศัพท์)</p>
+                    <p class="text-xs text-slate-500">คำศัพท์งานช่าง ธุรกิจ สำนักงาน ความปลอดภัย</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs">ข้อ 1–50</span>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200/70 flex justify-between items-center">
+                  <div>
+                    <p class="font-semibold text-slate-800">Part 2: Grammar (ไวยากรณ์)</p>
+                    <p class="text-xs text-slate-500">Tenses, If-Clause, Passive, Modal, S-V Agreement</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-xs">ข้อ 51–100</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-2.5 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                เกณฑ์วัดระดับมาตรฐาน Gemini AI
+              </h4>
+              <ul class="space-y-1.5 text-xs">
+                <li class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/60">
+                  <span class="font-semibold text-amber-700">90–100 คะแนน</span>
+                  <span class="text-slate-700 font-medium">Mastery Level (ดีเยี่ยม)</span>
+                </li>
+                <li class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/60">
+                  <span class="font-semibold text-indigo-700">75–89 คะแนน</span>
+                  <span class="text-slate-700 font-medium">Proficient Level (ดีมาก)</span>
+                </li>
+                <li class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/60">
+                  <span class="font-semibold text-emerald-700">60–74 คะแนน</span>
+                  <span class="text-slate-700 font-medium">Competent Level (ดี / ผ่านเกณฑ์)</span>
+                </li>
+                <li class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/60">
+                  <span class="font-semibold text-sky-700">45–59 คะแนน</span>
+                  <span class="text-slate-700 font-medium">Developing Level (กำลังพัฒนา)</span>
+                </li>
+                <li class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/60">
+                  <span class="font-semibold text-slate-600">0–44 คะแนน</span>
+                  <span class="text-slate-700 font-medium">Beginner Level (เริ่มต้น)</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: QUIZ INTERFACE                                              -->
+    <!-- ===================================================================== -->
+    <main v-if="screen === 'quiz'" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <!-- Progress Bar -->
+      <div class="mb-6 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-700">ผู้เข้าสอบ: {{ student.name }}</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-medium" :class="mode === 'practice' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'">
+              {{ mode === 'practice' ? 'โหมดฝึกซ้อม (เฉลยทันที)' : 'โหมดสอบจริง (100 ข้อ)' }}
+            </span>
+          </div>
+          <span class="text-slate-600 font-medium">
+            ทำไปแล้ว <strong class="text-indigo-600">{{ answeredCount }}</strong> / 100 ข้อ ({{ Math.round((answeredCount / 100) * 100) }}%)
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div
+            class="h-full bg-gradient-to-r from-indigo-500 to-blue-600 rounded-full transition-all duration-300"
+            :style="{ width: `${(answeredCount / 100) * 100}%` }"
+          ></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left/Main: Current Question Card -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-8">
+          <!-- Question Meta Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-xl bg-slate-900 text-white font-bold text-sm">
+                ข้อที่ {{ currentQuestion.id }} / 100
+              </span>
+              <span
+                class="px-3 py-1 rounded-xl text-xs font-semibold"
+                :class="currentQuestion.category === 'Vocabulary' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200'"
+              >
+                {{ currentQuestion.category === 'Vocabulary' ? 'Part 1: Vocabulary (คำศัพท์)' : 'Part 2: Grammar (ไวยากรณ์)' }}
+              </span>
+            </div>
+
+            <button
+              @click="toggleFlag(currentIndex)"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition"
+              :class="flagged[currentIndex] ? 'bg-amber-50 text-amber-700 border-amber-300' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'"
+            >
+              <span>{{ flagged[currentIndex] ? '🚩 ติดธงทบทวนแล้ว' : '🏳️ ติดธงทบทวน' }}</span>
+            </button>
+          </div>
+
+          <!-- Question Stem -->
+          <div class="mb-6">
+            <p class="font-en text-lg sm:text-xl font-semibold text-slate-800 leading-relaxed whitespace-pre-line">
+              {{ currentQuestion.question }}
+            </p>
+          </div>
+
+          <!-- Options List -->
+          <div class="space-y-3">
+            <button
+              v-for="(option, optIdx) in currentQuestion.options"
+              :key="optIdx"
+              @click="selectAnswer(optIdx)"
+              :disabled="mode === 'practice' && userAnswers[currentIndex] !== null"
+              class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 group"
+              :class="getOptionClasses(optIdx)"
+            >
+              <span
+                class="w-8 h-8 rounded-xl flex items-center justify-center font-en font-bold text-sm shrink-0 transition"
+                :class="getOptionBadgeClasses(optIdx)"
+              >
+                {{ ['A', 'B', 'C', 'D'][optIdx] }}
+              </span>
+              <span class="font-en text-base sm:text-lg pt-0.5 flex-1">
+                {{ option }}
+              </span>
+              <!-- Practice Mode Icons -->
+              <span v-if="mode === 'practice' && userAnswers[currentIndex] !== null" class="pt-1 text-lg">
+                <span v-if="optIdx === currentQuestion.answer" class="text-emerald-600">✔</span>
+                <span v-else-if="optIdx === userAnswers[currentIndex]" class="text-red-500">✘</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Practice Mode Immediate Explanation -->
+          <div
+            v-if="mode === 'practice' && userAnswers[currentIndex] !== null"
+            class="mt-6 p-5 rounded-2xl border"
+            :class="userAnswers[currentIndex] === currentQuestion.answer ? 'bg-emerald-50/80 border-emerald-200' : 'bg-amber-50/80 border-amber-200'"
+          >
+            <div class="flex items-center gap-2 font-bold text-sm mb-1.5"
+              :class="userAnswers[currentIndex] === currentQuestion.answer ? 'text-emerald-800' : 'text-amber-900'"
+            >
+              <span>{{ userAnswers[currentIndex] === currentQuestion.answer ? '🎉 ถูกต้อง! (Correct)' : `❌ ยังไม่ถูก — คำตอบที่ถูกต้องคือข้อ ${['A', 'B', 'C', 'D'][currentQuestion.answer]}` }}</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              <strong>คำอธิบาย:</strong> {{ currentQuestion.explanation }}
+            </p>
+          </div>
+
+          <!-- Bottom Navigation Controls -->
+          <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button
+              @click="prevQuestion"
+              :disabled="currentIndex === 0"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>ข้อก่อนหน้า</span>
+            </button>
+
+            <button
+              v-if="currentIndex < questions.length - 1"
+              @click="nextQuestion"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5"
+            >
+              <span>ข้อถัดไป</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <button
+              v-else
+              @click="openSubmitModal"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition"
+            >
+              ส่งข้อสอบและดูผลคะแนน 🎯
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Question Navigator Grid -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800 text-sm">แผนผังข้อสอบ (1–100)</h3>
+            <span class="text-xs text-slate-500">คลิกเพื่อข้ามข้อ</span>
+          </div>
+
+          <!-- Part Quick Jump Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 mb-3 bg-slate-100 p-1 rounded-xl text-xs font-medium">
+            <button
+              @click="navFilter = 'all'"
+              class="py-1.5 rounded-lg transition"
+              :class="navFilter === 'all' ? 'bg-white text-indigo-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+            >
+              ทั้งหมด (100)
+            </button>
+            <button
+              @click="navFilter = 'Vocabulary'; if (currentIndex >= 50) currentIndex = 0"
+              class="py-1.5 rounded-lg transition"
+              :class="navFilter === 'Vocabulary' ? 'bg-white text-blue-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+            >
+              คำศัพท์ (1-50)
+            </button>
+            <button
+              @click="navFilter = 'Grammar'; if (currentIndex < 50) currentIndex = 50"
+              class="py-1.5 rounded-lg transition"
+              :class="navFilter === 'Grammar' ? 'bg-white text-purple-700 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+            >
+              ไวยากรณ์ (51-100)
+            </button>
+          </div>
+
+          <!-- Grid of Numbers -->
+          <div class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+            <button
+              v-for="q in filteredNavQuestions"
+              :key="q.id"
+              @click="currentIndex = q.id - 1"
+              class="h-9 rounded-lg text-xs font-semibold transition relative flex items-center justify-center border"
+              :class="getNavButtonClass(q.id - 1)"
+            >
+              {{ q.id }}
+              <span v-if="flagged[q.id - 1]" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white"></span>
+            </button>
+          </div>
+
+          <!-- Legend -->
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> ข้อปัจจุบัน
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> ตอบแล้ว
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-50 border border-slate-200 inline-block"></span> ยังไม่ตอบ
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> ติดธงทบทวน
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: RESULTS, CERTIFICATE & DETAILED REVIEW                      -->
+    <!-- ===================================================================== -->
+    <main v-if="screen === 'result'" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+      <!-- 1. Score Summary & Gemini Proficiency Analysis -->
+      <section class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2">
+              ผลการประเมินสมรรถนะภาษาอังกฤษ V-NET (ระดับ ปวช.)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
+              ยินดีด้วย, {{ student.name }}!
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              {{ student.department ? `แผนกวิชา: ${student.department}` : 'ระดับประกาศนียบัตรวิชาชีพ (ปวช.)' }}
+              <span v-if="student.studentId"> • รหัสนักศึกษา: {{ student.studentId }}</span>
+            </p>
+          </div>
+
+          <div class="flex items-center gap-4 bg-slate-50 px-6 py-4 rounded-2xl border border-slate-200">
+            <div class="text-center">
+              <p class="text-xs text-slate-500 font-medium">คะแนนรวมทั้งหมด</p>
+              <p class="text-4xl font-extrabold text-indigo-600 font-en">{{ totalScore }}<span class="text-lg text-slate-400 font-normal">/100</span></p>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div class="text-center">
+              <p class="text-xs text-slate-500 font-medium">คิดเป็นร้อยละ</p>
+              <p class="text-3xl font-bold text-slate-800 font-en">{{ totalScore }}%</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score Breakdown & Gemini Level Card -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+          <!-- Vocab Score -->
+          <div class="p-5 rounded-2xl bg-blue-50/60 border border-blue-100">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm font-bold text-blue-900">Part 1: Vocabulary</span>
+              <span class="text-lg font-extrabold text-blue-700 font-en">{{ vocabScore }} / 50</span>
+            </div>
+            <div class="w-full h-2 bg-blue-200/70 rounded-full overflow-hidden mb-2">
+              <div class="h-full bg-blue-600 rounded-full" :style="{ width: `${(vocabScore / 50) * 100}%` }"></div>
+            </div>
+            <p class="text-xs text-blue-800/80">ความแม่นยำคำศัพท์: {{ Math.round((vocabScore / 50) * 100) }}%</p>
+          </div>
+
+          <!-- Grammar Score -->
+          <div class="p-5 rounded-2xl bg-purple-50/60 border border-purple-100">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm font-bold text-purple-900">Part 2: Grammar</span>
+              <span class="text-lg font-extrabold text-purple-700 font-en">{{ grammarScore }} / 50</span>
+            </div>
+            <div class="w-full h-2 bg-purple-200/70 rounded-full overflow-hidden mb-2">
+              <div class="h-full bg-purple-600 rounded-full" :style="{ width: `${(grammarScore / 50) * 100}%` }"></div>
+            </div>
+            <p class="text-xs text-purple-800/80">ความแม่นยำไวยากรณ์: {{ Math.round((grammarScore / 50) * 100) }}%</p>
+          </div>
+
+          <!-- Gemini Standard Assessment -->
+          <div class="p-5 rounded-2xl border" :class="proficiencyTier.cardClass">
+            <p class="text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">ระดับความสามารถ (Gemini Standard)</p>
+            <p class="text-lg font-extrabold leading-snug">{{ proficiencyTier.enTitle }}</p>
+            <p class="text-sm font-semibold mt-0.5">{{ proficiencyTier.thTitle }}</p>
+            <p class="text-xs mt-2 opacity-90 leading-relaxed">{{ proficiencyTier.advice }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Printable Certificate of Achievement -->
+      <section ref="certificateSection" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">ใบประกาศนียบัตรรับรองผลการทดสอบ (Certificate of Achievement)</h3>
+            <p class="text-xs text-slate-500">ประเมินผลตามเกณฑ์มาตรฐานภาษาอังกฤษระดับอาชีวศึกษา (ปวช.) โดย Gemini AI</p>
+          </div>
+          <button
+            @click="printCertificate"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>พิมพ์ / บันทึกเป็น PDF (A4)</span>
+          </button>
+        </div>
+
+        <!-- Certificate Canvas -->
+        <div
+          id="printable-certificate"
+          class="certificate-frame rounded-2xl shadow-xl border-4 border-amber-500/80 p-4 sm:p-8 relative overflow-hidden"
+        >
+          <!-- Inner Ornamental Double Border -->
+          <div class="border-2 border-indigo-900/80 rounded-xl p-6 sm:p-10 relative flex flex-col items-center text-center justify-between min-h-[540px]">
+            <!-- Corner Accents -->
+            <div class="w-8 h-8 border-t-4 border-l-4 border-amber-500 absolute top-2 left-2"></div>
+            <div class="w-8 h-8 border-t-4 border-r-4 border-amber-500 absolute top-2 right-2"></div>
+            <div class="w-8 h-8 border-b-4 border-l-4 border-amber-500 absolute bottom-2 left-2"></div>
+            <div class="w-8 h-8 border-b-4 border-r-4 border-amber-500 absolute bottom-2 right-2"></div>
+
+            <!-- Top Header & Emblem -->
+            <div class="space-y-2">
+              <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-indigo-900 via-blue-800 to-indigo-950 text-amber-400 flex items-center justify-center shadow-md border-2 border-amber-400">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+                </svg>
+              </div>
+              <p class="font-en text-xs sm:text-sm font-bold tracking-[0.25em] text-indigo-900 uppercase">
+                Gemini English Proficiency Standard • V-NET Vocational Assessment
+              </p>
+              <h2 class="font-en text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-wide">
+                CERTIFICATE OF ACHIEVEMENT
+              </h2>
+              <p class="font-serifThai text-base sm:text-lg font-semibold text-amber-700">
+                ประกาศนียบัตรรับรองผลการทดสอบวัดระดับความรู้ภาษาอังกฤษ ระดับประกาศนียบัตรวิชาชีพ (ปวช.)
+              </p>
+            </div>
+
+            <!-- Recipient Body -->
+            <div class="my-6 space-y-3 max-w-2xl w-full">
+              <p class="text-sm text-slate-600">ขอมอบประกาศนียบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</p>
+              <div class="border-b-2 border-slate-400/70 pb-2 px-6 inline-block min-w-[280px] sm:min-w-[420px]">
+                <p class="text-2xl sm:text-3xl font-bold text-indigo-950">
+                  {{ student.name }}
+                </p>
+              </div>
+              <p v-if="student.department || student.studentId" class="text-xs sm:text-sm text-slate-600 font-medium">
+                <span v-if="student.studentId">รหัสนักศึกษา: {{ student.studentId }}</span>
+                <span v-if="student.studentId && student.department"> | </span>
+                <span v-if="student.department">สาขาวิชา: {{ student.department }}</span>
+              </p>
+
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed pt-2">
+                ได้ผ่านการทดสอบเตรียมความพร้อม V-NET วิชาภาษาอังกฤษ (ด้านคำศัพท์และไวยากรณ์ จำนวน 100 ข้อ)<br class="hidden sm:inline" />
+                ด้วยคะแนนรวม <strong class="text-indigo-800 text-lg">{{ totalScore }} / 100 คะแนน</strong>
+                (คำศัพท์ {{ vocabScore }}/50 • ไวยากรณ์ {{ grammarScore }}/50)
+              </p>
+
+              <!-- Proficiency Level Pill -->
+              <div class="pt-2">
+                <span class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-indigo-900 to-blue-900 text-amber-300 font-bold text-sm sm:text-base shadow-sm border border-amber-400/60">
+                  <span>🏅 ระดับสมรรถนะ: {{ proficiencyTier.enTitle }} ({{ proficiencyTier.thTitle }})</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Footer Signatures & Seal -->
+            <div class="w-full grid grid-cols-3 items-end pt-4 text-xs text-slate-600 gap-4">
+              <div class="text-center">
+                <p class="font-semibold text-slate-800">{{ currentDateThai }}</p>
+                <div class="w-32 sm:w-40 mx-auto border-t border-slate-400 mt-1 pt-1">วันที่ออกประกาศนียบัตร</div>
+              </div>
+
+              <div class="flex flex-col items-center justify-center">
+                <div class="w-16 h-16 rounded-full border-2 border-dashed border-amber-600/80 flex flex-col items-center justify-center text-[9px] font-en font-bold text-amber-800 leading-tight bg-amber-50/60">
+                  <span>VERIFIED BY</span>
+                  <span class="text-indigo-900 text-[10px]">GEMINI AI</span>
+                  <span>STANDARD</span>
+                </div>
+                <span class="text-[10px] text-slate-400 mt-1 font-en">ID: {{ certificateId }}</span>
+              </div>
+
+              <div class="text-center">
+                <p class="font-en italic font-bold text-indigo-900 text-sm">Gemini AI Assessment</p>
+                <div class="w-32 sm:w-40 mx-auto border-t border-slate-400 mt-1 pt-1">ระบบประเมินมาตรฐานการเรียนรู้</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Detailed Answer Review Section -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">เฉลยละเอียดครบทั้ง 100 ข้อ</h3>
+            <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบคำตอบของคุณเทียบกับเฉลยที่ถูกต้องพร้อมหลักการจำ</p>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <button
+              @click="reviewFilter = 'all'"
+              class="px-3.5 py-2 rounded-xl border transition"
+              :class="reviewFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
+            >
+              ทั้งหมด (100)
+            </button>
+            <button
+              @click="reviewFilter = 'incorrect'"
+              class="px-3.5 py-2 rounded-xl border transition"
+              :class="reviewFilter === 'incorrect' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200 hover:bg-red-50'"
+            >
+              ข้อที่ตอบผิด ({{ 100 - totalScore }})
+            </button>
+            <button
+              @click="reviewFilter = 'correct'"
+              class="px-3.5 py-2 rounded-xl border transition"
+              :class="reviewFilter === 'correct' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'"
+            >
+              ข้อที่ตอบถูก ({{ totalScore }})
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div
+            v-for="item in filteredReviewItems"
+            :key="item.q.id"
+            class="p-5 rounded-2xl border transition"
+            :class="item.isCorrect ? 'bg-emerald-50/30 border-emerald-200/80' : 'bg-red-50/30 border-red-200/80'"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold text-white" :class="item.isCorrect ? 'bg-emerald-600' : 'bg-red-600'">
+                  ข้อ {{ item.q.id }} • {{ item.isCorrect ? 'ถูกต้อง' : 'ผิด' }}
+                </span>
+                <span class="text-xs font-medium text-slate-500">
+                  {{ item.q.category === 'Vocabulary' ? 'Vocabulary (คำศัพท์)' : 'Grammar (ไวยากรณ์)' }}
+                </span>
+              </div>
+            </div>
+
+            <p class="font-en font-semibold text-slate-800 text-base mb-3 whitespace-pre-line">
+              {{ item.q.question }}
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-sm font-en">
+              <div
+                v-for="(opt, idx) in item.q.options"
+                :key="idx"
+                class="px-3.5 py-2 rounded-xl border flex items-center justify-between"
+                :class="idx === item.q.answer
+                  ? 'bg-emerald-100/80 border-emerald-400 text-emerald-950 font-semibold'
+                  : (idx === item.userChoice ? 'bg-red-100/80 border-red-400 text-red-950' : 'bg-white border-slate-200 text-slate-600')"
+              >
+                <span><strong>{{ ['A', 'B', 'C', 'D'][idx] }}.</strong> {{ opt }}</span>
+                <span v-if="idx === item.q.answer" class="text-xs font-sans font-bold text-emerald-700">✔ เฉลย</span>
+                <span v-else-if="idx === item.userChoice" class="text-xs font-sans font-bold text-red-600">✘ ที่คุณเลือก</span>
+              </div>
+            </div>
+
+            <div class="text-xs sm:text-sm bg-white/90 p-3.5 rounded-xl border border-slate-200/80 text-slate-700 leading-relaxed">
+              <span class="font-bold text-indigo-700">💡 คำอธิบาย:</span> {{ item.q.explanation }}
+            </div>
+          </div>
+
+          <div v-if="filteredReviewItems.length === 0" class="text-center py-10 text-slate-500 text-sm">
+            ไม่มีรายการข้อสอบในหมวดหมู่ที่เลือก
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Submit Confirmation Modal -->
+    <div v-if="showSubmitModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
+        <h3 class="text-lg font-bold text-slate-800 mb-2">ยืนยันการส่งข้อสอบ?</h3>
+        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+          คุณทำข้อสอบไปแล้ว <strong class="text-indigo-600">{{ answeredCount }}</strong> จากทั้งหมด <strong>100</strong> ข้อ
+          <span v-if="answeredCount < 100" class="block mt-1.5 text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-xs">
+            ⚠️ ยังมีข้อสอบที่ยังไม่ได้ตอบอีก {{ 100 - answeredCount }} ข้อ หากส่งตอนนี้ข้อที่เว้นว่างจะได้ 0 คะแนน
+          </span>
+        </p>
+        <div class="flex items-center justify-end gap-2.5">
+          <button
+            @click="showSubmitModal = false"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50"
+          >
+            กลับไปทำต่อ
+          </button>
+          <button
+            @click="submitExam"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm"
+          >
+            ยืนยันส่งข้อสอบ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+      V-NET English Preparation System (ระดับ ปวช.) • พัฒนาด้วย Vue 3 &amp; Gemini Proficiency Standard
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, computed, onUnmounted } = Vue;
+
+    // =========================================================================
+    // COMPLETE 100 V-NET VOCATIONAL CERTIFICATE (ปวช.) QUESTIONS BANK
+    // Part 1: Questions 1 - 50 (Vocabulary)
+    // Part 2: Questions 51 - 100 (Grammar)
+    // =========================================================================
+    const QUESTIONS_BANK = [
+      // ==================== PART 1: VOCABULARY (1 - 50) ====================
+      {
+        id: 1,
+        category: 'Vocabulary',
+        question: 'Before operating any heavy machinery in the workshop, students must wear safety ______ to protect their eyes.',
+        options: ['gloves', 'goggles', 'aprons', 'earplugs'],
+        answer: 1,
+        explanation: 'goggles แปลว่า แว่นตานิรภัย (ใช้ป้องกันดวงตา), gloves = ถุงมือ, aprons = ผ้ากันเปื้อน, earplugs = ที่อุดหู'
+      },
+      {
+        id: 2,
+        category: 'Vocabulary',
+        question: 'Please ______ your computer before leaving the office to save electricity.',
+        options: ['turn on', 'log in', 'shut down', 'plug in'],
+        answer: 2,
+        explanation: 'shut down แปลว่า ปิดเครื่องคอมพิวเตอร์ เพื่อประหยัดพลังงานไฟฟ้า (save electricity)'
+      },
+      {
+        id: 3,
+        category: 'Vocabulary',
+        question: 'The hotel receptionist welcomed the guests politely at the ______ desk.',
+        options: ['front', 'back', 'side', 'roof'],
+        answer: 0,
+        explanation: 'front desk แปลว่า เคาน์เตอร์ต้อนรับส่วนหน้าของโรงแรมหรือสำนักงาน'
+      },
+      {
+        id: 4,
+        category: 'Vocabulary',
+        question: 'A person who repairs water pipes, sinks, and toilets is called a ______.',
+        options: ['carpenter', 'plumber', 'mechanic', 'welder'],
+        answer: 1,
+        explanation: 'plumber แปลว่า ช่างประปา, carpenter = ช่างไม้, mechanic = ช่างเครื่องยนต์, welder = ช่างเชื่อมโลหะ'
+      },
+      {
+        id: 5,
+        category: 'Vocabulary',
+        question: 'All job ______ must submit their resume and transcript before Friday.',
+        options: ['employers', 'applicants', 'customers', 'managers'],
+        answer: 1,
+        explanation: 'applicants แปลว่า ผู้สมัครงาน ซึ่งต้องส่งเรซูเม่ (resume) และใบแสดงผลการเรียน (transcript)'
+      },
+      {
+        id: 6,
+        category: 'Vocabulary',
+        question: 'Be careful! The floor is wet and ______ because the cleaner just mopped it.',
+        options: ['slippery', 'dusty', 'noisy', 'crowded'],
+        answer: 0,
+        explanation: 'slippery แปลว่า ลื่น (พื้นเปียกและลื่น), dusty = มีฝุ่นมาก, noisy = เสียงดัง, crowded = แออัด'
+      },
+      {
+        id: 7,
+        category: 'Vocabulary',
+        question: 'If you want to buy this laptop at a cheaper price, wait for the year-end ______.',
+        options: ['refund', 'receipt', 'discount', 'deposit'],
+        answer: 2,
+        explanation: 'discount แปลว่า ส่วนลด (ราคาถูกลง), refund = การคืนเงิน, receipt = ใบเสร็จรับเงิน, deposit = เงินมัดจำ'
+      },
+      {
+        id: 8,
+        category: 'Vocabulary',
+        question: 'In an emergency, do not use the elevator; use the ______ instead.',
+        options: ['escalator', 'fire exit', 'balcony', 'warehouse'],
+        answer: 1,
+        explanation: 'fire exit แปลว่า ทางออกหนีไฟ ซึ่งต้องใช้แทนลิฟต์เมื่อเกิดเหตุฉุกเฉิน (emergency)'
+      },
+      {
+        id: 9,
+        category: 'Vocabulary',
+        question: 'The technician used a ______ to tighten the loose screws on the circuit board.',
+        options: ['hammer', 'saw', 'screwdriver', 'wrench'],
+        answer: 2,
+        explanation: 'screwdriver แปลว่า ไขควง (ใช้ขันสกรู), hammer = ค้อน, saw = เลื่อย, wrench = ประแจ'
+      },
+      {
+        id: 10,
+        category: 'Vocabulary',
+        question: 'Our company will ______ a meeting tomorrow morning to discuss the new marketing plan.',
+        options: ['hold', 'make', 'do', 'take'],
+        answer: 0,
+        explanation: 'hold a meeting เป็นสำนวนแปลว่า จัดการประชุม'
+      },
+      {
+        id: 11,
+        category: 'Vocabulary',
+        question: 'You should keep your password ______ to prevent hackers from accessing your account.',
+        options: ['public', 'confidential', 'available', 'common'],
+        answer: 1,
+        explanation: 'confidential แปลว่า เป็นความลับ (keep confidential = เก็บเป็นความลับ)'
+      },
+      {
+        id: 12,
+        category: 'Vocabulary',
+        question: 'The car engine overheated because there was not enough water in the ______.',
+        options: ['radiator', 'bumper', 'windshield', 'trunk'],
+        answer: 0,
+        explanation: 'radiator แปลว่า หม้อน้ำรถยนต์ (ทำหน้าที่ระบายความร้อนเครื่องยนต์)'
+      },
+      {
+        id: 13,
+        category: 'Vocabulary',
+        question: 'Could you please ______ the attached file in the email before sending it to the client?',
+        options: ['delete', 'verify', 'ignore', 'cancel'],
+        answer: 1,
+        explanation: 'verify แปลว่า ตรวจสอบความถูกต้องของไฟล์แนบก่อนส่งให้ลูกค้า'
+      },
+      {
+        id: 14,
+        category: 'Vocabulary',
+        question: 'Warning: "Flammable Materials" means the substance can easily ______.',
+        options: ['freeze', 'melt', 'catch fire', 'dissolve'],
+        answer: 2,
+        explanation: 'Flammable แปลว่า ไวไฟ หรือสามารถติดไฟได้ง่าย (catch fire)'
+      },
+      {
+        id: 15,
+        category: 'Vocabulary',
+        question: 'Ms. Suda was promoted to Sales Manager because of her excellent ______ at work.',
+        options: ['absence', 'performance', 'complaint', 'failure'],
+        answer: 1,
+        explanation: 'performance แปลว่า ผลการปฏิบัติงาน (ได้รับเลื่อนตำแหน่งเพราะผลงานยอดเยี่ยม)'
+      },
+      {
+        id: 16,
+        category: 'Vocabulary',
+        question: 'Please fasten your ______ during takeoff and landing for your own safety.',
+        options: ['necktie', 'seatbelt', 'shoelace', 'briefcase'],
+        answer: 1,
+        explanation: 'seatbelt แปลว่า เข็มขัดนิรภัย (fasten your seatbelt = คาดเข็มขัดนิรภัย)'
+      },
+      {
+        id: 17,
+        category: 'Vocabulary',
+        question: 'The customer asked for a ______ because the product she ordered arrived damaged.',
+        options: ['replacement', 'promotion', 'donation', 'permission'],
+        answer: 0,
+        explanation: 'replacement แปลว่า สินค้าชิ้นใหม่ที่มาทดแทนของเดิมที่ชำรุดเสียหาย (damaged)'
+      },
+      {
+        id: 18,
+        category: 'Vocabulary',
+        question: 'An accountant is responsible for checking financial ______ and preparing tax reports.',
+        options: ['recipes', 'records', 'tickets', 'schedules'],
+        answer: 1,
+        explanation: 'financial records แปลว่า บันทึกทางการเงิน/บัญชี ซึ่งเป็นหน้าที่ของนักบัญชี (accountant)'
+      },
+      {
+        id: 19,
+        category: 'Vocabulary',
+        question: 'To reduce plastic waste, customers are encouraged to bring their own ______ bags.',
+        options: ['disposable', 'reusable', 'fragile', 'temporary'],
+        answer: 1,
+        explanation: 'reusable แปลว่า ที่สามารถนำกลับมาใช้ซ้ำได้ ช่วยลดขยะพลาสติก'
+      },
+      {
+        id: 20,
+        category: 'Vocabulary',
+        question: 'The printer is out of ______, so we cannot print any documents right now.',
+        options: ['ink', 'fuel', 'oil', 'glue'],
+        answer: 0,
+        explanation: 'out of ink แปลว่า หมึกหมด (เครื่องพิมพ์ไม่มีหมึกจึงพิมพ์เอกสารไม่ได้)'
+      },
+      {
+        id: 21,
+        category: 'Vocabulary',
+        question: 'Punctuality is very important in the workplace. "Punctual" means arriving ______.',
+        options: ['very late', 'on time', 'by accident', 'in a hurry'],
+        answer: 1,
+        explanation: 'punctual แปลว่า ตรงต่อเวลา มีความหมายเหมือนกับคำว่า on time'
+      },
+      {
+        id: 22,
+        category: 'Vocabulary',
+        question: 'Before signing a business ______, you should read every term and condition carefully.',
+        options: ['contract', 'magazine', 'menu', 'brochure'],
+        answer: 0,
+        explanation: 'contract แปลว่า สัญญาทางธุรกิจ ซึ่งต้องอ่านข้อตกลงและเงื่อนไขอย่างละเอียดก่อนลงนาม'
+      },
+      {
+        id: 23,
+        category: 'Vocabulary',
+        question: 'The factory increased its ______ by 20% after installing modern automated machines.',
+        options: ['pollution', 'productivity', 'unemployment', 'delay'],
+        answer: 1,
+        explanation: 'productivity แปลว่า ผลิตภาพหรือยอดการผลิตที่เพิ่มขึ้นหลังติดตั้งเครื่องจักรอัตโนมัติ'
+      },
+      {
+        id: 24,
+        category: 'Vocabulary',
+        question: 'A ______ is used to measure electric current, voltage, and resistance.',
+        options: ['thermometer', 'multimeter', 'barometer', 'speedometer'],
+        answer: 1,
+        explanation: 'multimeter แปลว่า มัลติมิเตอร์ (เครื่องวัดค่าทางไฟฟ้า กระแส แรงดัน และความต้านทาน)'
+      },
+      {
+        id: 25,
+        category: 'Vocabulary',
+        question: 'If you have a fever and sore throat, you should make an ______ to see a doctor.',
+        options: ['appointment', 'argument', 'advertisement', 'assignment'],
+        answer: 0,
+        explanation: 'make an appointment แปลว่า ทำการนัดหมาย (นัดพบแพทย์)'
+      },
+      {
+        id: 26,
+        category: 'Vocabulary',
+        question: 'The sign "Fragile: Handle with Care" is usually placed on boxes containing ______.',
+        options: ['steel bars', 'glassware', 'rubber tires', 'wooden planks'],
+        answer: 1,
+        explanation: 'Fragile แปลว่า แตกหักง่าย จึงติดบนกล่องที่บรรจุเครื่องแก้ว (glassware)'
+      },
+      {
+        id: 27,
+        category: 'Vocabulary',
+        question: 'Good ______ skills help employees work together smoothly as a team.',
+        options: ['communication', 'isolation', 'hesitation', 'destruction'],
+        answer: 0,
+        explanation: 'communication skills แปลว่า ทักษะการสื่อสาร ช่วยให้ทำงานร่วมกันเป็นทีมได้อย่างราบรื่น'
+      },
+      {
+        id: 28,
+        category: 'Vocabulary',
+        question: 'The flight to Chiang Mai was ______ for two hours due to heavy rain and fog.',
+        options: ['departed', 'delayed', 'arrived', 'booked'],
+        answer: 1,
+        explanation: 'delayed แปลว่า ล่าช้า/เลื่อนออกไป เนื่องจากฝนตกหนักและหมอกลงจัด'
+      },
+      {
+        id: 29,
+        category: 'Vocabulary',
+        question: 'Workers must wear a hard ______ on the construction site to protect their heads.',
+        options: ['cap', 'hat', 'helmet', 'scarf'],
+        answer: 2,
+        explanation: 'hard helmet (หรือ hard hat) แปลว่า หมวกนิรภัยสำหรับงานก่อสร้างหรือโรงงาน'
+      },
+      {
+        id: 30,
+        category: 'Vocabulary',
+        question: 'We need to ______ the software regularly to protect our computers from new viruses.',
+        options: ['update', 'destroy', 'abandon', 'block'],
+        answer: 0,
+        explanation: 'update แปลว่า ปรับปรุงข้อมูล/อัปเดตซอฟต์แวร์ให้ทันสมัยเพื่อป้องกันไวรัส'
+      },
+      {
+        id: 31,
+        category: 'Vocabulary',
+        question: 'The restaurant offers a wide ______ of Thai and international dishes.',
+        options: ['shortage', 'variety', 'limit', 'lack'],
+        answer: 1,
+        explanation: 'a wide variety of แปลว่า ความหลากหลายของอาหารทั้งไทยและนานาชาติ'
+      },
+      {
+        id: 32,
+        category: 'Vocabulary',
+        question: 'Please keep your ______ until you leave the store as proof of purchase.',
+        options: ['prescription', 'receipt', 'brochure', 'coupon'],
+        answer: 1,
+        explanation: 'receipt แปลว่า ใบเสร็จรับเงิน ใช้เป็นหลักฐานการซื้อสินค้า (proof of purchase)'
+      },
+      {
+        id: 33,
+        category: 'Vocabulary',
+        question: 'Regular ______ of machines prevents unexpected breakdowns and extends their lifespan.',
+        options: ['maintenance', 'damage', 'negligence', 'waste'],
+        answer: 0,
+        explanation: 'maintenance แปลว่า การบำรุงรักษาเครื่องจักรอย่างสม่ำเสมอ ช่วยยืดอายุการใช้งาน'
+      },
+      {
+        id: 34,
+        category: 'Vocabulary',
+        question: 'Mr. Somchai works ______; he starts at 8:00 AM and finishes at 5:00 PM every weekday.',
+        options: ['part-time', 'full-time', 'overtime', 'outdated'],
+        answer: 1,
+        explanation: 'full-time แปลว่า ทำงานเต็มเวลา (8.00 - 17.00 น. ทุกวันทำงาน)'
+      },
+      {
+        id: 35,
+        category: 'Vocabulary',
+        question: 'To save money for the future, you should create a monthly ______ and track your expenses.',
+        options: ['budget', 'debt', 'loan', 'fine'],
+        answer: 0,
+        explanation: 'budget แปลว่า งบประมาณรายเดือน เพื่อควบคุมค่าใช้จ่าย (expenses)'
+      },
+      {
+        id: 36,
+        category: 'Vocabulary',
+        question: 'The internet ______ in this building is very fast, allowing smooth video conferences.',
+        options: ['connection', 'furniture', 'equipment', 'stationery'],
+        answer: 0,
+        explanation: 'internet connection แปลว่า การเชื่อมต่ออินเทอร์เน็ต'
+      },
+      {
+        id: 37,
+        category: 'Vocabulary',
+        question: 'All visitors must register at the security gate and wear an identification ______.',
+        options: ['badge', 'wallet', 'belt', 'keychain'],
+        answer: 0,
+        explanation: 'identification badge (ID badge) แปลว่า บัตรประจำตัวผู้มาติดต่อ'
+      },
+      {
+        id: 38,
+        category: 'Vocabulary',
+        question: 'This smartphone comes with a one-year ______ covering manufacturing defects.',
+        options: ['warranty', 'salary', 'penalty', 'currency'],
+        answer: 0,
+        explanation: 'warranty แปลว่า การรับประกันสินค้า (1 ปี สำหรับความบกพร่องจากการผลิต)'
+      },
+      {
+        id: 39,
+        category: 'Vocabulary',
+        question: 'A ______ is a person who designs buildings and supervises their construction.',
+        options: ['pharmacist', 'architect', 'journalist', 'receptionist'],
+        answer: 1,
+        explanation: 'architect แปลว่า สถาปนิก (ผู้ออกแบบอาคาร), pharmacist = เภสัชกร, journalist = นักข่าว'
+      },
+      {
+        id: 40,
+        category: 'Vocabulary',
+        question: 'Please do not ______ the fire extinguisher unless there is an actual fire.',
+        options: ['remove', 'install', 'inspect', 'purchase'],
+        answer: 0,
+        explanation: 'remove แปลว่า เคลื่อนย้ายหรือนำถังดับเพลิงออกไปโดยไม่มีเหตุเพลิงไหม้'
+      },
+      {
+        id: 41,
+        category: 'Vocabulary',
+        question: 'The tour guide gave us a clear ______ of the temple’s history.',
+        options: ['explanation', 'complaint', 'permission', 'invitation'],
+        answer: 0,
+        explanation: 'explanation แปลว่า คำอธิบาย (มัคคุเทศก์อธิบายประวัติของวัดอย่างชัดเจน)'
+      },
+      {
+        id: 42,
+        category: 'Vocabulary',
+        question: 'In order to ______ energy, our college has installed solar panels on the roof.',
+        options: ['consume', 'conserve', 'waste', 'pollute'],
+        answer: 1,
+        explanation: 'conserve แปลว่า อนุรักษ์หรือประหยัดพลังงาน (conserve energy)'
+      },
+      {
+        id: 43,
+        category: 'Vocabulary',
+        question: 'The goods will be delivered to our ______ in Bang Na tomorrow morning.',
+        options: ['warehouse', 'auditorium', 'laboratory', 'cafeteria'],
+        answer: 0,
+        explanation: 'warehouse แปลว่า คลังสินค้า/โกดังเก็บสินค้า'
+      },
+      {
+        id: 44,
+        category: 'Vocabulary',
+        question: 'She speaks English ______ because she lived in Australia for five years.',
+        options: ['fluently', 'rarely', 'hardly', 'slowly'],
+        answer: 0,
+        explanation: 'fluently แปลว่า อย่างคล่องแคล่ว (พูดภาษาอังกฤษได้อย่างคล่องแคล่ว)'
+      },
+      {
+        id: 45,
+        category: 'Vocabulary',
+        question: 'When the traffic light turns ______, drivers must stop their vehicles behind the white line.',
+        options: ['green', 'red', 'blue', 'white'],
+        answer: 1,
+        explanation: 'สัญญาณไฟจราจรสีแดง (red) ผู้ขับขี่ต้องหยุดรถหลังเส้นขาว'
+      },
+      {
+        id: 46,
+        category: 'Vocabulary',
+        question: 'The HR department is currently ______ new technicians for the night shift.',
+        options: ['retiring', 'recruiting', 'resigning', 'rejecting'],
+        answer: 1,
+        explanation: 'recruiting แปลว่า กำลังสรรหาหรือรับสมัครพนักงานใหม่'
+      },
+      {
+        id: 47,
+        category: 'Vocabulary',
+        question: 'Make sure you ______ your work frequently so you don’t lose data if the power goes out.',
+        options: ['erase', 'save', 'print', 'share'],
+        answer: 1,
+        explanation: 'save แปลว่า บันทึกข้อมูลงานบ่อยๆ เพื่อป้องกันข้อมูลสูญหายหากไฟดับ'
+      },
+      {
+        id: 48,
+        category: 'Vocabulary',
+        question: 'Customer ______ is our top priority; we always listen to feedback and improve our service.',
+        options: ['satisfaction', 'argument', 'confusion', 'hesitation'],
+        answer: 0,
+        explanation: 'Customer satisfaction แปลว่า ความพึงพอใจของลูกค้า'
+      },
+      {
+        id: 49,
+        category: 'Vocabulary',
+        question: 'You can pay for your groceries by cash, credit card, or QR code ______.',
+        options: ['transfer', 'shipment', 'delivery', 'exchange'],
+        answer: 0,
+        explanation: 'QR code transfer แปลว่า การโอนเงินชำระผ่านคิวอาร์โค้ด'
+      },
+      {
+        id: 50,
+        category: 'Vocabulary',
+        question: 'The vocational students are doing an ______ at a leading electronics company this semester.',
+        options: ['internship', 'interview', 'inspection', 'insurance'],
+        answer: 0,
+        explanation: 'internship แปลว่า การฝึกงานในสถานประกอบการของนักศึกษาสายอาชีพ'
+      },
+
+      // ==================== PART 2: GRAMMAR (51 - 100) ====================
+      {
+        id: 51,
+        category: 'Grammar',
+        question: 'Nattapong usually ______ to vocational college by motorcycle every morning.',
+        options: ['go', 'goes', 'going', 'went'],
+        answer: 1,
+        explanation: 'Present Simple Tense บอกกิจวัตรประจำวัน (usually, every morning) ประธาน Nattapong เป็นเอกพจน์ กริยาเติม -es เป็น goes'
+      },
+      {
+        id: 52,
+        category: 'Grammar',
+        question: 'Look! The mechanic ______ the engine of that blue pickup truck right now.',
+        options: ['repairs', 'repaired', 'is repairing', 'was repairing'],
+        answer: 2,
+        explanation: 'มีคำว่า Look! และ right now บอกเหตุการณ์ที่กำลังเกิดขึ้นในขณะพูด ใช้ Present Continuous (is/am/are + V.ing)'
+      },
+      {
+        id: 53,
+        category: 'Grammar',
+        question: 'Our team ______ the regional robotics competition in Chon Buri last month.',
+        options: ['win', 'wins', 'won', 'has won'],
+        answer: 2,
+        explanation: 'มีคำบอกเวลาในอดีต last month (เดือนที่แล้ว) ใช้ Past Simple Tense กริยาช่อง 2 ของ win คือ won'
+      },
+      {
+        id: 54,
+        category: 'Grammar',
+        question: 'If it ______ tomorrow, we will cancel the outdoor sports day.',
+        options: ['rain', 'rains', 'rained', 'will rain'],
+        answer: 1,
+        explanation: 'If-Clause Type 1 (เหตุการณ์ที่เป็นไปได้ในอนาคต): If + Present Simple (rains), Subject + will + V.1'
+      },
+      {
+        id: 55,
+        category: 'Grammar',
+        question: 'This modern bridge ______ by Thai engineers in 2022.',
+        options: ['built', 'builds', 'was built', 'is building'],
+        answer: 2,
+        explanation: 'Passive Voice ในอดีต (in 2022) สะพานถูกสร้างขึ้น ใช้ Subject + was/were + V.3 (was built)'
+      },
+      {
+        id: 56,
+        category: 'Grammar',
+        question: 'Neither the manager nor the employees ______ happy with the sudden schedule change.',
+        options: ['is', 'was', 'were', 'has been'],
+        answer: 2,
+        explanation: 'Subject-Verb Agreement: โครงสร้าง Neither A nor B กริยาผันตามประธานตัวหลัง (employees พหูพจน์) จึงใช้ were'
+      },
+      {
+        id: 57,
+        category: 'Grammar',
+        question: 'This electric car is much ______ than the old gasoline model.',
+        options: ['economical', 'more economical', 'most economical', 'as economical'],
+        answer: 1,
+        explanation: 'การเปรียบเทียบขั้นกว่า (Comparative) มีคำว่า than และคำคุณศัพท์ยาว 4 พยางค์ (economical) จึงใช้ more economical'
+      },
+      {
+        id: 58,
+        category: 'Grammar',
+        question: 'Students ______ smoke or drink alcohol inside the college campus. It is strictly prohibited.',
+        options: ['must not', 'need not', 'could', 'might'],
+        answer: 0,
+        explanation: 'must not แปลว่า ต้องไม่ (ข้อห้ามเด็ดขาด) สอดคล้องกับคำว่า strictly prohibited (ห้ามอย่างเคร่งครัด)'
+      },
+      {
+        id: 59,
+        category: 'Grammar',
+        question: 'Somsri has worked as an accounting assistant here ______ five years.',
+        options: ['since', 'for', 'during', 'ago'],
+        answer: 1,
+        explanation: 'Present Perfect Tense: ใช้ for + ระยะเวลา (five years), ส่วน since + จุดเริ่มต้นของเวลา'
+      },
+      {
+        id: 60,
+        category: 'Grammar',
+        question: 'Would you mind ______ the air conditioner? It is getting quite warm in here.',
+        options: ['turn on', 'to turn on', 'turning on', 'turned on'],
+        answer: 2,
+        explanation: 'สำนวน Would you mind + V.ing (Gerund) แปลว่า คุณจะรังเกียจไหมที่จะ...'
+      },
+      {
+        id: 61,
+        category: 'Grammar',
+        question: 'The technician ______ fixed our office network is very knowledgeable and helpful.',
+        options: ['which', 'who', 'whose', 'whom'],
+        answer: 1,
+        explanation: 'Relative Pronoun: ใช้ who แทนคน (The technician) ที่ทำหน้าที่เป็นประธานของกริยา fixed'
+      },
+      {
+        id: 62,
+        category: 'Grammar',
+        question: 'You have already submitted your V-NET application form, ______?',
+        options: ['have you', 'haven’t you', 'do you', 'don’t you'],
+        answer: 1,
+        explanation: 'Question Tag: ประโยคหน้าเป็นบอกเล่าในรูป Present Perfect (have submitted) ส่วนท้ายจึงเป็นปฏิเสธ haven’t you'
+      },
+      {
+        id: 63,
+        category: 'Grammar',
+        question: 'We will hold the orientation seminar ______ Monday morning at 9:00 AM.',
+        options: ['in', 'on', 'at', 'by'],
+        answer: 1,
+        explanation: 'Preposition of Time: ใช้ on นำหน้าวันในสัปดาห์ (on Monday / on Monday morning)'
+      },
+      {
+        id: 64,
+        category: 'Grammar',
+        question: 'Although the exam was very difficult, most students ______ to pass it.',
+        options: ['manage', 'managed', 'managing', 'manages'],
+        answer: 1,
+        explanation: 'ประโยคหน้าเป็นอดีต (was) ประโยคหลังจึงสอดคล้องกันในรูป Past Simple ใช้ managed'
+      },
+      {
+        id: 65,
+        category: 'Grammar',
+        question: 'Please speak ______ so that everyone at the back of the room can hear you clearly.',
+        options: ['loud', 'loudly', 'loudness', 'louder than'],
+        answer: 1,
+        explanation: 'Parts of Speech: ต้องการคำวิเศษณ์ (Adverb) มาขยายกริยา speak จึงใช้ loudly (อย่างเสียงดัง)'
+      },
+      {
+        id: 66,
+        category: 'Grammar',
+        question: 'While I ______ home yesterday evening, I saw a minor traffic accident.',
+        options: ['walk', 'walked', 'was walking', 'am walking'],
+        answer: 2,
+        explanation: 'Past Continuous คู่กับ Past Simple: เหตุการณ์ที่กำลังดำเนินอยู่ในอดีต (was walking) แล้วมีอีกเหตุการณ์แทรก (saw)'
+      },
+      {
+        id: 67,
+        category: 'Grammar',
+        question: 'Each of the participants ______ given a certificate after completing the workshop.',
+        options: ['are', 'were', 'is', 'have been'],
+        answer: 2,
+        explanation: 'ประธานขึ้นต้นด้วย Each of + นามพหูพจน์ ถือเป็นเอกพจน์เสมอ กริยาจึงใช้ is'
+      },
+      {
+        id: 68,
+        category: 'Grammar',
+        question: 'Mount Doi Inthanon is ______ mountain in Thailand.',
+        options: ['high', 'higher', 'the highest', 'most high'],
+        answer: 2,
+        explanation: 'การเปรียบเทียบขั้นสูงสุด (Superlative) ใช้ the + adj.-est (the highest) เมื่อเปรียบเทียบในขอบเขตทั้งหมด (in Thailand)'
+      },
+      {
+        id: 69,
+        category: 'Grammar',
+        question: 'They decided ______ a new branch in Rayong province next year.',
+        options: ['open', 'opening', 'to open', 'opened'],
+        answer: 2,
+        explanation: 'กริยา decide ตามด้วย to + V.infinitive (decide to open = ตัดสินใจที่จะเปิด)'
+      },
+      {
+        id: 70,
+        category: 'Grammar',
+        question: 'We couldn’t deliver the goods on time ______ the severe flooding on the highway.',
+        options: ['because', 'because of', 'although', 'so'],
+        answer: 1,
+        explanation: 'ตามด้วยกลุ่มคำนาม (the severe flooding) ไม่ใช่ประโยค จึงใช้ because of (เพราะว่า/เนื่องจาก)'
+      },
+      {
+        id: 71,
+        category: 'Grammar',
+        question: 'If I ______ rich, I would donate money to buy modern computers for my college.',
+        options: ['am', 'was', 'were', 'will be'],
+        answer: 2,
+        explanation: 'If-Clause Type 2 (เรื่องสมมติตรงข้ามความจริงในปัจจุบัน): ใช้ were กับประธานทุกตัวในประโยค If (If I were...)'
+      },
+      {
+        id: 72,
+        category: 'Grammar',
+        question: 'All safety equipment must ______ regularly before use.',
+        options: ['check', 'checked', 'be checked', 'be checking'],
+        answer: 2,
+        explanation: 'Passive Voice กับ Modal Verb (must): โครงสร้าง must + be + V.3 (must be checked = ต้องถูกตรวจสอบ)'
+      },
+      {
+        id: 73,
+        category: 'Grammar',
+        question: 'How ______ time do we have left before the English exam finishes?',
+        options: ['many', 'much', 'few', 'long'],
+        answer: 1,
+        explanation: 'time (เวลา) เป็นคำนามนับไม่ได้ (Uncountable Noun) จึงใช้ How much time'
+      },
+      {
+        id: 74,
+        category: 'Grammar',
+        question: 'The company’s new marketing strategy was very ______; sales doubled in three months.',
+        options: ['succeed', 'success', 'successful', 'successfully'],
+        answer: 2,
+        explanation: 'ตามหลัง Verb to be (was) และคำขยาย very ต้องการคำคุณศัพท์ (Adjective) คือ successful (ประสบความสำเร็จ)'
+      },
+      {
+        id: 75,
+        category: 'Grammar',
+        question: 'By the time the supervisor arrived at the factory, the workers ______ the problem.',
+        options: ['solve', 'solved', 'had solved', 'have solved'],
+        answer: 2,
+        explanation: 'Past Perfect Tense (had + V.3): เหตุการณ์ที่เกิดเสร็จสิ้นก่อนอีกเหตุการณ์หนึ่งในอดีต (arrived)'
+      },
+      {
+        id: 76,
+        category: 'Grammar',
+        question: 'You should wear a raincoat, ______ you will get wet on your way home.',
+        options: ['and', 'but', 'or', 'so'],
+        answer: 2,
+        explanation: 'or ในความหมายว่า "มิฉะนั้น" (คุณควรสวมเสื้อกันฝน มิฉะนั้นคุณจะเปียก)'
+      },
+      {
+        id: 77,
+        category: 'Grammar',
+        question: 'Let’s review the vocabulary list together before the test, ______?',
+        options: ['will we', 'shall we', 'do we', 'aren’t we'],
+        answer: 1,
+        explanation: 'Question Tag ของประโยคชักชวนที่ขึ้นต้นด้วย Let’s... จะใช้ shall we? เสมอ'
+      },
+      {
+        id: 78,
+        category: 'Grammar',
+        question: 'The students enjoyed ______ about digital graphic design during the workshop.',
+        options: ['learn', 'to learn', 'learning', 'learned'],
+        answer: 2,
+        explanation: 'กริยา enjoy ต้องตามด้วย Gerund (V.ing) เสมอ คือ enjoy learning'
+      },
+      {
+        id: 79,
+        category: 'Grammar',
+        question: 'Bangkok is famous ______ its vibrant street food and magnificent temples.',
+        options: ['in', 'at', 'for', 'with'],
+        answer: 2,
+        explanation: 'สำนวน be famous for แปลว่า มีชื่อเสียงในด้าน...'
+      },
+      {
+        id: 80,
+        category: 'Grammar',
+        question: 'I haven’t seen my high school friends ______ we graduated last year.',
+        options: ['for', 'since', 'when', 'until'],
+        answer: 1,
+        explanation: 'Present Perfect (haven’t seen) + since + ประโยค Past Simple (we graduated)'
+      },
+      {
+        id: 81,
+        category: 'Grammar',
+        question: 'The report ______ by the secretary right now will be presented to the director.',
+        options: ['typing', 'typed', 'being typed', 'types'],
+        answer: 2,
+        explanation: 'Reduced Relative Clause ในรูป Passive Continuous: รายงานที่กำลังถูกพิมพ์อยู่ (which is being typed -> being typed)'
+      },
+      {
+        id: 82,
+        category: 'Grammar',
+        question: 'Neither of the two printers ______ working properly today.',
+        options: ['is', 'are', 'were', 'have'],
+        answer: 0,
+        explanation: 'Neither of + นามพหูพจน์ ใช้กริยาเอกพจน์ในภาษาเขียนมาตรฐาน (is)'
+      },
+      {
+        id: 83,
+        category: 'Grammar',
+        question: 'She is interested in ______ a career in hospitality and tourism.',
+        options: ['pursue', 'pursuing', 'to pursue', 'pursued'],
+        answer: 1,
+        explanation: 'หลังคำบุพบท (Preposition) in กริยาต้องอยู่ในรูป Gerund (V.ing) คือ pursuing'
+      },
+      {
+        id: 84,
+        category: 'Grammar',
+        question: 'The hotel ______ we stayed during our field trip had excellent service.',
+        options: ['which', 'where', 'who', 'whose'],
+        answer: 1,
+        explanation: 'where ใช้แทนสถานที่ (The hotel) โดยมีความหมายว่า "ที่ซึ่ง" (in which)'
+      },
+      {
+        id: 85,
+        category: 'Grammar',
+        question: 'It is important for technicians ______ safety instructions carefully.',
+        options: ['follow', 'following', 'to follow', 'followed'],
+        answer: 2,
+        explanation: 'โครงสร้าง It is + adjective + (for someone) + to + V.1 (to follow)'
+      },
+      {
+        id: 86,
+        category: 'Grammar',
+        question: 'There isn’t ______ milk left in the refrigerator; could you buy some?',
+        options: ['some', 'any', 'many', 'a few'],
+        answer: 1,
+        explanation: 'any ใช้ในประโยคปฏิเสธ (isn’t) และคำถามกับคำนามนับไม่ได้ (milk)'
+      },
+      {
+        id: 87,
+        category: 'Grammar',
+        question: 'The harder you practice English, the ______ confident you will become.',
+        options: ['most', 'more', 'much', 'very'],
+        answer: 1,
+        explanation: 'โครงสร้างเปรียบเทียบคู่ขนาน The + ขั้นกว่า ..., the + ขั้นกว่า ... (The harder ..., the more confident ...)'
+      },
+      {
+        id: 88,
+        category: 'Grammar',
+        question: 'My father ______ in this automotive factory for 20 years before he retired.',
+        options: ['works', 'worked', 'is working', 'will work'],
+        answer: 1,
+        explanation: 'เหตุการณ์ที่เกิดขึ้นและจบสิ้นไปแล้วในอดีต (before he retired) ใช้ Past Simple คือ worked'
+      },
+      {
+        id: 89,
+        category: 'Grammar',
+        question: 'Could you tell me where ______?',
+        options: ['is the nearest bus stop', 'the nearest bus stop is', 'was the nearest bus stop', 'does the nearest bus stop'],
+        answer: 1,
+        explanation: 'Indirect Question (คำถามซ้อน): หลัง wh-word (where) ต้องเรียงแบบประโยคบอกเล่าคือ ประธาน + กริยา (the nearest bus stop is)'
+      },
+      {
+        id: 90,
+        category: 'Grammar',
+        question: 'The package ______ to our office tomorrow afternoon by express courier.',
+        options: ['will deliver', 'will be delivered', 'delivers', 'delivered'],
+        answer: 1,
+        explanation: 'Future Passive Voice (tomorrow): พัสดุจะถูกจัดส่ง ใช้ will + be + V.3 (will be delivered)'
+      },
+      {
+        id: 91,
+        category: 'Grammar',
+        question: 'Not only the students but also the teacher ______ excited about the science fair.',
+        options: ['are', 'were', 'is', 'have been'],
+        answer: 2,
+        explanation: 'โครงสร้าง Not only A but also B กริยาผันตามประธานตัวหลัง (the teacher เอกพจน์) จึงใช้ is'
+      },
+      {
+        id: 92,
+        category: 'Grammar',
+        question: 'This machine is too heavy for one person ______ alone.',
+        options: ['lift', 'lifting', 'to lift', 'lifted'],
+        answer: 2,
+        explanation: 'โครงสร้าง too + adjective + (for someone) + to + V.1 (หนักเกินกว่าที่จะยกคนเดียว)'
+      },
+      {
+        id: 93,
+        category: 'Grammar',
+        question: 'They are looking forward to ______ from your company soon.',
+        options: ['hear', 'hearing', 'heard', 'be heard'],
+        answer: 1,
+        explanation: 'สำนวน look forward to + V.ing (ตั้งตารอคอยที่จะ...) คำว่า to ในที่นี้เป็น Preposition'
+      },
+      {
+        id: 94,
+        category: 'Grammar',
+        question: 'We arrived at the airport early ______ we wouldn’t miss our flight.',
+        options: ['so that', 'in order to', 'because of', 'despite'],
+        answer: 0,
+        explanation: 'so that + ประโยค (we wouldn’t miss...) แปลว่า เพื่อที่ว่าจะได้...'
+      },
+      {
+        id: 95,
+        category: 'Grammar',
+        question: 'The movie was so ______ that almost everyone fell asleep in the theater.',
+        options: ['bore', 'bored', 'boring', 'boredom'],
+        answer: 2,
+        explanation: 'Adjective ลงท้ายด้วย -ing (boring = น่าเบื่อ) ใช้บรรยายลักษณะของสิ่งของหรือภาพยนตร์ ส่วน bored แปลว่า รู้สึกเบื่อ'
+      },
+      {
+        id: 96,
+        category: 'Grammar',
+        question: 'All employees are required to submit ______ monthly progress reports by Friday.',
+        options: ['they', 'them', 'their', 'theirs'],
+        answer: 2,
+        explanation: 'Possessive Adjective (คำคุณศัพท์แสดงความเป็นเจ้าของ) วางหน้าคำนาม reports ใช้ their'
+      },
+      {
+        id: 97,
+        category: 'Grammar',
+        question: 'If she had studied harder for the test, she ______ a higher score.',
+        options: ['will get', 'would get', 'would have gotten', 'got'],
+        answer: 2,
+        explanation: 'If-Clause Type 3 (เรื่องสมมติตรงข้ามความจริงในอดีต): If + had + V.3, Subject + would have + V.3'
+      },
+      {
+        id: 98,
+        category: 'Grammar',
+        question: 'A number of vocational students ______ participating in the national skill contest.',
+        options: ['is', 'are', 'was', 'has'],
+        answer: 1,
+        explanation: 'A number of + นามพหูพจน์ แปลว่า จำนวนมาก (เป็นพหูพจน์) ใช้กริยา are (ต่างจาก The number of ที่ใช้เอกพจน์)'
+      },
+      {
+        id: 99,
+        category: 'Grammar',
+        question: 'Please turn off the lights ______ you leave the classroom.',
+        options: ['before', 'after', 'during', 'since'],
+        answer: 0,
+        explanation: 'before แปลว่า ก่อนที่ (กรุณาปิดไฟก่อนที่คุณจะออกจากห้องเรียน)'
+      },
+      {
+        id: 100,
+        category: 'Grammar',
+        question: 'Congratulations ______ passing your V-NET English preparation test!',
+        options: ['in', 'at', 'on', 'with'],
+        answer: 2,
+        explanation: 'สำนวน Congratulations on + V.ing / Noun แปลว่า ขอแสดงความยินดีในโอกาสที่...'
+      }
+    ];
+
+    createApp({
+      setup() {
+        // Screen State: 'welcome' | 'quiz' | 'result'
+        const screen = ref('welcome');
+
+        // Student Info
+        const student = ref({
+          name: '',
+          studentId: '',
+          department: ''
+        });
+        const nameError = ref('');
+
+        // Exam Mode: 'exam' (Full 100) | 'practice' (Instant feedback)
+        const mode = ref('exam');
+
+        // Quiz State
+        const questions = ref(QUESTIONS_BANK);
+        const currentIndex = ref(0);
+        const userAnswers = ref(Array(QUESTIONS_BANK.length).fill(null));
+        const flagged = ref(Array(QUESTIONS_BANK.length).fill(false));
+        const navFilter = ref('all'); // 'all' | 'Vocabulary' | 'Grammar'
+
+        // Timer State (90 minutes = 5400 seconds)
+        const timerEnabled = ref(true);
+        const timeLeft = ref(90 * 60);
+        let timerInterval = null;
+
+        // UI Modals & Filters
+        const showSubmitModal = ref(false);
+        const reviewFilter = ref('all'); // 'all' | 'incorrect' | 'correct'
+        const certificateSection = ref(null);
+        const certificateId = ref('');
+
+        // Computed Properties
+        const currentQuestion = computed(() => questions.value[currentIndex.value]);
+
+        const answeredCount = computed(() =>
+          userAnswers.value.filter(ans => ans !== null).length
+        );
+
+        const formattedTime = computed(() => {
+          const mins = Math.floor(timeLeft.value / 60);
+          const secs = timeLeft.value % 60;
+          return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        });
+
+        const filteredNavQuestions = computed(() => {
+          if (navFilter.value === 'all') return questions.value;
+          return questions.value.filter(q => q.category === navFilter.value);
+        });
+
+        // Score Calculations
+        const vocabScore = computed(() => {
+          let score = 0;
+          for (let i = 0; i < 50; i++) {
+            if (userAnswers.value[i] === questions.value[i].answer) score++;
+          }
+          return score;
+        });
+
+        const grammarScore = computed(() => {
+          let score = 0;
+          for (let i = 50; i < 100; i++) {
+            if (userAnswers.value[i] === questions.value[i].answer) score++;
+          }
+          return score;
+        });
+
+        const totalScore = computed(() => vocabScore.value + grammarScore.value);
+
+        // Gemini English Proficiency Standard Tier
+        const proficiencyTier = computed(() => {
+          const s = totalScore.value;
+          if (s >= 90) {
+            return {
+              enTitle: 'Mastery Level',
+              thTitle: 'ระดับดีเยี่ยม / ผู้เชี่ยวชาญ',
+              advice: 'ยอดเยี่ยมมาก! คุณมีความแม่นยำทั้งคำศัพท์อาชีพและไวยากรณ์ พร้อมพิชิตข้อสอบ V-NET เต็มพิกัด',
+              cardClass: 'bg-amber-50/90 border-amber-300 text-amber-950'
+            };
+          } else if (s >= 75) {
+            return {
+              enTitle: 'Proficient Level',
+              thTitle: 'ระดับดีมาก / ชำนาญการ',
+              advice: 'พื้นฐานภาษาอังกฤษแข็งแกร่งมาก ทบทวนจุดผิดเล็กน้อยจะช่วยให้ทำคะแนนได้เต็มระดับดีเยี่ยม',
+              cardClass: 'bg-indigo-50/90 border-indigo-200 text-indigo-950'
+            };
+          } else if (s >= 60) {
+            return {
+              enTitle: 'Competent Level',
+              thTitle: 'ระดับดี / ผ่านเกณฑ์มาตรฐาน',
+              advice: 'ผ่านเกณฑ์มาตรฐาน V-NET สามารถเข้าใจคำศัพท์และโครงสร้างประโยคพื้นฐานได้ดี ควรฝึกโจทย์เพิ่มความแม่นยำ',
+              cardClass: 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
+            };
+          } else if (s >= 45) {
+            return {
+              enTitle: 'Developing Level',
+              thTitle: 'ระดับกำลังพัฒนา',
+              advice: 'พอมีพื้นฐานอยู่บ้าง แนะนำให้ทบทวนคำศัพท์พื้นฐานในงานอาชีพและหลัก Tenses / If-Clauses เพิ่มเติม',
+              cardClass: 'bg-sky-50/90 border-sky-200 text-sky-950'
+            };
+          } else {
+            return {
+              enTitle: 'Beginner Level',
+              thTitle: 'ระดับเริ่มต้น',
+              advice: 'ควรเริ่มต้นท่องคำศัพท์พื้นฐานที่ใช้บ่อยและทบทวนไวยากรณ์เบื้องต้นจากเฉลยด้านล่างอย่างสม่ำเสมอ',
+              cardClass: 'bg-slate-100 border-slate-300 text-slate-900'
+            };
+          }
+        });
+
+        // Detailed Review Items
+        const filteredReviewItems = computed(() => {
+          return questions.value
+            .map((q, idx) => ({
+              q,
+              userChoice: userAnswers.value[idx],
+              isCorrect: userAnswers.value[idx] === q.answer
+            }))
+            .filter(item => {
+              if (reviewFilter.value === 'correct') return item.isCorrect;
+              if (reviewFilter.value === 'incorrect') return !item.isCorrect;
+              return true;
+            });
+        });
+
+        // Current Date in Thai Buddhist Era
+        const currentDateThai = computed(() => {
+          const now = new Date();
+          return now.toLocaleDateString('th-TH', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+        });
+
+        // Methods
+        function startTimer() {
+          stopTimer();
+          timerInterval = setInterval(() => {
+            if (!timerEnabled.value) return;
+            if (timeLeft.value > 0) {
+              timeLeft.value--;
+            } else {
+              submitExam();
+            }
+          }, 1000);
+        }
+
+        function stopTimer() {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+        }
+
+        function startQuiz() {
+          if (!student.value.name.trim()) {
+            nameError.value = 'กรุณากรอกชื่อ-นามสกุลก่อนเริ่มทำแบบทดสอบ (เพื่อใช้แสดงบนใบประกาศนียบัตร)';
+            return;
+          }
+          nameError.value = '';
+          userAnswers.value = Array(QUESTIONS_BANK.length).fill(null);
+          flagged.value = Array(QUESTIONS_BANK.length).fill(false);
+          currentIndex.value = 0;
+          timeLeft.value = 90 * 60;
+          screen.value = 'quiz';
+          startTimer();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectAnswer(optIdx) {
+          if (mode.value === 'practice' && userAnswers.value[currentIndex.value] !== null) {
+            return;
+          }
+          userAnswers.value[currentIndex.value] = optIdx;
+        }
+
+        function toggleFlag(idx) {
+          flagged.value[idx] = !flagged.value[idx];
+        }
+
+        function prevQuestion() {
+          if (currentIndex.value > 0) {
+            currentIndex.value--;
+          }
+        }
+
+        function nextQuestion() {
+          if (currentIndex.value < questions.value.length - 1) {
+            currentIndex.value++;
+          }
+        }
+
+        function getOptionClasses(optIdx) {
+          const selected = userAnswers.value[currentIndex.value];
+          const correct = currentQuestion.value.answer;
+
+          if (mode.value === 'practice' && selected !== null) {
+            if (optIdx === correct) {
+              return 'border-emerald-500 bg-emerald-50/70 text-emerald-950 font-semibold';
+            }
+            if (optIdx === selected && selected !== correct) {
+              return 'border-red-400 bg-red-50/70 text-red-950';
+            }
+            return 'border-slate-200 bg-slate-50/50 text-slate-400 opacity-75';
+          }
+
+          if (selected === optIdx) {
+            return 'border-indigo-600 bg-indigo-50/70 text-indigo-950 font-semibold shadow-xs';
+          }
+          return 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700';
+        }
+
+        function getOptionBadgeClasses(optIdx) {
+          const selected = userAnswers.value[currentIndex.value];
+          const correct = currentQuestion.value.answer;
+
+          if (mode.value === 'practice' && selected !== null) {
+            if (optIdx === correct) return 'bg-emerald-600 text-white';
+            if (optIdx === selected) return 'bg-red-500 text-white';
+            return 'bg-slate-200 text-slate-500';
+          }
+
+          if (selected === optIdx) {
+            return 'bg-indigo-600 text-white';
+          }
+          return 'bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700';
+        }
+
+        function getNavButtonClass(idx) {
+          const isCurrent = idx === currentIndex.value;
+          const isAnswered = userAnswers.value[idx] !== null;
+
+          if (isCurrent) {
+            return 'bg-indigo-600 text-white border-indigo-600 shadow-xs scale-105';
+          }
+          if (isAnswered) {
+            if (mode.value === 'practice') {
+              const isRight = userAnswers.value[idx] === questions.value[idx].answer;
+              return isRight
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                : 'bg-red-100 text-red-800 border-red-300';
+            }
+            return 'bg-emerald-50 text-emerald-700 border-emerald-300';
+          }
+          return 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        }
+
+        function openSubmitModal() {
+          showSubmitModal.value = true;
+        }
+
+        function submitExam() {
+          showSubmitModal.value = false;
+          stopTimer();
+          // Generate unique verification ID for certificate
+          const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+          certificateId.value = `VNET-${new Date().getFullYear()}-${randomCode}`;
+          screen.value = 'result';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToCertificate() {
+          if (certificateSection.value) {
+            certificateSection.value.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+
+        function printCertificate() {
+          window.print();
+        }
+
+        function resetQuiz() {
+          stopTimer();
+          screen.value = 'welcome';
+          reviewFilter.value = 'all';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        onUnmounted(() => {
+          stopTimer();
+        });
+
+        return {
+          screen,
+          student,
+          nameError,
+          mode,
+          questions,
+          currentIndex,
+          currentQuestion,
+          userAnswers,
+          flagged,
+          navFilter,
+          filteredNavQuestions,
+          answeredCount,
+          timerEnabled,
+          timeLeft,
+          formattedTime,
+          showSubmitModal,
+          reviewFilter,
+          filteredReviewItems,
+          vocabScore,
+          grammarScore,
+          totalScore,
+          proficiencyTier,
+          currentDateThai,
+          certificateId,
+          certificateSection,
+          startQuiz,
+          selectAnswer,
+          toggleFlag,
+          prevQuestion,
+          nextQuestion,
+          getOptionClasses,
+          getOptionBadgeClasses,
+          getNavButtonClass,
+          openSubmitModal,
+          submitExam,
+          scrollToCertificate,
+          printCertificate,
+          resetQuiz
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
