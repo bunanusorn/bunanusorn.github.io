@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการสอนจำลองบอร์ด INEX NX-100Plus - Logic Switch & Binary to Hex Decoder</title>
+    <!-- นำเข้า Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้าฟอนต์ภาษาไทย Prompt และฟอนต์ตัวเลขดิจิทัล JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* พื้นผิวแผงวงจร PCB สีเขียวของบอร์ด INEX NX-100Plus */
+        .nx-pcb-board {
+            background: radial-gradient(circle at 50% 45%, #0e7241 0%, #074f2c 65%, #04331b 100%);
+            box-shadow: 
+                inset 0 2px 5px rgba(255, 255, 255, 0.25),
+                inset 0 -5px 12px rgba(0, 0, 0, 0.7),
+                0 20px 45px rgba(0, 0, 0, 0.75);
+            border: 4px solid #16a34a;
+            position: relative;
+        }
+        .pcb-grid-pattern {
+            background-image: 
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        /* ตัวถังชิป IC สีดำ */
+        .ic-chip {
+            background: linear-gradient(145deg, #27272a, #141417);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.65), inset 0 1px 1px rgba(255,255,255,0.15);
+            border: 1px solid #3f3f46;
+        }
+        .ic-pin {
+            background: linear-gradient(90deg, #9ca3af, #f3f4f6, #9ca3af);
+        }
+        /* ตัวต้านทาน (Resistor) */
+        .resistor-body {
+            background: linear-gradient(180deg, #d6b88d 0%, #ebd5b3 45%, #b89768 100%);
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        /* กรอบจอ 7-Segment */
+        .seven-seg-housing {
+            background: #121215;
+            border: 2px solid #2e2e33;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.95), 0 3px 8px rgba(0,0,0,0.5);
+        }
+        .seg-off {
+            fill: #261212;
+            transition: fill 0.12s ease, filter 0.12s ease;
+        }
+        .seg-on {
+            fill: #ff2626;
+            filter: drop-shadow(0 0 5px #ff1a1a) drop-shadow(0 0 11px #dc2626);
+            transition: fill 0.1s ease, filter 0.1s ease;
+        }
+        /* หลอด LED สีแดงบน Logic Monitor */
+        .monitor-led-off {
+            background: radial-gradient(circle at 35% 35%, #5c1919, #2b0909);
+            border: 1px solid #451a1a;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+        }
+        .monitor-led-on {
+            background: radial-gradient(circle at 35% 35%, #ff8a8a, #ef4444 55%, #b91c1c);
+            border: 1px solid #fca5a5;
+            box-shadow: 0 0 10px #ef4444, 0 0 18px #dc2626, inset 0 1px 2px rgba(255,255,255,0.8);
+        }
+        /* แผง Breadboard สีขาว 800 จุด */
+        .breadboard-body {
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.45), inset 0 1px 0 #ffffff;
+        }
+        .bb-hole {
+            width: 6px;
+            height: 6px;
+            background-color: #334155;
+            border-radius: 1px;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.8);
+        }
+        .bb-hole-clickable {
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.1s;
+        }
+        .bb-hole-clickable:hover {
+            background-color: #f59e0b;
+            transform: scale(1.45);
+        }
+        /* ซ็อกเก็ตคอนเนกเตอร์สีดำ (Female Header) */
+        .female-header {
+            background: #18181b;
+            border: 1px solid #3f3f46;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.85), 0 2px 4px rgba(0,0,0,0.5);
+        }
+        /* รูเสียบสายจัมเปอร์แบบอินเทอร์แอคทีฟ */
+        .jack-port {
+            width: 15px;
+            height: 15px;
+            background: #09090b;
+            border: 2px solid #52525b;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .jack-port:hover {
+            border-color: #fbbf24;
+            transform: scale(1.2);
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+            z-index: 20;
+        }
+        .jack-port.selected-source {
+            border-color: #38bdf8;
+            background: #0284c7;
+            transform: scale(1.25);
+            box-shadow: 0 0 12px #38bdf8;
+            animation: pulsePort 1s infinite;
+        }
+        .jack-port.valid-target {
+            border-color: #4ade80;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+        }
+        @keyframes pulsePort {
+            0%, 100% { box-shadow: 0 0 6px #38bdf8; }
+            50% { box-shadow: 0 0 14px #38bdf8; }
+        }
+        /* สวิตช์โยก LOGIC SWITCH 8 CHANNELS (เหมือนของจริงบน NX-100Plus) */
+        .rocker-housing {
+            background: #18181b;
+            border: 2px solid #3f3f46;
+            border-radius: 5px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.9), 0 3px 6px rgba(0,0,0,0.5);
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .rocker-paddle {
+            transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* โยกขึ้น = LOGIC 1 */
+        .rocker-up {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 65%, #7f1d1d 100%);
+            transform: translateY(-6px);
+            box-shadow: 0 6px 6px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.4);
+            border-top: 2px solid #fca5a5;
+        }
+        /* โยกลง = LOGIC 0 */
+        .rocker-down {
+            background: linear-gradient(0deg, #475569 0%, #334155 65%, #1e293b 100%);
+            transform: translateY(6px);
+            box-shadow: 0 -6px 6px rgba(0,0,0,0.7), inset 0 -1px 1px rgba(255,255,255,0.2);
+            border-bottom: 2px solid #94a3b8;
+        }
+        /* เส้นสายจัมเปอร์ SVG */
+        .jumper-wire-path {
+            fill: none;
+            stroke-linecap: round;
+            cursor: pointer;
+            transition: stroke-width 0.15s, filter 0.15s;
+            pointer-events: stroke;
+        }
+        .jumper-wire-path:hover {
+            stroke-width: 6.5px !important;
+            filter: drop-shadow(0 0 6px rgba(255,255,255,0.9));
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100">
+
+    <!-- ส่วนหัว (Header) พร้อมชื่อผู้จัดทำ -->
+    <header class="bg-gradient-to-r from-red-950 via-red-900 to-amber-900 border-b-2 border-amber-400/70 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="w-12 h-12 rounded-xl bg-amber-400 text-red-950 font-extrabold flex flex-col items-center justify-center shadow-md shrink-0 border-2 border-white/50 leading-none">
+                    <span class="text-[10px] tracking-tighter">INEX</span>
+                    <span class="text-base font-mono-tech">NX100</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-wide">
+                        สื่อการสอนจำลองบอร์ด <span class="text-amber-300">INEX NX-100Plus</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-amber-100/90">
+                        ปฏิบัติการต่อสายจัมเปอร์จาก <span class="font-semibold text-white">LOGIC SWITCH (D7–D0)</span> ไปยัง <span class="font-semibold text-amber-300">BINARY TO HEX. DECODER</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- ป้ายชื่อผู้จัดทำ/ผู้สอน โทนสีแดง-เหลืองโดดเด่น -->
+            <div class="bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 px-4 py-1.5 rounded-full shadow-lg border-2 border-red-950/20 flex items-center gap-2 shrink-0">
+                <svg class="w-5 h-5 text-red-800 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                </svg>
+                <span class="text-sm sm:text-base font-bold">จัดทำโดย : ครู อนุสรณ์ บุญเจริญปัญญา</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5">
+
+        <!-- แถบเครื่องมือควบคุมการต่อสาย สีสายไฟ และโหมดฝึกปฏิบัติ -->
+        <section class="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- ปุ่มจัดการสายไฟและสวิตช์ -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="wireStandardPreset()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer" title="ต่อสายมาตรฐาน D7-D4 เข้าหลักซ้าย และ D3-D0 เข้าหลักขวา">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        ต่อสายมาตรฐาน (D7-D4 → ซ้าย, D3-D0 → ขวา)
+                    </button>
+                    <button onclick="clearAllWires()" class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-medium text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        ถอดสายทั้งหมด
+                    </button>
+                    <button onclick="resetSwitches()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        สวิตช์ลง (00)
+                    </button>
+                    <button id="btn-autocount" onclick="toggleAutoCount()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="autocount-text">นับอัตโนมัติ (00–FF)</span>
+                    </button>
+                    <button onclick="startLabChallenge()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        โจทย์ฝึกปฏิบัติ (Lab Challenge)
+                    </button>
+                </div>
+
+                <!-- ตัวเลือกสีสายจัมเปอร์ตามกล่องอุปกรณ์จริงของ NX-100Plus -->
+                <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <span class="text-xs text-slate-300 font-medium">สีสายจัมเปอร์:</span>
+                    <button onclick="selectWireColor('#ef4444', this)" data-color="#ef4444" class="wire-color-btn w-6 h-6 rounded-full bg-red-500 ring-2 ring-white scale-110 transition cursor-pointer" title="สายสีแดง (Red)"></button>
+                    <button onclick="selectWireColor('#facc15', this)" data-color="#facc15" class="wire-color-btn w-6 h-6 rounded-full bg-yellow-400 opacity-75 hover:opacity-100 transition cursor-pointer" title="สายสีเหลือง (Yellow)"></button>
+                    <button onclick="selectWireColor('#f8fafc', this)" data-color="#f8fafc" class="wire-color-btn w-6 h-6 rounded-full bg-slate-100 opacity-75 hover:opacity-100 transition cursor-pointer" title="สายสีขาว (White)"></button>
+                    <button onclick="selectWireColor('#38bdf8', this)" data-color="#38bdf8" class="wire-color-btn w-6 h-6 rounded-full bg-sky-400 opacity-75 hover:opacity-100 transition cursor-pointer" title="สายสีฟ้า (Blue)"></button>
+                    <button onclick="selectWireColor('#1e293b', this)" data-color="#1e293b" class="wire-color-btn w-6 h-6 rounded-full bg-slate-800 border border-slate-500 opacity-75 hover:opacity-100 transition cursor-pointer" title="สายสีดำ (Black)"></button>
+                </div>
+            </div>
+
+            <!-- แถบสถานะคำแนะนำการต่อสาย -->
+            <div id="wiring-status-bar" class="bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-slate-300">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+                    <span id="wiring-instruction">
+                        <strong>วิธีต่อสาย:</strong> คลิกที่รู <span class="text-amber-300 font-semibold">LOGIC OUTPUT (D7–D0)</span> ด้านล่าง (หรือจุดพักบน Breadboard) แล้วคลิกที่รู <span class="text-emerald-400 font-semibold">D C B A DP</span> ด้านบนเพื่อเสียบสาย • <em>คลิกที่เส้นสายไฟเพื่อถอดสายออก</em>
+                    </span>
+                </div>
+                <div class="text-slate-400 shrink-0">
+                    จำนวนสายที่ต่ออยู่: <strong id="wire-count-badge" class="text-amber-400 font-mono-tech text-sm">8</strong> เส้น
+                </div>
+            </div>
+
+            <!-- กล่องโจทย์ฝึกปฏิบัติ Lab Challenge -->
+            <div id="quiz-banner" class="hidden bg-amber-950/90 border-2 border-amber-400/80 rounded-xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-2.5 text-sm sm:text-base">
+                    <span class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded text-xs shrink-0">LAB CHALLENGE</span>
+                    <span id="quiz-prompt" class="text-amber-100 font-medium">กำลังโหลดโจทย์...</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="quiz-status" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-slate-300">กำลังรอการต่อสายและปรับสวิตช์...</span>
+                    <button onclick="startLabChallenge()" class="text-xs bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 px-2.5 py-1 rounded border border-amber-400/50 cursor-pointer">เปลี่ยนโจทย์</button>
+                    <button onclick="closeQuiz()" class="text-slate-400 hover:text-white text-xs underline px-1 cursor-pointer">ปิด</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- พื้นที่บอร์ดทดลอง INEX NX-100Plus (เลื่อนแนวนอนได้บนมือถือจอเล็ก) -->
+        <section class="overflow-x-auto pb-2">
+            <div id="nx-board-container" class="nx-pcb-board pcb-grid-pattern rounded-2xl p-4 sm:p-6 min-w-[980px] max-w-6xl mx-auto select-none">
+                
+                <!-- น็อตยึดมุมบอร์ด 4 มุม -->
+                <div class="w-4 h-4 rounded-full bg-zinc-300 border-2 border-zinc-600 shadow-inner absolute top-2.5 left-2.5 flex items-center justify-center"><div class="w-2.5 h-0.5 bg-zinc-600 rotate-45"></div></div>
+                <div class="w-4 h-4 rounded-full bg-zinc-300 border-2 border-zinc-600 shadow-inner absolute top-2.5 right-2.5 flex items-center justify-center"><div class="w-2.5 h-0.5 bg-zinc-600 -rotate-45"></div></div>
+                <div class="w-4 h-4 rounded-full bg-zinc-300 border-2 border-zinc-600 shadow-inner absolute bottom-2.5 left-2.5 flex items-center justify-center"><div class="w-2.5 h-0.5 bg-zinc-600 -rotate-12"></div></div>
+                <div class="w-4 h-4 rounded-full bg-zinc-300 border-2 border-zinc-600 shadow-inner absolute bottom-2.5 right-2.5 flex items-center justify-center"><div class="w-2.5 h-0.5 bg-zinc-600 rotate-12"></div></div>
+
+                <!-- Layer SVG สำหรับวาดสายจัมเปอร์ (Jumper Wires) ทับบนบอร์ด -->
+                <svg id="wire-svg-layer" class="absolute inset-0 w-full h-full pointer-events-none z-30" style="overflow: visible;"></svg>
+
+                <!-- ==================== แถวบนสุด (TOP SECTION) ==================== -->
+                <div class="grid grid-cols-12 gap-3 items-stretch mb-4">
+                    
+                    <!-- 1. ป้ายชื่อรุ่นบอร์ดและภาคจ่ายไฟ (บนซ้าย: 3 คอลัมน์) -->
+                    <div class="col-span-3 border-2 border-white/75 rounded-xl p-3 bg-emerald-950/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="bg-white text-emerald-950 font-extrabold px-1.5 py-0.5 rounded text-xs tracking-wider">INEX</span>
+                                <span class="text-[10px] font-mono-tech text-emerald-200 border border-emerald-400/50 px-1.5 rounded">DC 9-12V ON</span>
+                            </div>
+                            <h2 class="text-white font-extrabold text-xl tracking-tight leading-tight">NX-100 Plus</h2>
+                            <p class="text-[11px] text-emerald-100/90 leading-snug mt-0.5">
+                                DIGITAL CIRCUIT<br>EXPERIMENT BOARD
+                            </p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-white/30">
+                            <div class="flex justify-between text-[10px] font-mono-tech text-amber-300 font-bold mb-1">
+                                <span>+V</span>
+                                <span>+5V</span>
+                                <span>GND</span>
+                            </div>
+                            <div class="female-header rounded p-1 grid grid-cols-6 gap-1 place-items-center">
+                                <div class="w-2.5 h-2.5 bg-black border border-zinc-600"></div>
+                                <div class="w-2.5 h-2.5 bg-black border border-zinc-600"></div>
+                                <div class="w-2.5 h-2.5 bg-black border border-zinc-600"></div>
+                                <div class="w-2.5 h-2.5 bg-black border border-zinc-600"></div>
+                                <div class="w-2.5 h-2.5 bg-black border border-zinc-600"></div>
+                                <div class="w-2.5 h-2.5 bg-black border border-zinc-600"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. โมดูล LOGIC MONITOR 8-BIT (บนกลาง: 4 คอลัมน์) -->
+                    <div class="col-span-4 border-2 border-white/75 rounded-xl p-3 bg-emerald-950/30 flex flex-col justify-between">
+                        <div class="text-center">
+                            <h3 class="text-white font-mono-tech font-bold text-sm tracking-widest">LOGIC MONITOR</h3>
+                            <p class="text-[10px] text-emerald-200/80">แสดงสถานะลอจิก D7 – D0 (อัตโนมัติ / ต่อสาย)</p>
+                        </div>
+
+                        <!-- แถว LED 8 ดวง D7 - D0 -->
+                        <div class="my-2 bg-emerald-950/60 border border-white/30 rounded-lg p-2">
+                            <div class="grid grid-cols-8 gap-1.5 place-items-center">
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-7" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D7</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-6" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D6</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-5" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D5</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-4" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D4</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-3" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D3</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-2" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D2</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-1" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D1</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1">
+                                    <div id="mon-led-0" class="w-4 h-4 rounded-full monitor-led-off transition-all"></div>
+                                    <span class="text-[10px] font-mono-tech text-white font-bold">D0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ซ็อกเก็ต INPUT ของ Logic Monitor (สามารถต่อสายเข้าได้เช่นกัน) -->
+                        <div class="flex flex-col items-center">
+                            <div class="grid grid-cols-8 gap-1.5 w-full max-w-[230px] text-center text-[9px] font-mono-tech text-emerald-200 mb-0.5">
+                                <span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span>
+                            </div>
+                            <div class="female-header rounded px-2 py-1 grid grid-cols-8 gap-1.5 place-items-center">
+                                <div id="port-MON-7" data-port="MON-7" data-type="target" onclick="handlePortClick('MON-7')" class="jack-port" title="Logic Monitor Input D7"></div>
+                                <div id="port-MON-6" data-port="MON-6" data-type="target" onclick="handlePortClick('MON-6')" class="jack-port" title="Logic Monitor Input D6"></div>
+                                <div id="port-MON-5" data-port="MON-5" data-type="target" onclick="handlePortClick('MON-5')" class="jack-port" title="Logic Monitor Input D5"></div>
+                                <div id="port-MON-4" data-port="MON-4" data-type="target" onclick="handlePortClick('MON-4')" class="jack-port" title="Logic Monitor Input D4"></div>
+                                <div id="port-MON-3" data-port="MON-3" data-type="target" onclick="handlePortClick('MON-3')" class="jack-port" title="Logic Monitor Input D3"></div>
+                                <div id="port-MON-2" data-port="MON-2" data-type="target" onclick="handlePortClick('MON-2')" class="jack-port" title="Logic Monitor Input D2"></div>
+                                <div id="port-MON-1" data-port="MON-1" data-type="target" onclick="handlePortClick('MON-1')" class="jack-port" title="Logic Monitor Input D1"></div>
+                                <div id="port-MON-0" data-port="MON-0" data-type="target" onclick="handlePortClick('MON-0')" class="jack-port" title="Logic Monitor Input D0"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. โมดูล BINARY TO HEX. DECODER (บนขวา: 5 คอลัมน์) -->
+                    <div class="col-span-5 border-2 border-white/85 rounded-xl p-3 bg-emerald-950/35 flex flex-col justify-between">
+                        <div class="text-center">
+                            <h3 class="text-white font-mono-tech font-bold text-sm sm:text-base tracking-widest">
+                                BINARY TO HEX. DECODER
+                            </h3>
+                        </div>
+
+                        <!-- ชิป IC ซ้ายขวา + ตัวต้านทาน + จอ 7-Segment 2 หลัก -->
+                        <div class="flex items-center justify-center gap-2 my-1.5">
+                            <!-- IC Decoder ตัวซ้าย -->
+                            <div class="w-8 h-24 ic-chip rounded flex flex-col items-center justify-between py-1.5">
+                                <div class="w-2.5 h-1 bg-zinc-900 rounded-b-full"></div>
+                                <span class="text-[7px] font-mono-tech text-zinc-300 [writing-mode:vertical-rl] rotate-180">HEX-DEC L</span>
+                                <div class="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
+                            </div>
+
+                            <!-- ตัวต้านทานฝั่งซ้าย -->
+                            <div class="flex flex-col gap-1">
+                                <div class="w-4 h-1.5 resistor-body"></div><div class="w-4 h-1.5 resistor-body"></div>
+                                <div class="w-4 h-1.5 resistor-body"></div><div class="w-4 h-1.5 resistor-body"></div>
+                                <div class="w-4 h-1.5 resistor-body"></div><div class="w-4 h-1.5 resistor-body"></div>
+                                <div class="w-4 h-1.5 resistor-body"></div>
+                            </div>
+
+                            <!-- จอ 7-Segment คู่ -->
+                            <div class="flex items-center gap-1 bg-zinc-950 p-1.5 rounded-lg border border-zinc-700 shadow-inner">
+                                <!-- หลักซ้าย (Left Digit) -->
+                                <div class="seven-seg-housing rounded p-1.5">
+                                    <svg viewBox="0 0 110 160" class="w-14 h-20">
+                                        <polygon id="L-seg-a" points="24,12 82,12 72,24 32,24" class="seg-on"/>
+                                        <polygon id="L-seg-b" points="85,15 93,24 88,73 78,66 82,26" class="seg-on"/>
+                                        <polygon id="L-seg-c" points="77,84 87,77 82,132 72,141 68,128" class="seg-on"/>
+                                        <polygon id="L-seg-d" points="20,132 66,132 70,144 12,144" class="seg-on"/>
+                                        <polygon id="L-seg-e" points="14,77 24,84 19,129 9,141 11,84" class="seg-on"/>
+                                        <polygon id="L-seg-f" points="21,15 30,26 26,66 15,73 18,24" class="seg-on"/>
+                                        <polygon id="L-seg-g" points="27,70 76,70 83,75 75,81 26,81 18,75" class="seg-off"/>
+                                        <circle id="L-seg-dp" cx="96" cy="138" r="7" class="seg-off"/>
+                                    </svg>
+                                </div>
+                                <!-- หลักขวา (Right Digit) -->
+                                <div class="seven-seg-housing rounded p-1.5">
+                                    <svg viewBox="0 0 110 160" class="w-14 h-20">
+                                        <polygon id="R-seg-a" points="24,12 82,12 72,24 32,24" class="seg-on"/>
+                                        <polygon id="R-seg-b" points="85,15 93,24 88,73 78,66 82,26" class="seg-on"/>
+                                        <polygon id="R-seg-c" points="77,84 87,77 82,132 72,141 68,128" class="seg-on"/>
+                                        <polygon id="R-seg-d" points="20,132 66,132 70,144 12,144" class="seg-on"/>
+                                        <polygon id="R-seg-e" points="14,77 24,84 19,129 9,141 11,84" class="seg-on"/>
+                                        <polygon id="R-seg-f" points="21,15 30,26 26,66 15,73 18,24" class="seg-on"/>
+                                        <polygon id="R-seg-g" points="27,70 76,70 83,75 75,81 26,81 18,75" class="seg-off"/>
+                                        <circle id="R-seg-dp" cx="96" cy="138" r="7" class="seg-off"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- ตัวต้านทานฝั่งขวา -->
+                            <div class="flex flex-col gap-1">
+                                <div class="w-4 h-1.5 resistor-body"></div><div class="w-4 h-1.5 resistor-body"></div>
+                                <div class="w-4 h-1.5 resistor-body"></div><div class="w-4 h-1.5 resistor-body"></div>
+                                <div class="w-4 h-1.5 resistor-body"></div><div class="w-4 h-1.5 resistor-body"></div>
+                                <div class="w-4 h-1.5 resistor-body"></div>
+                            </div>
+
+                            <!-- IC Decoder ตัวขวา -->
+                            <div class="w-8 h-24 ic-chip rounded flex flex-col items-center justify-between py-1.5">
+                                <div class="w-2.5 h-1 bg-zinc-900 rounded-b-full"></div>
+                                <span class="text-[7px] font-mono-tech text-zinc-300 [writing-mode:vertical-rl] rotate-180">HEX-DEC R</span>
+                                <div class="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
+                            </div>
+                        </div>
+
+                        <!-- ซ็อกเก็ตอินพุต D C B A DP ทั้ง 2 ชุด (หลักซ้าย และ หลักขวา) -->
+                        <div class="grid grid-cols-2 gap-3 mt-1">
+                            <!-- หลักซ้าย (Left Digit Input) -->
+                            <div class="flex flex-col items-center">
+                                <div class="grid grid-cols-5 gap-1.5 w-full text-center font-mono-tech font-bold text-white text-xs mb-0.5">
+                                    <span>D</span><span>C</span><span>B</span><span>A</span><span class="text-amber-300">DP</span>
+                                </div>
+                                <div class="female-header rounded px-2 py-1 grid grid-cols-5 gap-1.5 place-items-center w-full">
+                                    <div id="port-HEX-L-D" data-port="HEX-L-D" data-type="target" onclick="handlePortClick('HEX-L-D')" class="jack-port" title="หลักซ้าย ขา D (น้ำหนัก 8)"></div>
+                                    <div id="port-HEX-L-C" data-port="HEX-L-C" data-type="target" onclick="handlePortClick('HEX-L-C')" class="jack-port" title="หลักซ้าย ขา C (น้ำหนัก 4)"></div>
+                                    <div id="port-HEX-L-B" data-port="HEX-L-B" data-type="target" onclick="handlePortClick('HEX-L-B')" class="jack-port" title="หลักซ้าย ขา B (น้ำหนัก 2)"></div>
+                                    <div id="port-HEX-L-A" data-port="HEX-L-A" data-type="target" onclick="handlePortClick('HEX-L-A')" class="jack-port" title="หลักซ้าย ขา A (น้ำหนัก 1)"></div>
+                                    <div id="port-HEX-L-DP" data-port="HEX-L-DP" data-type="target" onclick="handlePortClick('HEX-L-DP')" class="jack-port" title="หลักซ้าย จุดทศนิยม DP"></div>
+                                </div>
+                                <span class="text-[9px] text-amber-200 mt-0.5">หลักซ้าย (MSD)</span>
+                            </div>
+
+                            <!-- หลักขวา (Right Digit Input) -->
+                            <div class="flex flex-col items-center">
+                                <div class="grid grid-cols-5 gap-1.5 w-full text-center font-mono-tech font-bold text-white text-xs mb-0.5">
+                                    <span>D</span><span>C</span><span>B</span><span>A</span><span class="text-amber-300">DP</span>
+                                </div>
+                                <div class="female-header rounded px-2 py-1 grid grid-cols-5 gap-1.5 place-items-center w-full">
+                                    <div id="port-HEX-R-D" data-port="HEX-R-D" data-type="target" onclick="handlePortClick('HEX-R-D')" class="jack-port" title="หลักขวา ขา D (น้ำหนัก 8)"></div>
+                                    <div id="port-HEX-R-C" data-port="HEX-R-C" data-type="target" onclick="handlePortClick('HEX-R-C')" class="jack-port" title="หลักขวา ขา C (น้ำหนัก 4)"></div>
+                                    <div id="port-HEX-R-B" data-port="HEX-R-B" data-type="target" onclick="handlePortClick('HEX-R-B')" class="jack-port" title="หลักขวา ขา B (น้ำหนัก 2)"></div>
+                                    <div id="port-HEX-R-A" data-port="HEX-R-A" data-type="target" onclick="handlePortClick('HEX-R-A')" class="jack-port" title="หลักขวา ขา A (น้ำหนัก 1)"></div>
+                                    <div id="port-HEX-R-DP" data-port="HEX-R-DP" data-type="target" onclick="handlePortClick('HEX-R-DP')" class="jack-port" title="หลักขวา จุดทศนิยม DP"></div>
+                                </div>
+                                <span class="text-[9px] text-emerald-200 mt-0.5">หลักขวา (LSD)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== แถวกลาง (MIDDLE BREADBOARD SECTION) ==================== -->
+                <div class="my-4 px-2">
+                    <div class="breadboard-body rounded-xl p-3 relative">
+                        <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-500 mb-1.5 px-2">
+                            <span class="text-red-600 font-bold">+ ──────────────────────────────────────────────────────────────</span>
+                            <span class="font-bold text-slate-700">BREADBOARD 800 POINTS (พื้นที่พักสาย / ต่อวงจรเพิ่มเติม)</span>
+                            <span class="text-blue-600 font-bold">────────────────────────────────────────────────────────────── -</span>
+                        </div>
+                        
+                        <!-- รู Breadboard จำลอง + จุดพักสายจัมเปอร์ (Tie Points) -->
+                        <div id="breadboard-grid" class="space-y-1.5 py-1 px-2">
+                            <!-- สร้างแถวรู Breadboard ด้วย JS -->
+                        </div>
+
+                        <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-500 mt-1.5 px-2">
+                            <span class="text-blue-600 font-bold">- ──────────────────────────────────────────────────────────────</span>
+                            <span>1 &nbsp;&nbsp;&nbsp; 5 &nbsp;&nbsp;&nbsp; 10 &nbsp;&nbsp;&nbsp; 15 &nbsp;&nbsp;&nbsp; 20 &nbsp;&nbsp;&nbsp; 25 &nbsp;&nbsp;&nbsp; 30 &nbsp;&nbsp;&nbsp; 35 &nbsp;&nbsp;&nbsp; 40 &nbsp;&nbsp;&nbsp; 45 &nbsp;&nbsp;&nbsp; 50 &nbsp;&nbsp;&nbsp; 55 &nbsp;&nbsp;&nbsp; 60</span>
+                            <span class="text-red-600 font-bold">────────────────────────────────────────────────────────────── +</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== แถวล่างสุด (BOTTOM LOGIC SWITCH SECTION) ==================== -->
+                <div class="grid grid-cols-12 gap-3 items-stretch mt-4">
+                    
+                    <!-- 1. โมดูล PULSE GENERATOR (ล่างซ้าย: 3 คอลัมน์) -->
+                    <div class="col-span-3 border-2 border-white/75 rounded-xl p-3 bg-emerald-950/30 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-white font-mono-tech font-bold text-xs tracking-wider">PULSE GENERATOR</h4>
+                            <p class="text-[10px] text-emerald-200/80">1Hz – 1kHz Clock Source</p>
+                        </div>
+                        <div class="flex items-center justify-around my-2">
+                            <div class="w-9 h-9 rounded-full bg-zinc-300 border-4 border-zinc-500 shadow-md flex items-center justify-center" title="ปุ่มปรับความถี่">
+                                <div class="w-1 h-4 bg-zinc-700 rounded"></div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <div class="w-2.5 h-2.5 rounded-full bg-red-900 border border-red-400/50"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-red-900 border border-red-400/50"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-red-900 border border-red-400/50"></div>
+                            </div>
+                        </div>
+                        <div class="text-[9px] font-mono-tech text-emerald-200 text-center border-t border-white/20 pt-1">
+                            CLOCK OUTPUT (TTL)
+                        </div>
+                    </div>
+
+                    <!-- 2. โมดูล LOGIC SWITCH 8 CHANNELS D7 - D0 (ล่างกลาง: 6 คอลัมน์ - พระเอกของบอร์ด) -->
+                    <div class="col-span-6 border-2 border-amber-300/90 rounded-xl p-3 bg-emerald-950/45 shadow-inner flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 class="text-white font-mono-tech font-bold text-sm sm:text-base tracking-wider">
+                                    LOGIC SWITCH <span class="text-amber-300 text-xs font-normal">8 CHANNELS</span>
+                                </h3>
+                            </div>
+                            <div class="flex items-center gap-3 text-[10px] font-mono-tech bg-emerald-950/80 px-2.5 py-1 rounded border border-white/30">
+                                <span class="text-red-400 font-bold">▲ LOGIC-1 (HIGH)</span>
+                                <span class="text-slate-300 font-bold">▼ LOGIC-0 (LOW)</span>
+                            </div>
+                        </div>
+
+                        <!-- แถวซ็อกเก็ต LOGIC OUTPUT (คลิกเพื่อเริ่มต่อสาย) -->
+                        <div class="flex flex-col items-center mb-2">
+                            <span class="text-[10px] font-mono-tech text-amber-300 font-bold tracking-widest mb-1">LOGIC OUTPUT (คลิกที่รูเพื่อต่อสายจัมเปอร์)</span>
+                            <div class="female-header rounded-lg px-3 py-1.5 grid grid-cols-8 gap-3 sm:gap-4 place-items-center w-full max-w-md">
+                                <div id="port-SW-7" data-port="SW-7" data-type="source" onclick="handlePortClick('SW-7')" class="jack-port" title="Logic Switch Output D7"></div>
+                                <div id="port-SW-6" data-port="SW-6" data-type="source" onclick="handlePortClick('SW-6')" class="jack-port" title="Logic Switch Output D6"></div>
+                                <div id="port-SW-5" data-port="SW-5" data-type="source" onclick="handlePortClick('SW-5')" class="jack-port" title="Logic Switch Output D5"></div>
+                                <div id="port-SW-4" data-port="SW-4" data-type="source" onclick="handlePortClick('SW-4')" class="jack-port" title="Logic Switch Output D4"></div>
+                                <div id="port-SW-3" data-port="SW-3" data-type="source" onclick="handlePortClick('SW-3')" class="jack-port" title="Logic Switch Output D3"></div>
+                                <div id="port-SW-2" data-port="SW-2" data-type="source" onclick="handlePortClick('SW-2')" class="jack-port" title="Logic Switch Output D2"></div>
+                                <div id="port-SW-1" data-port="SW-1" data-type="source" onclick="handlePortClick('SW-1')" class="jack-port" title="Logic Switch Output D1"></div>
+                                <div id="port-SW-0" data-port="SW-0" data-type="source" onclick="handlePortClick('SW-0')" class="jack-port" title="Logic Switch Output D0"></div>
+                            </div>
+                        </div>
+
+                        <!-- แถวสวิตช์โยก 8 ตัว (D7 ถึง D0) -->
+                        <div class="grid grid-cols-8 gap-2 sm:gap-3 max-w-md mx-auto w-full pt-1">
+                            <!-- สร้างสวิตช์ D7 ถึง D0 -->
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D7</span>
+                                <div onclick="toggleSwitch(7)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D7">
+                                    <div id="sw-paddle-7" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D6</span>
+                                <div onclick="toggleSwitch(6)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D6">
+                                    <div id="sw-paddle-6" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D5</span>
+                                <div onclick="toggleSwitch(5)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D5">
+                                    <div id="sw-paddle-5" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D4</span>
+                                <div onclick="toggleSwitch(4)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D4">
+                                    <div id="sw-paddle-4" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D3</span>
+                                <div onclick="toggleSwitch(3)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D3">
+                                    <div id="sw-paddle-3" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D2</span>
+                                <div onclick="toggleSwitch(2)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D2">
+                                    <div id="sw-paddle-2" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D1</span>
+                                <div onclick="toggleSwitch(1)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D1">
+                                    <div id="sw-paddle-1" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="font-mono-tech font-bold text-xs text-white mb-1">D0</span>
+                                <div onclick="toggleSwitch(0)" class="rocker-housing w-9 h-14 p-1 flex items-center justify-center" title="คลิกเพื่อโยกสวิตช์ D0">
+                                    <div id="sw-paddle-0" class="rocker-paddle rocker-down w-full h-7 rounded-xs flex items-center justify-center font-mono-tech font-extrabold text-xs text-white">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. โมดูล DEBOUNCE SWITCH (ล่างขวา: 3 คอลัมน์) -->
+                    <div class="col-span-3 border-2 border-white/75 rounded-xl p-3 bg-emerald-950/30 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-white font-mono-tech font-bold text-xs tracking-wider">DEBOUNCE SWITCH</h4>
+                            <p class="text-[10px] text-emerald-200/80">สวิตช์กดไร้สัญญาณรบกวน</p>
+                        </div>
+                        <div class="flex items-center justify-around my-2">
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-7 h-7 rounded bg-zinc-800 border-2 border-zinc-500 flex items-center justify-center shadow">
+                                    <div class="w-3.5 h-3.5 rounded-full bg-zinc-950 border border-zinc-600"></div>
+                                </div>
+                                <span class="text-[9px] font-mono-tech text-white">SW1</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="w-7 h-7 rounded bg-zinc-800 border-2 border-zinc-500 flex items-center justify-center shadow">
+                                    <div class="w-3.5 h-3.5 rounded-full bg-zinc-950 border border-zinc-600"></div>
+                                </div>
+                                <span class="text-[9px] font-mono-tech text-white">SW2</span>
+                            </div>
+                        </div>
+                        <div class="text-[9px] font-mono-tech text-emerald-200 text-center border-t border-white/20 pt-1">
+                            74LS00 NAND LATCH
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ส่วนวิเคราะห์ผลแบบเรียลไทม์ และ ตารางค่าความจริง (Truth Table) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- กล่องแสดงผลการแปลงเลขฐานและสถานะการต่อสาย (5 คอลัมน์) -->
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2 mb-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        วิเคราะห์สัญญาณลอจิกแบบเรียลไทม์
+                    </h3>
+
+                    <!-- สถานะสวิตช์ D7-D0 -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3">
+                        <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                            <span>ค่าจากสวิตช์ LOGIC SWITCH (D7 → D0):</span>
+                            <span id="info-sw-hex" class="font-mono-tech text-amber-300 font-bold">00₁₆</span>
+                        </div>
+                        <div id="info-sw-bin" class="font-mono-tech text-lg font-bold text-sky-400 tracking-widest text-center">
+                            0000 0000₂
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <!-- สรุปหลักซ้าย -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-400 mb-1">อินพุตหลักซ้าย (D C B A)</div>
+                            <div id="info-L-bin" class="font-mono-tech text-lg font-bold text-emerald-400">0000₂</div>
+                            <div class="text-xs text-slate-300 mt-1">
+                                ฐานสิบ: <span id="info-L-dec" class="font-bold text-white">0</span> | 
+                                HEX: <span id="info-L-hex" class="font-bold text-red-400 font-mono-tech text-base">0</span>
+                            </div>
+                        </div>
+
+                        <!-- สรุปหลักขวา -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-400 mb-1">อินพุตหลักขวา (D C B A)</div>
+                            <div id="info-R-bin" class="font-mono-tech text-lg font-bold text-emerald-400">0000₂</div>
+                            <div class="text-xs text-slate-300 mt-1">
+                                ฐานสิบ: <span id="info-R-dec" class="font-bold text-white">0</span> | 
+                                HEX: <span id="info-R-hex" class="font-bold text-red-400 font-mono-tech text-base">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- สรุปค่าที่แสดงผลบนจอ 7-Segment -->
+                    <div class="bg-gradient-to-br from-slate-800/80 to-slate-900 border border-amber-500/40 rounded-xl p-3.5 space-y-2">
+                        <div class="text-xs font-semibold text-amber-300 uppercase tracking-wider">ผลลัพธ์บนจอ BINARY TO HEX. DECODER</div>
+                        <div class="flex justify-between items-center border-b border-slate-700/70 pb-1.5">
+                            <span class="text-sm text-slate-300">เลขฐานสิบหก (Hexadecimal) :</span>
+                            <span id="info-total-hex" class="font-mono-tech font-extrabold text-red-400 text-2xl">00₁₆</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300">เลขฐานสิบ (Decimal 0–255) :</span>
+                            <span id="info-total-dec" class="font-mono-tech font-bold text-amber-300 text-xl">0₁₀</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- คำแนะนำการต่อวงจร -->
+                <div class="bg-emerald-950/40 border border-emerald-700/50 rounded-xl p-3 text-xs text-emerald-200 leading-relaxed">
+                    <strong>ข้อสังเกตเชิงปฏิบัติ:</strong> หากขาอินพุตใดของโมดูล <span class="text-white font-semibold">BINARY TO HEX. DECODER</span> ยังไม่ได้ต่อสายจัมเปอร์ สัญญาณที่ขานั้นจะถือเป็นลอจิก <span class="text-amber-300 font-bold">0</span> (หรือลอย) ผู้เรียนสามารถทดลองสลับสายหรือต่อสายผ่านจุดพักบน <span class="text-white font-semibold">Breadboard</span> ได้เหมือนการทดลองจริงในห้องปฏิบัติการ
+                </div>
+            </div>
+
+            <!-- ตารางค่าความจริง Truth Table (7 คอลัมน์) -->
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        ตารางค่าความจริง (Truth Table : 0 – F)
+                    </h3>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-500/40 border border-amber-400 inline-block"></span> หลักซ้าย</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500/40 border border-emerald-400 inline-block"></span> หลักขวา</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-center border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-800 text-slate-200 font-semibold border-b border-slate-700">
+                                <th class="py-2 px-2">Decimal</th>
+                                <th class="py-2 px-2 font-mono-tech text-amber-300">D (8)</th>
+                                <th class="py-2 px-2 font-mono-tech text-amber-300">C (4)</th>
+                                <th class="py-2 px-2 font-mono-tech text-amber-300">B (2)</th>
+                                <th class="py-2 px-2 font-mono-tech text-amber-300">A (1)</th>
+                                <th class="py-2 px-2 font-mono-tech text-red-400">HEX Output</th>
+                                <th class="py-2 px-2">7-Segment (a–g)</th>
+                                <th class="py-2 px-2">สถานะบนจอ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="truth-table-body" class="divide-y divide-slate-800/80 font-mono-tech">
+                            <!-- สร้างแถวข้อมูล 0-15 ด้วย JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 px-4 mt-6">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-400">
+            <div>สื่อการสอนอิเล็กทรอนิกส์ดิจิทัล • ชุดทดลอง <span class="text-slate-200 font-medium">INEX NX-100Plus</span></div>
+            <div class="text-amber-400 font-semibold">พัฒนาสื่อการสอนโดย : ครู อนุสรณ์ บุญเจริญปัญญา</div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== สถานะระบบและตัวแปรหลัก ====================
+        // สถานะสวิตช์ D0 ถึง D7 (0 = LOW, 1 = HIGH)
+        const switches = [0, 0, 0, 0, 0, 0, 0, 0];
+
+        // รายการสายจัมเปอร์ที่เชื่อมต่ออยู่ { id, from, to, color }
+        let wires = [];
+        let selectedPort = null;
+        let currentWireColor = '#ef4444';
+        let autoCountTimer = null;
+        let currentChallenge = null;
+
+        // ตารางรหัส 7-Segment (a, b, c, d, e, f, g) สำหรับเลขฐานสิบหก 0-F
+        const HEX_PATTERNS = [
+            { dec: 0,  hex: '0', segs: [1,1,1,1,1,1,0], label: 'a,b,c,d,e,f' },
+            { dec: 1,  hex: '1', segs: [0,1,1,0,0,0,0], label: 'b,c' },
+            { dec: 2,  hex: '2', segs: [1,1,0,1,1,0,1], label: 'a,b,d,e,g' },
+            { dec: 3,  hex: '3', segs: [1,1,1,1,0,0,1], label: 'a,b,c,d,g' },
+            { dec: 4,  hex: '4', segs: [0,1,1,0,0,1,1], label: 'b,c,f,g' },
+            { dec: 5,  hex: '5', segs: [1,0,1,1,0,1,1], label: 'a,c,d,f,g' },
+            { dec: 6,  hex: '6', segs: [1,0,1,1,1,1,1], label: 'a,c,d,e,f,g' },
+            { dec: 7,  hex: '7', segs: [1,1,1,0,0,0,0], label: 'a,b,c' },
+            { dec: 8,  hex: '8', segs: [1,1,1,1,1,1,1], label: 'a,b,c,d,e,f,g' },
+            { dec: 9,  hex: '9', segs: [1,1,1,1,0,1,1], label: 'a,b,c,d,f,g' },
+            { dec: 10, hex: 'A', segs: [1,1,1,0,1,1,1], label: 'a,b,c,e,f,g' },
+            { dec: 11, hex: 'b', segs: [0,0,1,1,1,1,1], label: 'c,d,e,f,g' },
+            { dec: 12, hex: 'C', segs: [1,0,0,1,1,1,0], label: 'a,d,e,f' },
+            { dec: 13, hex: 'd', segs: [0,1,1,1,1,0,1], label: 'b,c,d,e,g' },
+            { dec: 14, hex: 'E', segs: [1,0,0,1,1,1,1], label: 'a,d,e,f,g' },
+            { dec: 15, hex: 'F', segs: [1,0,0,0,1,1,1], label: 'a,e,f,g' }
+        ];
+        const SEG_NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+
+        // ==================== สร้างจุด Breadboard ====================
+        function buildBreadboard() {
+            const container = document.getElementById('breadboard-grid');
+            container.innerHTML = '';
+
+            // สร้าง 2 แถวหลัก (บนร่องกลาง และ ล่างร่องกลาง) เพื่อให้เสียบพักสายได้จริง
+            ['TOP', 'BOT'].forEach((section, secIdx) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-center justify-between gap-1';
+
+                for (let col = 1; col <= 48; col++) {
+                    // ทุกคอลัมน์ที่ 4 สร้างเป็นรูจุดพักสาย (Tie Point) ที่เสียบสายจัมเปอร์ได้
+                    if (col % 3 === 0) {
+                        const bbPortId = `BB-${section}-${col}`;
+                        const hole = document.createElement('div');
+                        hole.id = `port-${bbPortId}`;
+                        hole.dataset.port = bbPortId;
+                        hole.dataset.type = 'breadboard';
+                        hole.className = 'jack-port !w-2.5 !h-2.5 !border !border-slate-500 !bg-slate-800';
+                        hole.title = `จุดพักสาย Breadboard (${section === 'TOP' ? 'แถวบน' : 'แถวล่าง'} คอลัมน์ ${col})`;
+                        hole.onclick = () => handlePortClick(bbPortId);
+                        rowDiv.appendChild(hole);
+                    } else {
+                        const hole = document.createElement('div');
+                        hole.className = 'bb-hole';
+                        rowDiv.appendChild(hole);
+                    }
+                }
+                container.appendChild(rowDiv);
+
+                // ร่องกลาง IC DIP Channel
+                if (secIdx === 0) {
+                    const channel = document.createElement('div');
+                    channel.className = 'h-2.5 bg-slate-300/90 border-y border-slate-400/70 rounded-xs my-1';
+                    container.appendChild(channel);
+                }
+            });
+        }
+
+        // ==================== เสียงเอฟเฟกต์สวิตช์และเสียบสาย ====================
+        function playTone(freq, duration = 0.05, type = 'triangle') {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        // ==================== ระบบสวิตช์โยก LOGIC SWITCH ====================
+        function toggleSwitch(bitIndex) {
+            switches[bitIndex] = switches[bitIndex] === 0 ? 1 : 0;
+            playTone(switches[bitIndex] ? 780 : 520, 0.05);
+            updateBoardState();
+        }
+
+        function resetSwitches() {
+            stopAutoCount();
+            for (let i = 0; i < 8; i++) switches[i] = 0;
+            updateBoardState();
+        }
+
+        // ==================== ระบบต่อสายจัมเปอร์ (Interactive Wiring) ====================
+        function selectWireColor(color, btnEl) {
+            currentWireColor = color;
+            document.querySelectorAll('.wire-color-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-white', 'scale-110');
+                b.classList.add('opacity-75');
+            });
+            btnEl.classList.add('ring-2', 'ring-white', 'scale-110');
+            btnEl.classList.remove('opacity-75');
+        }
+
+        function handlePortClick(portId) {
+            const portEl = document.getElementById(`port-${portId}`);
+            if (!portEl) return;
+
+            // กรณียังไม่ได้เลือกจุดเริ่มต้น
+            if (!selectedPort) {
+                selectedPort = portId;
+                portEl.classList.add('selected-source');
+                playTone(620, 0.04);
+
+                // ไฮไลต์รูปลายทางที่เป็นไปได้
+                document.querySelectorAll('.jack-port').forEach(p => {
+                    if (p.dataset.port !== portId) {
+                        p.classList.add('valid-target');
+                    }
+                });
+
+                document.getElementById('wiring-instruction').innerHTML = 
+                    `เลือกจุดเริ่มต้นที่ <strong class="text-sky-400 font-mono-tech">${formatPortName(portId)}</strong> แล้ว • กรุณาคลิกที่รูปลายทางเพื่อเสียบสาย (หรือคลิกซ้ำเพื่อยกเลิก)`;
+                return;
+            }
+
+            // กรณีคลิกซ้ำที่รูเดิม -> ยกเลิกการเลือก
+            if (selectedPort === portId) {
+                clearPortSelection();
+                return;
+            }
+
+            // ตรวจสอบไม่ให้ต่อสายจาก Output ชน Output โดยตรง
+            const fromType = document.getElementById(`port-${selectedPort}`).dataset.type;
+            const toType = portEl.dataset.type;
+
+            if (fromType === 'source' && toType === 'source') {
+                clearPortSelection();
+                document.getElementById('wiring-instruction').innerHTML = 
+                    `<span class="text-rose-400 font-bold">ไม่สามารถต่อขั้ว LOGIC OUTPUT ชนกันเองได้!</span> กรุณาเลือกปลายทางที่โมดูล Decoder หรือ Breadboard`;
+                playTone(240, 0.12, 'sawtooth');
+                return;
+            }
+
+            // หากปลายทางเป็นพอร์ตอินพุต (target) ที่มีสายเสียบอยู่แล้ว ให้ถอดสายเดิมออกก่อน (1 รูอินพุตเสียบได้ 1 เส้น)
+            if (toType === 'target') {
+                wires = wires.filter(w => w.to !== portId && w.from !== portId);
+            }
+            if (fromType === 'target') {
+                wires = wires.filter(w => w.to !== selectedPort && w.from !== selectedPort);
+            }
+
+            // เพิ่มเส้นสายจัมเปอร์ใหม่
+            wires.push({
+                id: 'wire-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                from: selectedPort,
+                to: portId,
+                color: currentWireColor
+            });
+
+            playTone(880, 0.07);
+            clearPortSelection();
+            updateBoardState();
+        }
+
+        function clearPortSelection() {
+            selectedPort = null;
+            document.querySelectorAll('.jack-port').forEach(p => {
+                p.classList.remove('selected-source', 'valid-target');
+            });
+            document.getElementById('wiring-instruction').innerHTML = 
+                `<strong>วิธีต่อสาย:</strong> คลิกที่รู <span class="text-amber-300 font-semibold">LOGIC OUTPUT (D7–D0)</span> ด้านล่าง (หรือจุดพักบน Breadboard) แล้วคลิกที่รู <span class="text-emerald-400 font-semibold">D C B A DP</span> ด้านบนเพื่อเสียบสาย • <em>คลิกที่เส้นสายไฟเพื่อถอดสายออก</em>`;
+        }
+
+        function removeWire(wireId) {
+            wires = wires.filter(w => w.id !== wireId);
+            playTone(400, 0.06);
+            updateBoardState();
+        }
+
+        function clearAllWires() {
+            stopAutoCount();
+            wires = [];
+            clearPortSelection();
+            updateBoardState();
+        }
+
+        // ต่อสายมาตรฐานอัตโนมัติ (D7-D4 -> หลักซ้าย D C B A, D3-D0 -> หลักขวา D C B A)
+        function wireStandardPreset() {
+            clearPortSelection();
+            wires = [
+                { id: 'w1', from: 'SW-7', to: 'HEX-L-D', color: '#ef4444' },
+                { id: 'w2', from: 'SW-6', to: 'HEX-L-C', color: '#facc15' },
+                { id: 'w3', from: 'SW-5', to: 'HEX-L-B', color: '#f8fafc' },
+                { id: 'w4', from: 'SW-4', to: 'HEX-L-A', color: '#38bdf8' },
+                { id: 'w5', from: 'SW-3', to: 'HEX-R-D', color: '#ef4444' },
+                { id: 'w6', from: 'SW-2', to: 'HEX-R-C', color: '#facc15' },
+                { id: 'w7', from: 'SW-1', to: 'HEX-R-B', color: '#f8fafc' },
+                { id: 'w8', from: 'SW-0', to: 'HEX-R-A', color: '#38bdf8' }
+            ];
+            playTone(740, 0.08);
+            updateBoardState();
+        }
+
+        function formatPortName(portId) {
+            if (portId.startsWith('SW-')) return `LOGIC OUTPUT D${portId.split('-')[1]}`;
+            if (portId.startsWith('HEX-L-')) return `หลักซ้าย ขา ${portId.split('-')[2]}`;
+            if (portId.startsWith('HEX-R-')) return `หลักขวา ขา ${portId.split('-')[2]}`;
+            if (portId.startsWith('MON-')) return `LOGIC MONITOR D${portId.split('-')[1]}`;
+            if (portId.startsWith('BB-')) return `Breadboard (${portId.split('-')[2]})`;
+            return portId;
+        }
+
+        // ==================== วาดเส้นสายจัมเปอร์ SVG โค้งสมจริง ====================
+        function renderWiresSVG() {
+            const svg = document.getElementById('wire-svg-layer');
+            const board = document.getElementById('nx-board-container');
+            if (!svg || !board) return;
+
+            const boardRect = board.getBoundingClientRect();
+            svg.innerHTML = '';
+
+            wires.forEach(wire => {
+                const elFrom = document.getElementById(`port-${wire.from}`);
+                const elTo = document.getElementById(`port-${wire.to}`);
+                if (!elFrom || !elTo) return;
+
+                const r1 = elFrom.getBoundingClientRect();
+                const r2 = elTo.getBoundingClientRect();
+
+                const x1 = (r1.left - boardRect.left) + (r1.width / 2);
+                const y1 = (r1.top - boardRect.top) + (r1.height / 2);
+                const x2 = (r2.left - boardRect.left) + (r2.width / 2);
+                const y2 = (r2.top - boardRect.top) + (r2.height / 2);
+
+                // คำนวณจุดดัดโค้ง Bezier ให้สายดูมีมิติโค้งพริ้วเหมือนสายจัมเปอร์จริง
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const curveOffset = Math.min(Math.abs(dy) * 0.35 + 35, 95);
+                const cx1 = x1 + dx * 0.25 - (dx > 0 ? 15 : -15);
+                const cy1 = y1 - curveOffset * 0.3;
+                const cx2 = x2 - dx * 0.25 + (dx > 0 ? 15 : -15);
+                const cy2 = y2 + curveOffset * 0.4;
+
+                const pathData = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+
+                // เงาใต้สายไฟ
+                const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                shadowPath.setAttribute('d', pathData);
+                shadowPath.setAttribute('stroke', 'rgba(0,0,0,0.55)');
+                shadowPath.setAttribute('stroke-width', '5.5');
+                shadowPath.setAttribute('fill', 'none');
+                shadowPath.setAttribute('transform', 'translate(2, 4)');
+                svg.appendChild(shadowPath);
+
+                // เส้นสายไฟหลัก
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData);
+                path.setAttribute('stroke', wire.color);
+                path.setAttribute('stroke-width', '4.2');
+                path.setAttribute('class', 'jumper-wire-path');
+                path.onclick = (e) => {
+                    e.stopPropagation();
+                    removeWire(wire.id);
+                };
+
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = `${formatPortName(wire.from)} ➔ ${formatPortName(wire.to)} (คลิกที่สายเพื่อถอดออก)`;
+                path.appendChild(title);
+                svg.appendChild(path);
+
+                // หัวปลั๊กจัมเปอร์ (Boot) ปลายทั้งสองด้าน
+                [{ x: x1, y: y1 }, { x: x2, y: y2 }].forEach(pt => {
+                    const cap = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    cap.setAttribute('cx', pt.x);
+                    cap.setAttribute('cy', pt.y);
+                    cap.setAttribute('r', '4.5');
+                    cap.setAttribute('fill', wire.color);
+                    cap.setAttribute('stroke', '#09090b');
+                    cap.setAttribute('stroke-width', '1.5');
+                    cap.style.cursor = 'pointer';
+                    cap.style.pointerEvents = 'all';
+                    cap.onclick = (e) => {
+                        e.stopPropagation();
+                        removeWire(wire.id);
+                    };
+                    svg.appendChild(cap);
+                });
+            });
+
+            document.getElementById('wire-count-badge').textContent = wires.length;
+        }
+
+        // ==================== ประมวลผลสัญญาณไฟฟ้าผ่านสายจัมเปอร์ (Graph Propagation) ====================
+        function evaluateCircuitSignals() {
+            // เก็บค่าลอจิกของทุกพอร์ต เริ่มต้นเป็น 0
+            const portLogic = {};
+            for (let i = 0; i < 8; i++) {
+                portLogic[`SW-${i}`] = switches[i];
+            }
+
+            // แผ่สัญญาณผ่านสายจัมเปอร์ (รองรับการต่อผ่าน Breadboard หลายทอด)
+            let changed = true;
+            let iterations = 0;
+            while (changed && iterations < 10) {
+                changed = false;
+                iterations++;
+                wires.forEach(w => {
+                    const valFrom = portLogic[w.from] || 0;
+                    const valTo = portLogic[w.to] || 0;
+                    const combined = (valFrom === 1 || valTo === 1) ? 1 : 0;
+                    if (portLogic[w.from] !== combined) {
+                        portLogic[w.from] = combined;
+                        changed = true;
+                    }
+                    if (portLogic[w.to] !== combined) {
+                        portLogic[w.to] = combined;
+                        changed = true;
+                    }
+                });
+            }
+            return portLogic;
+        }
+
+        // ==================== อัปเดตการแสดงผลทั้งหมดบนบอร์ดและตาราง ====================
+        function updateBoardState() {
+            const signals = evaluateCircuitSignals();
+
+            // 1. อัปเดตหน้าตาสวิตช์โยก D7 - D0
+            for (let i = 0; i < 8; i++) {
+                const paddle = document.getElementById(`sw-paddle-${i}`);
+                const val = switches[i];
+                paddle.textContent = val;
+                if (val === 1) {
+                    paddle.classList.remove('rocker-down');
+                    paddle.classList.add('rocker-up');
+                } else {
+                    paddle.classList.remove('rocker-up');
+                    paddle.classList.add('rocker-down');
+                }
+            }
+
+            // 2. อัปเดต LOGIC MONITOR (D7 - D0)
+            // บนบอร์ด NX-100Plus หากไม่ได้เสียบสายเข้า Monitor จะแสดงสถานะตาม Logic Switch หรือสายที่เสียบเข้า MON-x
+            for (let i = 0; i < 8; i++) {
+                const led = document.getElementById(`mon-led-${i}`);
+                const hasCustomWire = wires.some(w => w.to === `MON-${i}` || w.from === `MON-${i}`);
+                const stateVal = hasCustomWire ? (signals[`MON-${i}`] || 0) : switches[i];
+
+                if (stateVal === 1) {
+                    led.classList.remove('monitor-led-off');
+                    led.classList.add('monitor-led-on');
+                } else {
+                    led.classList.remove('monitor-led-on');
+                    led.classList.add('monitor-led-off');
+                }
+            }
+
+            // 3. อัปเดตจอ BINARY TO HEX. DECODER (หลักซ้ายและหลักขวา)
+            const leftBits = {
+                D: signals['HEX-L-D'] || 0,
+                C: signals['HEX-L-C'] || 0,
+                B: signals['HEX-L-B'] || 0,
+                A: signals['HEX-L-A'] || 0,
+                DP: signals['HEX-L-DP'] || 0
+            };
+            const rightBits = {
+                D: signals['HEX-R-D'] || 0,
+                C: signals['HEX-R-C'] || 0,
+                B: signals['HEX-R-B'] || 0,
+                A: signals['HEX-R-A'] || 0,
+                DP: signals['HEX-R-DP'] || 0
+            };
+
+            const valL = (leftBits.D * 8) + (leftBits.C * 4) + (leftBits.B * 2) + (leftBits.A * 1);
+            const valR = (rightBits.D * 8) + (rightBits.C * 4) + (rightBits.B * 2) + (rightBits.A * 1);
+
+            update7SegmentDisplay('L', valL, leftBits.DP);
+            update7SegmentDisplay('R', valR, rightBits.DP);
+
+            // 4. วาดเส้นสายจัมเปอร์ใหม่
+            renderWiresSVG();
+
+            // 5. อัปเดตกล่องวิเคราะห์ผลแบบเรียลไทม์
+            const swHigh = (switches[7]*8) + (switches[6]*4) + (switches[5]*2) + switches[4];
+            const swLow  = (switches[3]*8) + (switches[2]*4) + (switches[1]*2) + switches[0];
+            document.getElementById('info-sw-bin').textContent = 
+                `${switches[7]}${switches[6]}${switches[5]}${switches[4]} ${switches[3]}${switches[2]}${switches[1]}${switches[0]}₂`;
+            document.getElementById('info-sw-hex').textContent = 
+                `${HEX_PATTERNS[swHigh].hex.toUpperCase()}${HEX_PATTERNS[swLow].hex.toUpperCase()}₁₆`;
+
+            const hexL = HEX_PATTERNS[valL].hex;
+            const hexR = HEX_PATTERNS[valR].hex;
+            const totalDec = (valL * 16) + valR;
+
+            document.getElementById('info-L-bin').textContent = `${leftBits.D}${leftBits.C}${leftBits.B}${leftBits.A}₂`;
+            document.getElementById('info-L-dec').textContent = valL;
+            document.getElementById('info-L-hex').textContent = hexL;
+
+            document.getElementById('info-R-bin').textContent = `${rightBits.D}${rightBits.C}${rightBits.B}${rightBits.A}₂`;
+            document.getElementById('info-R-dec').textContent = valR;
+            document.getElementById('info-R-hex').textContent = hexR;
+
+            document.getElementById('info-total-hex').textContent = `${hexL.toUpperCase()}${hexR.toUpperCase()}₁₆`;
+            document.getElementById('info-total-dec').textContent = `${totalDec}₁₀`;
+
+            // 6. อัปเดตตารางค่าความจริงและตรวจโจทย์
+            renderTruthTable(valL, valR);
+            checkLabChallenge(valL, valR);
+        }
+
+        function update7SegmentDisplay(side, val, dpVal) {
+            const pattern = HEX_PATTERNS[val].segs;
+            SEG_NAMES.forEach((seg, idx) => {
+                const el = document.getElementById(`${side}-seg-${seg}`);
+                if (pattern[idx] === 1) {
+                    el.classList.remove('seg-off');
+                    el.classList.add('seg-on');
+                } else {
+                    el.classList.remove('seg-on');
+                    el.classList.add('seg-off');
+                }
+            });
+            const dpEl = document.getElementById(`${side}-seg-dp`);
+            if (dpVal === 1) {
+                dpEl.classList.remove('seg-off');
+                dpEl.classList.add('seg-on');
+            } else {
+                dpEl.classList.remove('seg-on');
+                dpEl.classList.add('seg-off');
+            }
+        }
+
+        // ==================== ตารางค่าความจริง Truth Table ====================
+        function renderTruthTable(activeL, activeR) {
+            const tbody = document.getElementById('truth-table-body');
+            tbody.innerHTML = '';
+
+            HEX_PATTERNS.forEach(row => {
+                const isL = row.dec === activeL;
+                const isR = row.dec === activeR;
+                const d = (row.dec >> 3) & 1;
+                const c = (row.dec >> 2) & 1;
+                const b = (row.dec >> 1) & 1;
+                const a = row.dec & 1;
+
+                let rowClass = 'hover:bg-slate-800/50 transition-colors';
+                let badge = '<span class="text-slate-600">-</span>';
+
+                if (isL && isR) {
+                    rowClass = 'bg-gradient-to-r from-amber-500/25 to-emerald-500/25 text-white font-bold';
+                    badge = '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold">ซ้าย & ขวา</span>';
+                } else if (isL) {
+                    rowClass = 'bg-amber-500/20 text-amber-200 font-bold';
+                    badge = '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold">หลักซ้าย</span>';
+                } else if (isR) {
+                    rowClass = 'bg-emerald-500/20 text-emerald-200 font-bold';
+                    badge = '<span class="px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-bold">หลักขวา</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = rowClass;
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2">${row.dec}</td>
+                    <td class="py-1.5 px-2 ${d ? 'text-red-400 font-bold' : 'text-slate-500'}">${d}</td>
+                    <td class="py-1.5 px-2 ${c ? 'text-red-400 font-bold' : 'text-slate-500'}">${c}</td>
+                    <td class="py-1.5 px-2 ${b ? 'text-red-400 font-bold' : 'text-slate-500'}">${b}</td>
+                    <td class="py-1.5 px-2 ${a ? 'text-red-400 font-bold' : 'text-slate-500'}">${a}</td>
+                    <td class="py-1.5 px-2 text-red-400 font-extrabold text-sm">${row.hex}</td>
+                    <td class="py-1.5 px-2 text-slate-400 text-[11px]">${row.label}</td>
+                    <td class="py-1.5 px-2 font-sans">${badge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==================== โหมดนับอัตโนมัติ 00 - FF ====================
+        function toggleAutoCount() {
+            if (autoCountTimer) {
+                stopAutoCount();
+            } else {
+                closeQuiz();
+                // หากยังไม่ได้ต่อสายเลย ให้ต่อสายมาตรฐานให้อัตโนมัติเพื่อให้เห็นการนับ
+                if (wires.length === 0) wireStandardPreset();
+
+                const btn = document.getElementById('btn-autocount');
+                const txt = document.getElementById('autocount-text');
+                btn.classList.remove('bg-sky-600', 'hover:bg-sky-500');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                txt.textContent = 'หยุดนับอัตโนมัติ';
+
+                let current = 0;
+                for (let i = 0; i < 8; i++) current |= (switches[i] << i);
+
+                autoCountTimer = setInterval(() => {
+                    current = (current + 1) % 256;
+                    for (let i = 0; i < 8; i++) {
+                        switches[i] = (current >> i) & 1;
+                    }
+                    updateBoardState();
+                }, 500);
+            }
+        }
+
+        function stopAutoCount() {
+            if (autoCountTimer) {
+                clearInterval(autoCountTimer);
+                autoCountTimer = null;
+                const btn = document.getElementById('btn-autocount');
+                const txt = document.getElementById('autocount-text');
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+                btn.classList.add('bg-sky-600', 'hover:bg-sky-500');
+                txt.textContent = 'นับอัตโนมัติ (00–FF)';
+            }
+        }
+
+        // ==================== โหมดโจทย์ฝึกปฏิบัติ Lab Challenge ====================
+        function startLabChallenge() {
+            stopAutoCount();
+            const targetL = Math.floor(Math.random() * 15) + 1; // 1 - F เพื่อไม่ให้เป็น 00 ง่ายเกินไป
+            const targetR = Math.floor(Math.random() * 15) + 1;
+            currentChallenge = { L: targetL, R: targetR };
+
+            const targetHex = `${HEX_PATTERNS[targetL].hex.toUpperCase()}${HEX_PATTERNS[targetR].hex.toUpperCase()}`;
+            const targetDec = (targetL * 16) + targetR;
+
+            document.getElementById('quiz-banner').classList.remove('hidden');
+            document.getElementById('quiz-prompt').innerHTML = 
+                `จงต่อสายจัมเปอร์และปรับสวิตช์ให้จอแสดงผลเลขฐานสิบหก : <strong class="text-amber-300 text-lg font-mono-tech underline">${targetHex}₁₆</strong> <span class="text-xs text-amber-200/90">(ค่าฐานสิบ = ${targetDec})</span>`;
+            
+            const statusEl = document.getElementById('quiz-status');
+            statusEl.textContent = 'กำลังรอการต่อสายและปรับสวิตช์...';
+            statusEl.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-slate-300';
+        }
+
+        function checkLabChallenge(valL, valR) {
+            if (!currentChallenge) return;
+            const statusEl = document.getElementById('quiz-status');
+            if (valL === currentChallenge.L && valR === currentChallenge.R) {
+                statusEl.textContent = '✓ ถูกต้อง! ต่อวงจรและปรับลอจิกสำเร็จ';
+                statusEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500 text-slate-950 animate-bounce';
+            } else {
+                statusEl.textContent = 'ยังไม่ตรงตามโจทย์ (ตรวจสอบสายและบิต D7–D0)';
+                statusEl.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-amber-300';
+            }
+        }
+
+        function closeQuiz() {
+            currentChallenge = null;
+            document.getElementById('quiz-banner').classList.add('hidden');
+        }
+
+        // ==================== เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ ====================
+        window.onload = () => {
+            buildBreadboard();
+            // เริ่มต้นด้วยการต่อสายมาตรฐานให้เห็นภาพรวมชัดเจน (ผู้เรียนกด "ถอดสายทั้งหมด" เพื่อฝึกเองได้)
+            wireStandardPreset();
+        };
+
+        // วาดสายใหม่เมื่อมีการปรับขนาดหน้าจอ
+        window.addEventListener('resize', () => {
+            renderWiresSVG();
+        });
+    </script>
+</body>
+</html>
