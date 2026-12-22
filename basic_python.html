@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>งูน้อยฝึกพิมพ์ Python</title>
+<meta name="claude:search" content="เกมฝึกเขียนโค้ด Python สำหรับผู้เริ่มต้น 30 ข้อ ผู้เล่นพิมพ์โค้ดเองโดยมีระบบเดาคำช่วย ผ่านแต่ละข้องูสีน้ำเงินจะกินแอปเปิลบนสนามหญ้า ครบ 30 ข้อได้ใบจบหลักสูตรเป็น PDF ไว้พิมพ์. Python typing game, coding practice, snake game, certificate, mobile friendly.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=JetBrains+Mono:wght@500&family=Mitr:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd94a,#2d270c);--ink:light-dark(#1f2413,#fbf1c9);--panel:light-dark(#fffdf3,#1c190a);--line:light-dark(#d9b625,#5b5020);--lawn:light-dark(#8fce5a,#3f6b2c);--lawn2:light-dark(#83c24e,#386226);--red:#c92f1d;--blue:light-dark(#1f5fa8,#5b9be0);--ed:#10352b;--edink:#f3f7e4;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,button{font-family:Mitr,Anuphan,"Noto Sans Thai",sans-serif;font-weight:500}
+h1,h2,p{margin:0}
+.w{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+button{min-height:44px;border:0;border-radius:12px;padding:6px 18px;font-size:17px;cursor:pointer;background:var(--panel);color:var(--ink);touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+code,pre{font-family:var(--mono);font-variant-ligatures:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 20px;padding-block:14px 10px}
+h1{font-size:clamp(23px,4.4vw,38px);line-height:1.35;font-weight:600}
+#left{font-weight:600}
+.lawn{background:var(--lawn)}
+#board{display:block;width:100%;max-width:1180px;margin:auto;height:auto;user-select:none}
+#body,#belly{transition:stroke-dasharray .6s ease}
+#head{transition:transform .6s ease}
+.t{cursor:pointer}.t.no{cursor:default}
+.t text{font:600 27px Mitr,sans-serif;text-anchor:middle;fill:#fff}
+.t:focus-visible{outline:none}.t:focus-visible .ring{stroke:#fff;stroke-width:6}
+</style>
+<header class="w"><h1>งูน้อยฝึกพิมพ์ Python</h1><p id="left" aria-live="polite">เหลืออีก 30 ข้อถึงใบจบหลักสูตร</p></header>
+<div class="lawn"><svg id="board" viewBox="0 0 1080 330" role="group" aria-label="แผนที่โจทย์ 30 ข้อ"></svg></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 36px;padding-block:24px 40px;align-items:start}
+.ch{font-size:15px}
+#qt{font-size:clamp(22px,3.4vw,30px);line-height:1.4;margin-bottom:6px}
+#qq{white-space:pre-line}
+#qq code,#msg code{background:var(--panel);border-radius:6px;padding:1px 6px;font-size:.92em;overflow-wrap:anywhere}
+.lab{font-weight:600;margin-top:16px;font-size:15px}
+.ex{margin:4px 0 0;background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6;overflow-x:auto}
+.ed{position:relative;background:var(--ed);border-radius:16px;height:242px;overflow:hidden}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:500 17px/1.6 var(--mono);font-variant-ligatures:none;white-space:pre;tab-size:4;letter-spacing:0;border:0}
+.ed pre{color:var(--edink);overflow:hidden;pointer-events:none}
+.ed textarea{width:100%;height:100%;background:none;color:transparent;caret-color:#ffd94a;resize:none;overflow:auto;outline:none}
+.ed textarea::placeholder{color:#9fbfae;font-family:Anuphan,sans-serif}
+.ed:focus-within{box-shadow:0 0 0 3px var(--blue)}
+.k{color:#ffb39c}.s{color:#ffe27a}.n{color:#a9d8ff}.f{color:#b8ec8c}.g{color:#7fa593}
+#sug{display:flex;gap:8px;overflow-x:auto;padding:10px 3px;min-height:64px;align-items:center}
+#sug button{flex:none;font:500 16px var(--mono);background:var(--blue);color:light-dark(#fff,#10130a);padding:6px 14px}
+#sug span{font-size:15px}
+#keys{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-bottom:12px}
+#keys button{font:500 17px var(--mono);padding:0;border-radius:9px}
+#keys .wide{grid-column:span 2;font:500 14px Mitr,sans-serif}
+@media(pointer:coarse),(max-width:760px){#keys{display:grid}}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+.act .go{flex:1 1 150px}
+#msg{margin-top:14px;min-height:28px}
+#out{background:var(--panel);border-radius:12px;padding:12px 14px;margin:8px 0 14px;font-size:16px;overflow-x:auto}
+#next{width:100%}
+.foot{padding-bottom:32px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;font-size:15px}
+@media(max-width:760px){#play .act button{flex:1 1 40%}#play .act .go{flex-basis:100%}main{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:16px 28px}.ed{height:200px}}
+</style>
+<main class="w" id="play">
+ <section>
+  <p class="ch" id="qc"></p><h2 id="qt"></h2><p id="qq"></p>
+  <p class="lab">ตัวอย่างที่คล้ายกัน</p><pre class="ex" id="eg"></pre>
+  <p class="lab">ผลลัพธ์ที่ต้องได้</p><pre class="ex" id="want"></pre>
+ </section>
+ <section>
+  <div class="ed"><pre id="hl" aria-hidden="true"></pre><textarea id="code" aria-label="พิมพ์โค้ด Python" placeholder="พิมพ์โค้ดตรงนี้" wrap="off" spellcheck="false" autocapitalize="none" autocorrect="off" autocomplete="off"></textarea></div>
+  <div id="sug" aria-label="คำที่เดาให้"></div>
+  <div id="keys"></div>
+  <div class="act"><button class="go" id="run">ตรวจโค้ด</button><button id="hint">ใบ้คำถัดไป</button><button id="show">ดูเฉลย</button></div>
+  <div id="msg" aria-live="polite"></div>
+  <pre id="out" hidden></pre>
+  <button class="go" id="next" hidden></button>
+ </section>
+</main>
+
+<style>
+#cert{background:#1f5fa8;color:#fff;padding-block:32px 40px;scroll-margin-top:0}
+#cert h2{font-size:clamp(26px,5vw,42px);line-height:1.35}
+#cert label{display:block;margin:14px 0 4px;font-weight:600}
+#cert input{width:min(100%,420px);min-height:48px;border:0;border-radius:12px;padding:8px 14px;font:16px Anuphan,sans-serif;background:#fff;color:#1f2413}
+#cert input:focus-visible,#cert button:focus-visible{outline-color:#ffd94a}
+#cimg{display:block;width:100%;max-width:900px;margin:20px 0;border-radius:4px}
+#cert button{background:#fff;color:#1f2413}#cert .go{background:var(--red);color:#fff;flex:0 1 auto}
+#cmsg{margin-top:12px}
+</style>
+<section id="cert" hidden><div class="w">
+ <h2>จบหลักสูตรแล้ว เก่งมาก</h2>
+ <p>ใส่ชื่อที่อยากให้ขึ้นบนใบ แล้วบันทึกเป็น PDF ขนาด A4 เพื่อพิมพ์</p>
+ <label for="name">ชื่อผู้เรียน</label><input id="name" maxlength="50" autocomplete="name" placeholder="เช่น มะลิ ใจดี">
+ <img id="cimg" alt="ใบจบหลักสูตร">
+ <div class="act"><button class="go" id="pdf" hidden>บันทึก PDF เพื่อพิมพ์</button><button id="png" hidden>บันทึกเป็นรูป</button><button class="go" id="prt" hidden>พิมพ์ใบนี้</button></div>
+ <p id="cmsg" aria-live="polite">กดค้างหรือคลิกขวาที่รูปเพื่อบันทึกได้เช่นกัน</p>
+</div></section>
+<style>.foot{padding-top:20px}@media print{@page{size:A4 landscape;margin:0}body{background:#fff}#app>:not(#cert),#cert .w>:not(img){display:none!important}#cert,#cert .w{padding:0;max-width:none}#cimg{width:100vw;max-width:none;margin:0}}</style>
+<footer class="w foot"><p>เกมตรวจโดยเทียบโค้ดกับโจทย์ จึงต้องใช้ชื่อตัวแปรและค่าตามที่บอก ความคืบหน้าเก็บไว้ในเครื่องนี้</p><button id="reset">เริ่มใหม่ทั้งหมด</button></footer>
+</div>
+
+<script id="qs" type="application/json">[
+{"t":"คำแรกถึงโลก","q":"ใช้ `print` แสดงคำว่า `Hello`","eg":"print(\"Hi\")","a":["print(\"Hello\")"],"o":"Hello"},
+{"t":"ให้ Python บวกเลข","q":"แสดงผลของ `10 + 5`\nตัวเลขไม่ต้องใส่เครื่องหมายคำพูด","eg":"print(3 + 4)","a":["print(10 + 5)"],"o":"15"},
+{"t":"ตัวแปรเก็บข้อความ","q":"ให้ตัวแปร `name` เก็บ `\"Mali\"` แล้วแสดงค่า `name`","eg":"city = \"Phuket\"\nprint(city)","a":["name = \"Mali\"\nprint(name)"],"o":"Mali"},
+{"t":"แสดงสองอย่างพร้อมกัน","q":"ให้ `age` เท่ากับ `12` แล้วแสดงข้อความ `\"Age:\"` ตามด้วย `age` โดยคั่นด้วยจุลภาค","eg":"price = 50\nprint(\"Price:\", price)","a":["age = 12\nprint(\"Age:\", age)"],"o":"Age: 12"},
+{"t":"คูณตัวแปร","q":"ให้ `x` เท่ากับ `7` และ `y` เท่ากับ `3` แล้วแสดงผลของ `x` คูณ `y`","eg":"a = 2\nb = 5\nprint(a * b)","a":["x = 7\ny = 3\nprint(x * y)","x, y = 7, 3\nprint(x * y)"],"o":"21"},
+{"t":"หารเอาเศษ","q":"แสดงเศษจากการหาร `17` ด้วย `5`\nเครื่องหมาย `%` ให้เศษของการหาร","eg":"print(10 % 3)","a":["print(17 % 5)"],"o":"2"},
+{"t":"ยกกำลัง","q":"แสดง `2` ยกกำลัง `8`\nยกกำลังใช้ดอกจันสองตัว","eg":"print(3 ** 2)","a":["print(2 ** 8)"],"o":"256"},
+{"t":"นับตัวอักษร","q":"ให้ `word` เก็บ `\"python\"` แล้วใช้ `len` แสดงจำนวนตัวอักษรของ `word`","eg":"pet = \"cat\"\nprint(len(pet))","a":["word = \"python\"\nprint(len(word))"],"o":"6"},
+{"t":"ทำเป็นตัวพิมพ์ใหญ่","q":"ให้ `word` เก็บ `\"snake\"` แล้วแสดง `word` เป็นตัวพิมพ์ใหญ่ด้วย `.upper()`","eg":"pet = \"cat\"\nprint(pet.upper())","a":["word = \"snake\"\nprint(word.upper())"],"o":"SNAKE"},
+{"t":"แทรกตัวแปรในข้อความ","q":"ให้ `name` เก็บ `\"Mali\"` แล้วใช้ f-string แสดง `Hi Mali`\nใส่ `f` หน้าเครื่องหมายคำพูด และครอบตัวแปรด้วย `{ }`","eg":"city = \"Phuket\"\nprint(f\"Go to {city}\")","a":["name = \"Mali\"\nprint(f\"Hi {name}\")"],"o":"Hi Mali"},
+{"t":"ถ้าเป็นจริงจึงทำ","q":"ให้ `age` เท่ากับ `20`\nถ้า `age` มากกว่าหรือเท่ากับ `18` ให้แสดง `\"Adult\"`","eg":"temp = 35\nif temp >= 30:\n    print(\"Hot\")","a":["age = 20\nif age >= 18:\n    print(\"Adult\")"],"o":"Adult"},
+{"t":"ถ้าไม่ใช่ล่ะ","q":"ให้ `score` เท่ากับ `45`\nถ้า `score` มากกว่าหรือเท่ากับ `50` แสดง `\"Pass\"` ถ้าไม่ใช่แสดง `\"Fail\"`","eg":"temp = 20\nif temp >= 30:\n    print(\"Hot\")\nelse:\n    print(\"Cool\")","a":["score = 45\nif score >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")"],"o":"Fail"},
+{"t":"หลายเงื่อนไข","q":"ให้ `score` เท่ากับ `75`\nถ้า `>= 80` แสดง `\"A\"`\nหรือถ้า `>= 70` แสดง `\"B\"`\nนอกนั้นแสดง `\"C\"`","eg":"n = 0\nif n > 0:\n    print(\"plus\")\nelif n < 0:\n    print(\"minus\")\nelse:\n    print(\"zero\")","a":["score = 75\nif score >= 80:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")"],"o":"B"},
+{"t":"ต้องจริงทั้งคู่","q":"ให้ `n` เท่ากับ `8`\nถ้า `n > 5` และ `n < 10` แสดง `\"Yes\"`\nเชื่อมสองเงื่อนไขด้วย `and`","eg":"t = 25\nif t > 20 and t < 30:\n    print(\"Nice\")","a":["n = 8\nif n > 5 and n < 10:\n    print(\"Yes\")","n = 8\nif 5 < n < 10:\n    print(\"Yes\")"],"o":"Yes"},
+{"t":"แปลงข้อความเป็นตัวเลข","q":"ให้ `num` เก็บค่า `\"5\"` ที่แปลงเป็นตัวเลขด้วย `int` แล้วแสดง `num + 1`","eg":"age = int(\"12\")\nprint(age + 3)","a":["num = int(\"5\")\nprint(num + 1)"],"o":"6"},
+{"t":"ทำซ้ำด้วย for","q":"วน `i` ใน `range(5)` แล้วแสดง `i` ทุกรอบ\n`range(5)` เริ่มนับจาก 0","eg":"for i in range(3):\n    print(i)","a":["for i in range(5):\n    print(i)"],"o":"0\n1\n2\n3\n4"},
+{"t":"กำหนดจุดเริ่มและจุดจบ","q":"วน `i` ใน `range(1, 4)` แล้วแสดง `i * 2` ทุกรอบ","eg":"for i in range(2, 5):\n    print(i * 10)","a":["for i in range(1, 4):\n    print(i * 2)"],"o":"2\n4\n6"},
+{"t":"บวกสะสม","q":"ให้ `total` เท่ากับ `0`\nวน `i` ใน `range(1, 6)` แล้วบวก `i` เข้า `total` ด้วย `+=`\nจบลูปแล้วแสดง `total`","eg":"total = 0\nfor i in range(1, 4):\n    total += i\nprint(total)","a":["total = 0\nfor i in range(1, 6):\n    total += i\nprint(total)","total = 0\nfor i in range(1, 6):\n    total = total + i\nprint(total)"],"o":"15"},
+{"t":"นับถอยหลังด้วย while","q":"ให้ `n` เท่ากับ `3`\nตราบใดที่ `n > 0` ให้แสดง `n` แล้วลด `n` ลง `1` ด้วย `-=`","eg":"n = 2\nwhile n > 0:\n    print(n)\n    n -= 1","a":["n = 3\nwhile n > 0:\n    print(n)\n    n -= 1","n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1"],"o":"3\n2\n1"},
+{"t":"หยุดลูปกลางทาง","q":"วน `i` ใน `range(10)`\nถ้า `i == 3` ให้ `break`\nจากนั้นแสดง `i` ในลูป","eg":"for i in range(9):\n    if i == 2:\n        break\n    print(i)","a":["for i in range(10):\n    if i == 3:\n        break\n    print(i)"],"o":"0\n1\n2"},
+{"t":"ลิสต์และลำดับ","q":"ให้ `fruits` เป็นลิสต์ที่มี `\"apple\"` และ `\"mango\"` แล้วแสดงตัวแรก\nตัวแรกอยู่ที่ลำดับ `0`","eg":"pets = [\"cat\", \"dog\"]\nprint(pets[0])","a":["fruits = [\"apple\", \"mango\"]\nprint(fruits[0])"],"o":"apple"},
+{"t":"เพิ่มของเข้าลิสต์","q":"ให้ `nums` เป็นลิสต์ `[1, 2]`\nเพิ่ม `3` ด้วย `.append()` แล้วแสดง `nums`","eg":"pets = [\"cat\"]\npets.append(\"dog\")\nprint(pets)","a":["nums = [1, 2]\nnums.append(3)\nprint(nums)"],"o":"[1, 2, 3]"},
+{"t":"วนดูทุกตัวในลิสต์","q":"ให้ `colors` เป็นลิสต์ที่มี `\"red\"` และ `\"blue\"` แล้ววน `c` ใน `colors` เพื่อแสดง `c`","eg":"pets = [\"cat\", \"dog\"]\nfor p in pets:\n    print(p)","a":["colors = [\"red\", \"blue\"]\nfor c in colors:\n    print(c)"],"o":"red\nblue"},
+{"t":"หาค่ามากที่สุด","q":"ให้ `nums` เป็นลิสต์ `[4, 9, 2]` แล้วแสดงค่ามากที่สุดด้วย `max`","eg":"nums = [5, 1, 3]\nprint(min(nums))","a":["nums = [4, 9, 2]\nprint(max(nums))"],"o":"9"},
+{"t":"ดิกชันนารี","q":"ให้ `pet` เป็นดิกชันนารีที่คีย์ `\"name\"` มีค่า `\"Milo\"` แล้วแสดงค่าของคีย์นั้น","eg":"car = {\"color\": \"red\"}\nprint(car[\"color\"])","a":["pet = {\"name\": \"Milo\"}\nprint(pet[\"name\"])"],"o":"Milo"},
+{"t":"สร้างฟังก์ชัน","q":"สร้างฟังก์ชัน `hello` ที่แสดง `\"Hello\"` แล้วเรียกใช้หนึ่งครั้ง","eg":"def bye():\n    print(\"Bye\")\nbye()","a":["def hello():\n    print(\"Hello\")\nhello()"],"o":"Hello"},
+{"t":"ส่งค่าเข้าฟังก์ชัน","q":"สร้างฟังก์ชัน `greet` ที่รับ `name` แล้วแสดง `f\"Hi {name}\"`\nจากนั้นเรียกใช้ด้วยค่า `\"Mali\"`","eg":"def bye(name):\n    print(f\"Bye {name}\")\nbye(\"Tom\")","a":["def greet(name):\n    print(f\"Hi {name}\")\ngreet(\"Mali\")"],"o":"Hi Mali"},
+{"t":"ส่งค่ากลับด้วย return","q":"สร้างฟังก์ชัน `add` ที่รับ `a` และ `b` แล้วคืนค่า `a + b`\nจากนั้นแสดงผลของ `add(2, 3)`","eg":"def double(n):\n    return n * 2\nprint(double(4))","a":["def add(a, b):\n    return a + b\nprint(add(2, 3))"],"o":"5"},
+{"t":"สร้างลิสต์ในบรรทัดเดียว","q":"ให้ `squares` เป็นลิสต์ของ `n * n` สำหรับ `n` ใน `range(4)` แล้วแสดง `squares`","eg":"tens = [n * 10 for n in range(3)]\nprint(tens)","a":["squares = [n * n for n in range(4)]\nprint(squares)","squares = [n ** 2 for n in range(4)]\nprint(squares)"],"o":"[0, 1, 4, 9]"},
+{"t":"ด่านสุดท้าย นับเลขคู่","q":"สร้างฟังก์ชัน `count_even` ที่รับ `nums`\nให้ `total` เท่ากับ `0`\nวน `n` ใน `nums` ถ้า `n % 2 == 0` ให้เพิ่ม `total` ทีละ `1`\nจบลูปแล้วคืนค่า `total`\nจากนั้นแสดงผลของ `count_even([1, 2, 4, 6])`","eg":"def count_big(nums):\n    total = 0\n    for n in nums:\n        if n > 9:\n            total += 1\n    return total\nprint(count_big([5, 12]))","a":["def count_even(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 0:\n            total += 1\n    return total\nprint(count_even([1, 2, 4, 6]))","def count_even(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 0:\n            total = total + 1\n    return total\nprint(count_even([1, 2, 4, 6]))"],"o":"3"}
+]</script>
+<script>
+{
+const $=i=>document.getElementById(i), Q=JSON.parse($('qs').textContent), N=Q.length, KEY='pysnake-th-v1';
+const CH=['แสดงผลและตัวแปร','คำนวณและข้อความ','เงื่อนไข','ทำซ้ำ','ลิสต์และดิกชันนารี','ฟังก์ชัน'];
+const KW='and as break continue def elif else False for from if import in is None not or pass return True while'.split(' ');
+const FN='print len int str float range input list dict sum max min abs round sorted append upper lower type'.split(' ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const RE=/[fF]?"[^"\n]*"|[fF]?'[^'\n]*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|\*\*|\/\/|[-+*\/%=!<>]=|\s+|./gu;
+const ta=$('code');
+// done[i]: 1 = ทำเอง, 2 = ดูเฉลย
+let S={cur:0,done:{},peek:{},draft:{},name:'',date:''};
+
+/* ---------- ตรวจโค้ด ---------- */
+function tok(src){
+  const out=[],st=[0];let ln=0;
+  for(const raw of src.replace(/\t/g,'    ').split('\n')){
+    ln++;const row=[];
+    for(const m of raw.trimStart().matchAll(RE)){
+      const x=m[0];if(x==='#')break;if(!x.trim())continue;
+      const q=/^[fF]?(["']).*\1$/.test(x)&&x.length>1;
+      row.push({v:q?(/^f/i.test(x)?'f':'')+'"'+x.replace(/^[fF]?./,'').slice(0,-1)+'"':x,ln});
+    }
+    if(!row.length)continue;
+    const ind=raw.length-raw.trimStart().length;
+    if(ind>st.at(-1)){st.push(ind);out.push({v:'IN',ln})}
+    while(ind<st.at(-1)){st.pop();out.push({v:ind>st.at(-1)?'BAD':'DE',ln})}
+    out.push(...row,{v:'NL',ln});
+  }
+  while(st.length>1){st.pop();out.push({v:'DE',ln})}
+  out.push({v:'END',ln});return out;
+}
+function diff(src,q){
+  const g=tok(src);let best=null;
+  for(const a of q.a){
+    const e=tok(a);let i=0;while(i<e.length&&i<g.length&&e[i].v===g[i].v)i++;
+    if(i===e.length)return null;
+    if(!best||i>best.i)best={i,want:e[i].v,got:g[i].v,ln:g[i].ln};
+  }
+  return best;
+}
+const NAMES={IN:'ย่อหน้า 4 ช่อง',DE:'เลิกย่อหน้า',NL:'ขึ้นบรรทัดใหม่',END:'จบโค้ดได้แล้ว'};
+function why(d){
+  const at='บรรทัด '+d.ln+': ',{want:w,got:g}=d;
+  if(d.i===0&&g==='END')return 'ยังไม่มีโค้ด ลองพิมพ์ตามโจทย์ดูก่อน';
+  if(/^["'“”]$/.test(g))return at+'ลืมปิดเครื่องหมายคำพูด';
+  if(g==='BAD')return at+'ย่อหน้าไม่ตรงกับบรรทัดก่อนหน้า';
+  if(w==='IN')return g==='END'?'ยังไม่จบ บรรทัดถัดไปต้องย่อหน้า 4 ช่อง':at+'ต้องย่อหน้า 4 ช่อง เพราะอยู่ข้างในบรรทัดก่อนหน้า';
+  if(g==='IN')return at+'ย่อหน้าเกินมา';
+  if(w==='DE')return at+'ต้องเลื่อนกลับไปชิดซ้ายกว่านี้';
+  if(g==='END')return 'ถูกมาตลอดเลย แต่ยังไม่ครบ พิมพ์ต่อได้';
+  if(w===':')return at+'ลืมเครื่องหมาย `:`';
+  if(w===')'||w===']'||w==='}')return at+'ลองดูวงเล็บปิด `'+w+'`';
+  if(w.toLowerCase()===g.toLowerCase())return at+'ตัวพิมพ์เล็กใหญ่ต้องตรงกัน เปลี่ยน `'+g+'` เป็น `'+w+'`';
+  if(g==='DE')return at+'บรรทัดนี้หรือบรรทัดก่อนหน้ายังย่อหน้าไม่ถูก';
+  if(g==='NL')return at+'ท้ายบรรทัดยังไม่ครบ';
+  if(w==='NL'||w==='END')return at+'มี `'+g+'` เกินมา';
+  return at+'ตรง `'+g+'` ยังไม่ตรงกับโจทย์';
+}
+
+/* ---------- กระดานงู ---------- */
+const P=[[45,55]];for(let i=0;i<N;i++){const r=i/10|0,c=r%2?9-i%10:i%10;P.push([135+c*98,55+r*110])}
+const LEN=[0];for(let i=1;i<P.length;i++)LEN.push(LEN[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+const pts=P.map(p=>p.join()).join(' ');
+let sq='';for(let r=0;r<3;r++)for(let c=0;c<11;c++)if((r+c)%2)sq+=`<rect x="${c*98-12}" y="${r*110}" width="98" height="110"/>`;
+$('board').innerHTML=`<g style="fill:var(--lawn2)">${sq}</g><g id="apples"></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline id="body" points="${pts}" stroke="#1f5fa8" stroke-width="66"/><polyline id="belly" points="${pts}" stroke="#3f86d6" stroke-width="40"/></g>
+<g id="tiles"></g>
+<g id="head" pointer-events="none"><path d="M34 6h22m0 0l12-8m-12 8l12 8" stroke="#c92f1d" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse rx="44" ry="40" fill="#174c8a"/><ellipse cx="-3" cy="-5" rx="38" ry="32" fill="#2f74c0"/><circle cx="10" cy="-17" r="13" fill="#fff"/><circle cx="10" cy="17" r="13" fill="#fff"/><circle cx="15" cy="-17" r="6.5" fill="#14210f"/><circle cx="15" cy="17" r="6.5" fill="#14210f"/></g>`;
+const count=()=>Object.keys(S.done).length;
+function board(){
+  const d=count();
+  for(const i of['body','belly'])$(i).style.strokeDasharray=LEN[d]+' 9999';
+  const row=d?((d-1)/10|0):0,flip=row===1;
+  $('head').style.transform=`translate(${P[d][0]}px,${P[d][1]}px) scaleX(${flip?-1:1})`;
+  $('apples').innerHTML=Q.map((_,i)=>{const[x,y]=P[i+1];return S.done[i]?'':`<g transform="translate(${x} ${y})"><ellipse cy="33" rx="27" ry="6" fill="#0003"/><path d="M0-20C-14-32-36-22-33 3-31 24-14 36 0 29 14 36 31 24 33 3 36-22 14-32 0-20Z" fill="${i===d?'#d93322':'#b9503c'}"/><path d="M-22-10q3-9 11-9" stroke="#fff9" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0-20q0-10 6-16" stroke="#4d3214" stroke-width="5" fill="none"/><path d="M5-28q10-13 22-7-8 12-22 7Z" fill="#2f6b1c"/></g>`}).join('');
+  $('tiles').innerHTML=Q.map((q,i)=>{const[x,y]=P[i+1],ok=i<=d,hid=i===d-1;
+    return `<g class="t${ok?'':' no'}" data-i="${i}" ${ok?'role="button" tabindex="0"':'aria-disabled="true"'} aria-label="ข้อ ${i+1} ${S.done[i]?'ผ่านแล้ว':ok?'กำลังทำ':'ยังล็อก'}" transform="translate(${x} ${y})"><rect class="ring" x="-46" y="-51" width="92" height="102" rx="16" fill="transparent" ${i===S.cur?'stroke="#fff" stroke-width="6"':''}/>${hid?'':`<text y="13">${i+1}</text>`}</g>`}).join('');
+  $('left').textContent=d<N?`เหลืออีก ${N-d} ข้อถึงใบจบหลักสูตร`:'ครบ 30 ข้อแล้ว';
+}
+const pick=e=>{const t=e.target.closest('.t');if(t&&!t.classList.contains('no')){e.preventDefault();open(+t.dataset.i)}};
+$('board').onclick=pick;$('board').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')pick(e)};
+
+/* ---------- ตัวแก้ไขและเดาคำ ---------- */
+function paint(s){
+  return [...s.matchAll(RE)].map(([x])=>{
+    const c=/^[fF]?["']/.test(x)?'s':/^\d/.test(x)?'n':KW.includes(x)?'k':FN.includes(x)?'f':'';
+    return c?`<span class="${c}">${esc(x)}</span>`:x==='\n'?x:esc(x)}).join('');
+}
+const hlText=s=>s.split('\n').map(paint).join('\n');
+let top1='';
+function guess(){
+  if(ta.selectionStart!==ta.selectionEnd)return[];
+  const pos=ta.selectionStart,pre=(ta.value.slice(0,pos).match(/[A-Za-z_]\w*$/)||[''])[0];
+  if(!pre||/^\w/.test(ta.value.slice(pos)))return[];
+  const own=Q[S.cur].a[0].match(/[A-Za-z_]\w*/g)||[],mine=ta.value.match(/[A-Za-z_]\w*/g)||[];
+  const low=pre.toLowerCase();
+  return [...new Set([...own,...FN,...KW,...mine])].filter(w=>w.length>pre.length&&w.toLowerCase().startsWith(low)).slice(0,5).map(w=>({w,pre}));
+}
+function draw(){
+  const g=guess(),pos=ta.selectionStart,v=ta.value;
+  top1=g[0]||'';
+  const eol=/^($|\n)/.test(v.slice(pos)),ghost=top1&&eol&&top1.w.startsWith(top1.pre)?top1.w.slice(top1.pre.length):'';
+  // ใส่ตัวคั่นเพื่อให้การลงสีไม่ถูกตัดกลางคำ
+  if(ghost){const a=v.slice(0,pos),b=v.slice(pos);$('hl').innerHTML=hlText(a)+`<span class="g">${esc(ghost)}</span>`+hlText(b)+'\n'}
+  else $('hl').innerHTML=hlText(v)+'\n';
+  $('sug').innerHTML=g.length?g.map((x,i)=>`<button type="button" data-w="${i}">${esc(x.w)}</button>`).join(''):`<span>พิมพ์ตัวอักษรแรก แล้วเกมจะเดาคำให้ตรงนี้</span>`;
+  $('sug').list=g;sync();
+}
+const sync=()=>{$('hl').scrollTop=ta.scrollTop;$('hl').scrollLeft=ta.scrollLeft};
+function put(t,from=ta.selectionStart){
+  ta.setRangeText(t,from,ta.selectionEnd,'end');changed();
+}
+function changed(){S.draft[S.cur]=ta.value;save();draw()}
+function accept(x){put(x.w,ta.selectionStart-x.pre.length);ta.focus()}
+ta.addEventListener('input',()=>{
+  const p=ta.selectionStart,f=ta.value.replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/\u00a0/g,' ');
+  if(f!==ta.value){ta.value=f;ta.setSelectionRange(p,p)}
+  changed();
+});
+ta.addEventListener('scroll',sync);
+document.addEventListener('selectionchange',()=>{if(document.activeElement===ta)draw()});
+ta.addEventListener('beforeinput',e=>{
+  if(!e.cancelable||e.isComposing)return;
+  const p=ta.selectionStart,line=ta.value.slice(0,p).split('\n').pop();
+  if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){
+    e.preventDefault();put('\n'+line.match(/^ */)[0]+(/:\s*$/.test(line)?'    ':''));ta.scrollLeft=0;
+  }else if(e.inputType==='deleteContentBackward'&&p===ta.selectionEnd&&/^( {4})+$/.test(line)){e.preventDefault();put('',p-4)}
+});
+for(const t of['paste','drop'])ta.addEventListener(t,e=>{e.preventDefault();say('เกมนี้ให้ฝึกพิมพ์เอง จึงวางข้อความไม่ได้')});
+let esc1=false;
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Tab'&&!e.shiftKey&&!esc1){e.preventDefault();top1?accept(top1):put('    ')}
+  esc1=e.key==='Escape';
+});
+const KEYS=['(',')','"',':','=',',','.','_','[',']','{','}','+','-','*','%','<','>','#'];
+$('keys').innerHTML=KEYS.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')+'<button type="button" data-m="-1" aria-label="เลื่อนซ้าย">←</button><button type="button" data-m="1" aria-label="เลื่อนขวา">→</button><button type="button" class="wide" data-k="    ">ย่อหน้า</button><button type="button" data-del="1" aria-label="ลบ">⌫</button>';
+for(const i of['keys','sug'])$(i).addEventListener('mousedown',e=>e.preventDefault());
+$('sug').onclick=e=>{const b=e.target.closest('button');if(b)accept($('sug').list[b.dataset.w])};
+$('keys').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.k)put(d.k);
+  else if(d.m){const p=Math.max(0,Math.min(ta.value.length,ta.selectionStart+ +d.m));ta.setSelectionRange(p,p);draw()}
+  else{const p=ta.selectionStart;if(p===ta.selectionEnd){if(p)put('',p-1)}else put('')}
+  ta.focus();
+};
+
+/* ---------- เล่นเกม ---------- */
+const say=t=>{$('msg').innerHTML=md(t)};
+function open(i,scroll){
+  S.cur=i;const q=Q[i];
+  $('qc').textContent=`ข้อ ${i+1} จาก ${N}: ${CH[i/5|0]}`;$('qt').textContent=q.t;$('qq').innerHTML=md(q.q);
+  $('eg').textContent=q.eg;$('want').textContent=q.o;
+  ta.value=S.draft[i]||'';$('out').hidden=$('next').hidden=true;say(S.done[i]?'ข้อนี้ผ่านแล้ว จะพิมพ์ซ้ำเพื่อฝึกก็ได้':'');
+  $('show').textContent='ดูเฉลย';save();board();draw();
+  if(scroll)$('play').scrollIntoView({block:'start'});
+}
+function run(){
+  const d=diff(ta.value,Q[S.cur]);
+  if(d){$('out').hidden=$('next').hidden=true;say(why(d));return}
+  if(!S.done[S.cur])S.done[S.cur]=S.peek[S.cur]?2:1;
+  const all=count()===N;if(all&&!S.date)S.date=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+  say(all?'ถูกต้อง ครบ 30 ข้อแล้ว':'ถูกต้อง งูน้อยได้กินแอปเปิลแล้ว');
+  $('out').textContent=Q[S.cur].o;$('out').hidden=false;
+  $('next').textContent=all?'รับใบจบหลักสูตร':'ไปข้อ '+(nextI()+1);$('next').hidden=false;
+  save();board();cert();ta.blur();$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'});
+}
+const nextI=()=>S.cur+1<N&&S.cur+1<=count()?S.cur+1:Q.findIndex((_,i)=>!S.done[i]);
+$('run').onclick=run;
+$('next').onclick=()=>{if(count()===N)$('cert').scrollIntoView();else open(nextI(),true)};
+$('hint').onclick=()=>{
+  const d=diff(ta.value,Q[S.cur]);
+  if(!d)return say('ครบแล้ว กดตรวจโค้ดได้เลย');
+  const extra=d.got!=='END'&&d.got!=='NL'&&d.got!=='DE'?` (ตอนนี้บรรทัด ${d.ln} มี \`${({IN:'ย่อหน้า',BAD:'ย่อหน้าไม่ตรง'})[d.got]||d.got}\` อยู่)`:'';
+  say((NAMES[d.want]?'ถัดไปคือ '+NAMES[d.want]:'คำถัดไปคือ `'+d.want+'`')+extra);
+};
+$('show').onclick=()=>{
+  if($('show').textContent==='ซ่อนเฉลย'){$('show').textContent='ดูเฉลย';return say('')}
+  if(!S.done[S.cur])S.peek[S.cur]=1;save();$('show').textContent='ซ่อนเฉลย';
+  $('msg').innerHTML='ดูแล้วพิมพ์ตามเองนะ<pre class="ex">'+hlPlain(Q[S.cur].a[0])+'</pre>';
+};
+const hlPlain=esc;
+let arm=0;
+$('reset').onclick=()=>{
+  if(!arm){$('reset').textContent='กดอีกครั้งเพื่อลบความคืบหน้า';arm=setTimeout(()=>{arm=0;$('reset').textContent='เริ่มใหม่ทั้งหมด'},4000);return}
+  clearTimeout(arm);arm=0;$('reset').textContent='เริ่มใหม่ทั้งหมด';
+  S={cur:0,done:{},peek:{},draft:{},name:S.name,date:''};open(0);cert();scrollTo(0,0);
+};
+
+/* ---------- ใบจบหลักสูตร ---------- */
+let cv;
+function cert(){
+  const all=count()===N;$('cert').hidden=!all;if(!all)return;
+  if($('name').value!==S.name)$('name').value=S.name;
+  cv=cv||document.createElement('canvas');cv.width=2480;cv.height=1754;
+  const c=cv.getContext('2d'),W=2480,H=1754,own=Object.values(S.done).filter(x=>x===1).length;
+  const R=(f,...a)=>{c.fillStyle=f;c.fillRect(...a)};
+  R('#ffd94a',0,0,W,H);R('#fffdf3',90,90,W-180,H-180);
+  R('#8fce5a',90,H-470,W-180,380);c.fillStyle='#83c24e';
+  for(let r=0;r<2;r++)for(let k=0;k<10;k++)if((r+k)%2)c.fillRect(90+k*230,H-470+r*190,230,190);
+  const T=(s,y,size,w,col,font='Mitr')=>{c.fillStyle=col;c.textAlign='center';let z=size;do{c.font=`${w} ${z}px ${font},"Noto Sans Thai",sans-serif`;z-=4}while(c.measureText(s).width>W-420&&z>40);c.fillText(s,W/2,y)};
+  T('ใบจบหลักสูตร',345,170,600,'#1f5fa8');
+  T('มอบให้เพื่อแสดงว่า',480,58,400,'#1f2413','Anuphan');
+  T(S.name.trim()||'ผู้เรียน Python',680,150,600,'#1f2413');
+  R('#c92f1d',W/2-520,740,1040,8);
+  T('พิมพ์โค้ดและผ่านโจทย์ Python พื้นฐานครบ 30 ข้อ',860,68,600,'#1f2413','Anuphan');
+  T(CH.join('  ·  '),960,46,400,'#1f2413','Anuphan');
+  T(`ทำได้โดยไม่ดูเฉลย ${own} ข้อ`,1050,46,400,'#1f2413','Anuphan');
+  T(S.date,1180,56,600,'#1f2413','Anuphan');
+  // งู
+  const wave=(col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();for(let x=260;x<=1960;x+=10){const y=1474+Math.sin((x-260)/1700*Math.PI*5)*78;x===260?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()};
+  wave('#1f5fa8',120);wave('#3f86d6',70);
+  const E=(x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()};
+  c.strokeStyle='#c92f1d';c.lineWidth=12;c.beginPath();c.moveTo(2060,1484);c.lineTo(2120,1484);c.lineTo(2146,1464);c.moveTo(2120,1484);c.lineTo(2146,1504);c.stroke();
+  E(1985,1474,96,86,'#174c8a');E(1978,1464,84,72,'#2f74c0');E(2005,1438,28,28,'#fff');E(2005,1510,28,28,'#fff');E(2015,1438,14,14,'#14210f');E(2015,1510,14,14,'#14210f');
+  E(2225,1484,54,58,'#d93322');E(2207,1462,12,16,'#ff9c8c');c.strokeStyle='#4d3214';c.lineWidth=10;c.beginPath();c.moveTo(2225,1432);c.lineTo(2236,1398);c.stroke();
+  $('cimg').src=cv.toDataURL('image/jpeg',.9);
+}
+function makePdf(){
+  const bin=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),img=Uint8Array.from(bin,x=>x.charCodeAt(0)),enc=new TextEncoder(),parts=[],off=[];let n=0;
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);n+=b.length},obj=(i,s)=>{off[i]=n;add(i+' 0 obj\n'+s)};
+  const draw='q 841.89 0 0 595.28 0 0 cm /I Do Q';
+  add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+  obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>\nendobj\n');
+  obj(4,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);add(img);add('\nendstream\nendobj\n');
+  obj(5,`<</Length ${draw.length}>>\nstream\n${draw}\nendstream\nendobj\n`);
+  const x=n;add('xref\n0 6\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+self.makePdf=makePdf;
+let nt;$('name').oninput=()=>{S.name=$('name').value;save();clearTimeout(nt);nt=setTimeout(cert,250)};
+if(self===top){$('prt').hidden=false;$('prt').onclick=()=>{cert();$('cimg').decode().finally(()=>print())}}
+(async()=>{
+  const d=await self.claude?.use?.('downloads');if(!d)return;
+  const go=(filename,mk)=>async()=>{clearTimeout(nt);cert();try{await d.save({filename,data:await mk()});$('cmsg').textContent='บันทึกแล้ว เปิดไฟล์แล้วสั่งพิมพ์แนวนอน A4 ได้เลย'}catch{$('cmsg').textContent='ยังไม่ได้บันทึก ลองอีกครั้ง หรือกดค้างที่รูปเพื่อบันทึก'}};
+  $('pdf').onclick=go('python-certificate.pdf',makePdf);
+  $('png').onclick=go('python-certificate.png',()=>new Promise(r=>cv.toBlob(r,'image/png')));
+  $('pdf').hidden=$('png').hidden=false;
+})().catch(()=>{});
+
+/* ---------- บันทึกและเริ่ม ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+self.claude?.hot?.snapshot?.(()=>S);
+let begun=false;
+function start(d){
+  let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+  S={...S,...old,...(d&&d.done?d:{})};begun=true;open(Math.min(S.cur|0,N-1));cert();
+  document.fonts?.ready.then(()=>Promise.all(['600 90px Mitr','400 50px Anuphan','600 50px Anuphan'].map(f=>document.fonts.load(f,'กA')))).then(cert,()=>{});
+}
+const hot=self.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
