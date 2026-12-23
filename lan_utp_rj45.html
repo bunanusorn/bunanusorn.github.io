@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สื่อการสอน Interactive: การเข้าหัวสาย LAN (UTP + RJ45) | ครู อนุสรณ์ บุญเจริญปัญญา</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            prompt: ['Prompt', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#B91C1C',
+              darkred: '#7F1D1D',
+              brightred: '#DC2626',
+              yellow: '#FACC15',
+              gold: '#CA8A04',
+              softyellow: '#FEF9C3',
+              softred: '#FEE2E2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      background-color: #FFFDF7;
+      color: #1F2937;
+    }
+    h1, h2, h3, h4, h5, button, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Wire stripe patterns */
+    .wire-wo { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 6px, #f97316 6px, #f97316 12px); }
+    .wire-o  { background-color: #f97316; }
+    .wire-wg { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 6px, #16a34a 6px, #16a34a 12px); }
+    .wire-g  { background-color: #16a34a; }
+    .wire-wb { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 6px, #2563eb 6px, #2563eb 12px); }
+    .wire-b  { background-color: #2563eb; }
+    .wire-wbr{ background: repeating-linear-gradient(45deg, #ffffff, #ffffff 6px, #78350f 6px, #78350f 12px); }
+    .wire-br { background-color: #78350f; }
+
+    /* Print Styles for Certificate (A4 Landscape) */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-container {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100vw !important;
+        height: 100vh !important;
+        padding: 12mm !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+      .certificate-sheet {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FEF2F2; }
+    ::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #991B1B; }
+
+    /* LED Blink animation */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1.08); }
+      50% { opacity: 0.7; transform: scale(0.95); }
+    }
+    .led-active {
+      background-color: #22c55e;
+      box-shadow: 0 0 12px #22c55e, 0 0 4px #86efac;
+      animation: ledPulse 0.6s ease-in-out infinite;
+    }
+    .led-off {
+      background-color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER (No Print) ==================== -->
+    <header class="no-print bg-gradient-to-r from-red-800 via-red-700 to-red-800 text-white shadow-lg border-b-4 border-yellow-400 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+        <!-- Brand / Logo -->
+        <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-yellow-400 text-red-900 flex items-center justify-center shadow-md border-2 border-white shrink-0">
+              <i class="fa-solid fa-network-wired text-2xl"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-bold leading-tight text-yellow-300">การเข้าหัวสาย LAN (UTP + RJ45)</h1>
+                <span class="text-xs bg-yellow-400/20 text-yellow-200 border border-yellow-400/50 px-2 py-0.5 rounded-full font-medium">Interactive</span>
+              </div>
+              <p class="text-xs sm:text-sm text-red-100">
+                วิทยาลัยอาชีวเทคโนโลยีฐานวิทย์ชลบุรี &bull; ผู้สอน: <strong class="text-yellow-300">ครู อนุสรณ์ บุญเจริญปัญญา</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Reset button on mobile -->
+          <button @click="confirmResetModal = true" class="md:hidden text-xs bg-red-900/70 hover:bg-red-900 text-yellow-200 px-3 py-1.5 rounded-lg border border-yellow-400/40" title="รีเซ็ตข้อมูล">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+
+        <!-- Right Quick Info & Reset -->
+        <div class="flex items-center gap-3 text-xs sm:text-sm w-full md:w-auto justify-between md:justify-end">
+          <div v-if="student.fullName" class="flex items-center gap-2 bg-red-900/60 px-3 py-1.5 rounded-lg border border-yellow-400/30">
+            <i class="fa-solid fa-user-graduate text-yellow-400"></i>
+            <span class="truncate max-w-[160px] sm:max-w-[200px] font-medium">{{ student.fullName }}</span>
+          </div>
+          <button @click="confirmResetModal = true" class="hidden md:flex items-center gap-1.5 bg-red-900/70 hover:bg-red-900 text-yellow-200 px-3 py-1.5 rounded-lg border border-yellow-400/40 transition">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>เริ่มใหม่ / รีเซ็ต</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-red-900/80 border-t border-red-600/50">
+        <div class="max-w-7xl mx-auto px-2 sm:px-4 flex overflow-x-auto no-scrollbar gap-1 py-1.5">
+          <button v-for="tab in tabs" :key="tab.id"
+            @click="switchTab(tab.id)"
+            :class="[
+              'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all shrink-0',
+              currentTab === tab.id
+                ? 'bg-yellow-400 text-red-900 shadow-md font-bold'
+                : 'text-red-100 hover:bg-red-800 hover:text-yellow-200'
+            ]">
+            <i :class="tab.icon"></i>
+            <span>{{ tab.label }}</span>
+            <span v-if="isTabCompleted(tab.id)" class="ml-0.5 text-[11px]" :class="currentTab === tab.id ? 'text-green-800' : 'text-green-400'">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ==================== PROGRESS BAR (No Print) ==================== -->
+    <div class="no-print bg-white border-b border-yellow-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-2.5">
+        <div class="flex items-center justify-between text-xs text-gray-600 mb-1.5">
+          <span class="font-medium text-red-800"><i class="fa-solid fa-chart-line mr-1 text-yellow-500"></i>ความคืบหน้าการเรียนรู้</span>
+          <span class="font-bold text-red-700">{{ overallProgress }}%</span>
+        </div>
+        <div class="w-full h-2.5 bg-red-100 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-yellow-400 rounded-full transition-all duration-500" :style="{ width: overallProgress + '%' }"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST MESSAGE (No Print) ==================== -->
+    <transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
+      <div v-if="toast.show" class="no-print fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-xl border-2 flex items-center gap-3"
+        :class="toast.type === 'success' ? 'bg-green-50 border-green-500 text-green-900' : toast.type === 'error' ? 'bg-red-50 border-red-500 text-red-900' : 'bg-yellow-50 border-yellow-500 text-yellow-900'">
+        <i :class="toast.type === 'success' ? 'fa-solid fa-circle-check text-green-600 text-xl' : toast.type === 'error' ? 'fa-solid fa-circle-exclamation text-red-600 text-xl' : 'fa-solid fa-circle-info text-yellow-600 text-xl'"></i>
+        <p class="text-sm font-medium">{{ toast.message }}</p>
+      </div>
+    </transition>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6" :class="{ 'print-only-container': currentTab === 'certificate' }">
+
+      <!-- ==================== TAB 1: HOME / STUDENT INFO ==================== -->
+      <section v-show="currentTab === 'home'" class="no-print space-y-6">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br from-red-700 via-red-800 to-red-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl border-2 border-yellow-400 relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-yellow-400/10 blur-xl"></div>
+          <div class="absolute right-8 bottom-4 text-yellow-400/15 hidden lg:block">
+            <i class="fa-solid fa-ethernet text-9xl"></i>
+          </div>
+          <div class="relative z-10 max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 bg-yellow-400 text-red-900 text-xs font-bold px-3 py-1 rounded-full mb-3">
+              <i class="fa-solid fa-award"></i> สื่อการสอนดิจิทัลอาชีวศึกษา (ฐานวิทย์)
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+              บทเรียนและแบบทดสอบออนไลน์<br />
+              <span class="text-yellow-300">การเข้าหัวสาย LAN (UTP + RJ45)</span>
+            </h2>
+            <p class="text-red-100 text-sm sm:text-base leading-relaxed mb-4">
+              เรียนรู้ตั้งแต่พื้นฐานสายสัญญาณ UTP, มาตรฐานสี T568A/T568B, ขั้นตอนการเข้าหัว RJ45, แบบฝึกปฏิบัติจำลองเสมือนจริง พร้อมแบบทดสอบก่อน-หลังเรียนอย่างละ 30 ข้อ และรับใบประกาศนียบัตรเมื่อสอบผ่านเกณฑ์ 60% (18/30 คะแนน)
+            </p>
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-yellow-200">
+              <span class="bg-red-950/50 px-3 py-1.5 rounded-lg border border-yellow-400/30">
+                <i class="fa-solid fa-chalkboard-user mr-1"></i> ผู้จัดทำ: ครู อนุสรณ์ บุญเจริญปัญญา
+              </span>
+              <span class="bg-red-950/50 px-3 py-1.5 rounded-lg border border-yellow-400/30">
+                <i class="fa-solid fa-school mr-1"></i> วิทยาลัยอาชีวเทคโนโลยีฐานวิทย์ชลบุรี
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Registration Card -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-md border border-red-100 p-6">
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-red-100">
+              <div class="w-9 h-9 rounded-lg bg-red-100 text-red-700 flex items-center justify-center">
+                <i class="fa-solid fa-id-card text-lg"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-red-800">ลงทะเบียนผู้เรียน</h3>
+                <p class="text-xs text-gray-500">ข้อมูลนี้จะนำไปแสดงบนใบประกาศนียบัตรเมื่อสอบผ่าน</p>
+              </div>
+            </div>
+
+            <form @submit.prevent="saveStudentAndStart" class="space-y-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อ - นามสกุล <span class="text-red-600">*</span></label>
+                <input v-model="student.fullName" type="text" required placeholder="เช่น นายสมชาย ใจดี"
+                  class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-red-600 focus:ring-2 focus:ring-yellow-200 outline-none transition" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-700 mb-1">รหัสนักศึกษา <span class="text-red-600">*</span></label>
+                  <input v-model="student.studentId" type="text" required placeholder="เช่น 6720101001"
+                    class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-red-600 focus:ring-2 focus:ring-yellow-200 outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-700 mb-1">ระดับชั้น / แผนกวิชา <span class="text-red-600">*</span></label>
+                  <select v-model="student.department" required
+                    class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-red-600 focus:ring-2 focus:ring-yellow-200 outline-none transition bg-white">
+                    <option value="ปวช. แผนกวิชาช่างยนต์ (ฐานวิทย์)">ปวช. แผนกวิชาช่างยนต์ (ฐานวิทย์)</option>
+                    <option value="ปวช. แผนกวิชาเทคโนโลยีสารสนเทศ">ปวช. แผนกวิชาเทคโนโลยีสารสนเทศ</option>
+                    <option value="ปวช. แผนกวิชาอิเล็กทรอนิกส์">ปวช. แผนกวิชาอิเล็กทรอนิกส์</option>
+                    <option value="ปวช. แผนกวิชาเมคคาทรอนิกส์">ปวช. แผนกวิชาเมคคาทรอนิกส์</option>
+                    <option value="ปวส. แผนกวิชาเทคโนโลยีสารสนเทศ">ปวส. แผนกวิชาเทคโนโลยีสารสนเทศ</option>
+                    <option value="บุคคลทั่วไป / ผู้เข้าอบรม">บุคคลทั่วไป / ผู้เข้าอบรม</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-wrap gap-3">
+                <button type="submit" class="bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-md flex items-center gap-2 transition">
+                  <i class="fa-solid fa-play"></i>
+                  <span>บันทึกและเริ่มทำแบบทดสอบก่อนเรียน</span>
+                </button>
+                <button type="button" @click="switchTab('content')" class="bg-yellow-400 hover:bg-yellow-500 text-red-900 font-bold px-5 py-3 rounded-xl shadow-sm flex items-center gap-2 transition">
+                  <i class="fa-solid fa-book-open"></i>
+                  <span>เข้าสู่บทเรียนเลย</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Progress Status Summary Card -->
+          <div class="bg-white rounded-2xl shadow-md border border-yellow-200 p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-red-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-yellow-500"></i> สรุปสถานะการเรียน
+              </h3>
+              <ul class="space-y-3 text-sm">
+                <li class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                  <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-file-pen text-red-600 w-5"></i> 1. ก่อนเรียน (30 ข้อ)</span>
+                  <span v-if="preTest.submitted" class="text-xs font-bold bg-green-100 text-green-800 px-2.5 py-1 rounded-full">{{ preTest.score }}/30</span>
+                  <span v-else class="text-xs bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full">ยังไม่ทำ</span>
+                </li>
+                <li class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                  <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-book-open text-red-600 w-5"></i> 2. ศึกษาเนื้อหา</span>
+                  <span v-if="contentCompleted" class="text-xs font-bold bg-green-100 text-green-800 px-2.5 py-1 rounded-full">เรียนแล้ว</span>
+                  <span v-else class="text-xs bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full">รอศึกษา</span>
+                </li>
+                <li class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                  <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-screwdriver-wrench text-red-600 w-5"></i> 3. แบบฝึกปฏิบัติ</span>
+                  <span v-if="practicePassed" class="text-xs font-bold bg-green-100 text-green-800 px-2.5 py-1 rounded-full">ผ่านแล้ว</span>
+                  <span v-else class="text-xs bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full">รอปฏิบัติ</span>
+                </li>
+                <li class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                  <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-clipboard-check text-red-600 w-5"></i> 4. หลังเรียน (30 ข้อ)</span>
+                  <span v-if="postTest.submitted" class="text-xs font-bold px-2.5 py-1 rounded-full" :class="postTest.score >= 18 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                    {{ postTest.score }}/30 {{ postTest.score >= 18 ? '(ผ่าน)' : '(ไม่ผ่าน)' }}
+                  </span>
+                  <span v-else class="text-xs bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full">ยังไม่ทำ</span>
+                </li>
+                <li class="flex items-center justify-between p-2.5 rounded-xl bg-yellow-50 border border-yellow-200">
+                  <span class="flex items-center gap-2 font-medium text-red-900"><i class="fa-solid fa-certificate text-yellow-600 w-5"></i> 5. ใบประกาศนียบัตร</span>
+                  <span v-if="canPrintCertificate" class="text-xs font-bold bg-yellow-400 text-red-900 px-2.5 py-1 rounded-full">ปลดล็อกแล้ว</span>
+                  <span v-else class="text-xs bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>ล็อก</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500 text-center">
+              เกณฑ์การสอบผ่าน: หลังเรียนได้อย่างน้อย <strong>18 / 30 คะแนน (60%)</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PRE-TEST (30 QUESTIONS) ==================== -->
+      <section v-show="currentTab === 'pretest'" class="no-print space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border-t-4 border-red-700 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-red-800 flex items-center gap-2">
+              <i class="fa-solid fa-file-pen text-yellow-500"></i> แบบทดสอบก่อนเรียน (Pre-test)
+            </h2>
+            <p class="text-sm text-gray-600 mt-1">จำนวน 30 ข้อ (ปรนัย 4 ตัวเลือก) เพื่อวัดความรู้พื้นฐานก่อนเข้าสู่บทเรียน</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-red-50 border border-red-200 px-4 py-2 rounded-xl text-center">
+              <div class="text-xs text-red-700">ตอบแล้ว</div>
+              <div class="text-lg font-extrabold text-red-800">{{ preTestAnsweredCount }} / 30</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pre-test Result Banner -->
+        <div v-if="preTest.submitted" class="bg-gradient-to-r from-green-600 to-emerald-700 text-white rounded-2xl p-6 shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-3xl font-extrabold border-2 border-yellow-300">
+              {{ preTest.score }}
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-yellow-300">บันทึกคะแนนก่อนเรียนเรียบร้อยแล้ว!</h3>
+              <p class="text-sm text-green-50">คุณได้คะแนนก่อนเรียน <strong>{{ preTest.score }} / 30 คะแนน ({{ Math.round(preTest.score/30*100) }}%)</strong></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button @click="preTest.showReview = !preTest.showReview" class="bg-white/20 hover:bg-white/30 text-white font-semibold px-4 py-2.5 rounded-xl border border-white/40 transition">
+              <i class="fa-solid fa-eye mr-1"></i> {{ preTest.showReview ? 'ซ่อนเฉลย' : 'ดูเฉลย' }}
+            </button>
+            <button @click="switchTab('content')" class="bg-yellow-400 hover:bg-yellow-500 text-red-900 font-bold px-5 py-2.5 rounded-xl shadow transition">
+              ไปศึกษาเนื้อหาต่อ <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question List -->
+        <div v-if="!preTest.submitted || preTest.showReview" class="space-y-4">
+          <div v-for="(q, idx) in preTestQuestions" :key="'pre-' + idx"
+            class="bg-white rounded-2xl shadow-sm border p-5 transition"
+            :class="preTest.submitted
+              ? (preTest.answers[idx] === q.answer ? 'border-green-400 bg-green-50/30' : 'border-red-300 bg-red-50/30')
+              : (preTest.answers[idx] !== null ? 'border-yellow-400' : 'border-gray-200')">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0"
+                :class="preTest.submitted
+                  ? (preTest.answers[idx] === q.answer ? 'bg-green-600 text-white' : 'bg-red-600 text-white')
+                  : (preTest.answers[idx] !== null ? 'bg-yellow-400 text-red-900' : 'bg-red-100 text-red-800')">
+                {{ idx + 1 }}
+              </span>
+              <div class="flex-1">
+                <h4 class="font-semibold text-gray-800 text-base mb-3">{{ q.question }}</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <button v-for="(opt, oIdx) in q.options" :key="oIdx"
+                    :disabled="preTest.submitted"
+                    @click="preTest.answers[idx] = oIdx"
+                    class="text-left px-4 py-2.5 rounded-xl border-2 text-sm transition flex items-center gap-2.5"
+                    :class="getOptionClass(preTest.submitted, preTest.answers[idx], q.answer, oIdx)">
+                    <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0"
+                      :class="preTest.answers[idx] === oIdx ? 'bg-red-700 text-white border-red-700' : 'border-gray-400 text-gray-600'">
+                      {{ ['ก', 'ข', 'ค', 'ง'][oIdx] }}
+                    </span>
+                    <span>{{ opt }}</span>
+                  </button>
+                </div>
+                <div v-if="preTest.submitted" class="mt-3 text-xs sm:text-sm p-3 rounded-lg bg-white border border-gray-200 text-gray-700">
+                  <strong class="text-red-800"><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i>เฉลย:</strong>
+                  ข้อ {{ ['ก', 'ข', 'ค', 'ง'][q.answer] }} — {{ q.explain }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="!preTest.submitted" class="bg-white p-5 rounded-2xl shadow-md border border-red-200 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-3 z-20">
+            <div class="text-sm text-gray-700">
+              ตอบแล้ว <strong class="text-red-700">{{ preTestAnsweredCount }}</strong> จาก <strong>30</strong> ข้อ
+            </div>
+            <button @click="submitPreTest" class="w-full sm:w-auto bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg transition">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> ส่งแบบทดสอบก่อนเรียน
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: LEARNING CONTENT ==================== -->
+      <section v-show="currentTab === 'content'" class="no-print space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border-t-4 border-yellow-400 p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-red-800 flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-yellow-500"></i> เนื้อหาการเรียนรู้: การเข้าหัวสาย LAN (UTP + RJ45)
+              </h2>
+              <p class="text-sm text-gray-600 mt-1">เลือกศึกษาหัวข้อที่ 1–5 ให้ครบถ้วนก่อนเข้าสู่แบบฝึกปฏิบัติ</p>
+            </div>
+            <button @click="markContentComplete" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow transition flex items-center gap-2">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>{{ contentCompleted ? 'บันทึกว่าเรียนจบแล้ว' : 'ทำเครื่องหมายว่าเรียนจบแล้ว' }}</span>
+            </button>
+          </div>
+
+          <!-- Module selector pills -->
+          <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100">
+            <button v-for="m in 5" :key="m" @click="activeModule = m"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition"
+              :class="activeModule === m ? 'bg-red-700 text-yellow-300 border-red-800 shadow' : 'bg-red-50 text-red-800 border-red-200 hover:bg-red-100'">
+              บทที่ {{ m }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 1: Basics & Tools -->
+        <div v-show="activeModule === 1" class="bg-white rounded-2xl shadow-md p-6 space-y-6">
+          <h3 class="text-xl font-bold text-red-800 border-b-2 border-yellow-400 pb-2">บทที่ 1: ความรู้พื้นฐานสายสัญญาณ UTP และเครื่องมือ</h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+            <div class="space-y-3 text-sm sm:text-base leading-relaxed">
+              <p><strong>สาย UTP (Unshielded Twisted Pair)</strong> เป็นสายคู่บิดเกลียวที่ไม่มีชีลด์หุ้ม นิยมใช้มากที่สุดในระบบเครือข่าย LAN โดยการบิดเกลียวของสายแต่ละคู่มีวัตถุประสงค์สำคัญคือ <strong>ช่วยลดสัญญาณรบกวนข้ามคู่ (Crosstalk)</strong> และสัญญาณรบกวนจากภายนอก</p>
+              <ul class="list-disc pl-5 space-y-1.5 text-gray-700">
+                <li><strong>ระยะทางมาตรฐานสูงสุด:</strong> 100 เมตร ต่อหนึ่งลิงก์ (Channel Length)</li>
+                <li><strong>หัวเชื่อมต่อ RJ45:</strong> มี 8 ขา (8P8C) มีทั้งแบบธรรมดา (Standard) และแบบทะลุ (Pass-Through) ที่ช่วยให้ดันสายโผล่พ้นปลายหัวเพื่อตรวจสีได้ง่ายก่อนตัด</li>
+                <li><strong>บูตยางหุ้มหัว (Boot):</strong> ช่วยป้องกันเขี้ยวล็อก (Latch) หักงอและช่วยประคองสาย</li>
+              </ul>
+            </div>
+
+            <!-- SVG UTP Cable Cross Section -->
+            <div class="bg-red-50/50 rounded-2xl p-4 border border-red-100 flex flex-col items-center">
+              <svg viewBox="0 0 360 190" class="w-full max-w-sm h-auto">
+                <!-- Outer Jacket -->
+                <rect x="20" y="65" width="160" height="60" rx="10" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+                <text x="100" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">Outer Jacket (เปลือกนอก)</text>
+                <!-- Twisted Pairs -->
+                <path d="M180 76 Q205 60 230 76 T280 76 L330 76" stroke="#f97316" stroke-width="6" fill="none"/>
+                <path d="M180 76 Q205 92 230 76 T280 76 L330 76" stroke="#fed7aa" stroke-width="4" stroke-dasharray="6,4" fill="none"/>
+                <path d="M180 96 Q205 80 230 96 T280 96 L330 96" stroke="#16a34a" stroke-width="6" fill="none"/>
+                <path d="M180 96 Q205 112 230 96 T280 96 L330 96" stroke="#bbf7d0" stroke-width="4" stroke-dasharray="6,4" fill="none"/>
+                <path d="M180 114 Q205 98 230 114 T280 114 L330 114" stroke="#78350f" stroke-width="6" fill="none"/>
+                <path d="M180 114 Q205 130 230 114 T280 114 L330 114" stroke="#fde68a" stroke-width="4" stroke-dasharray="6,4" fill="none"/>
+                <!-- Labels -->
+                <text x="255" y="45" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="bold">สายคู่บิดเกลียว 4 คู่ (8 เส้น)</text>
+                <line x1="255" y1="50" x2="255" y2="66" stroke="#991b1b" stroke-width="1.5"/>
+                <text x="255" y="160" text-anchor="middle" fill="#374151" font-size="11">ช่วยลดสัญญาณรบกวน Crosstalk</text>
+              </svg>
+              <span class="text-xs text-gray-500 mt-1">ภาพที่ 1: โครงสร้างสาย UTP (Unshielded Twisted Pair)</span>
+            </div>
+          </div>
+
+          <!-- Comparison Table -->
+          <div class="overflow-x-auto">
+            <h4 class="font-bold text-red-800 mb-2">ตารางเปรียบเทียบประเภทสาย UTP</h4>
+            <table class="w-full text-sm border-collapse border border-gray-200 rounded-xl overflow-hidden">
+              <thead class="bg-red-800 text-yellow-300">
+                <tr>
+                  <th class="p-3 border border-red-700 text-left">ประเภทสาย</th>
+                  <th class="p-3 border border-red-700 text-center">ความเร็วสูงสุด</th>
+                  <th class="p-3 border border-red-700 text-center">แบนด์วิดท์ (ความถี่)</th>
+                  <th class="p-3 border border-red-700 text-center">ระยะทางมาตรฐาน</th>
+                  <th class="p-3 border border-red-700 text-left">การใช้งานทั่วไป</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-white hover:bg-yellow-50">
+                  <td class="p-3 border border-gray-200 font-bold text-red-700">Cat5e</td>
+                  <td class="p-3 border border-gray-200 text-center">1 Gbps</td>
+                  <td class="p-3 border border-gray-200 text-center">100 MHz</td>
+                  <td class="p-3 border border-gray-200 text-center">100 เมตร</td>
+                  <td class="p-3 border border-gray-200">ระบบ LAN ทั่วไปในบ้าน/สำนักงาน</td>
+                </tr>
+                <tr class="bg-gray-50 hover:bg-yellow-50">
+                  <td class="p-3 border border-gray-200 font-bold text-red-700">Cat6</td>
+                  <td class="p-3 border border-gray-200 text-center">1–10 Gbps (ระยะสั้น)</td>
+                  <td class="p-3 border border-gray-200 text-center">250 MHz</td>
+                  <td class="p-3 border border-gray-200 text-center">100 ม. (10G ~55 ม.)</td>
+                  <td class="p-3 border border-gray-200">ห้องแล็บ เซิร์ฟเวอร์ งานติดตั้งมาตรฐานใหม่</td>
+                </tr>
+                <tr class="bg-white hover:bg-yellow-50">
+                  <td class="p-3 border border-gray-200 font-bold text-red-700">Cat6A</td>
+                  <td class="p-3 border border-gray-200 text-center">10 Gbps เต็มระยะ</td>
+                  <td class="p-3 border border-gray-200 text-center">500 MHz</td>
+                  <td class="p-3 border border-gray-200 text-center">100 เมตร</td>
+                  <td class="p-3 border border-gray-200">Data Center / Backbone ความเร็วสูง</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tools Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+              <div class="text-red-700 text-2xl mb-2"><i class="fa-solid fa-scissors"></i></div>
+              <h5 class="font-bold text-red-900">คีมย้ำหัว LAN (Crimping Tool)</h5>
+              <p class="text-xs text-gray-600 mt-1">ใช้บีบขาโลหะ RJ45 ให้จมลงไปเจาะฉนวนสายทองแดงและกดล็อกเปลือกสายให้แน่น</p>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+              <div class="text-red-700 text-2xl mb-2"><i class="fa-solid fa-wrench"></i></div>
+              <h5 class="font-bold text-red-900">คีมปอกสาย (Wire Stripper)</h5>
+              <p class="text-xs text-gray-600 mt-1">ปอกเปลือกนอก PVC ของสาย UTP อย่างนุ่มนวลโดยไม่บาดฉนวนสายทองแดงด้านใน</p>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+              <div class="text-red-700 text-2xl mb-2"><i class="fa-solid fa-microchip"></i></div>
+              <h5 class="font-bold text-red-900">เครื่องทดสอบ (Cable Tester)</h5>
+              <p class="text-xs text-gray-600 mt-1">ตรวจเช็กความต่อเนื่องของสัญญาณทั้ง 8 เส้น (1–8) ว่าครบถ้วนหรือสลับคู่หรือไม่</p>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+              <div class="text-red-700 text-2xl mb-2"><i class="fa-solid fa-plug"></i></div>
+              <h5 class="font-bold text-red-900">หัว RJ45 และ Boot ยาง</h5>
+              <p class="text-xs text-gray-600 mt-1">ควรเลือกหัว RJ45 ให้ตรงรุ่นสาย (เช่น Cat5e หรือ Cat6) เพื่อการยึดจับที่พอดี</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 2: T568A & T568B -->
+        <div v-show="activeModule === 2" class="bg-white rounded-2xl shadow-md p-6 space-y-6">
+          <h3 class="text-xl font-bold text-red-800 border-b-2 border-yellow-400 pb-2">บทที่ 2: มาตรฐานการเรียงสี T568A / T568B และประเภทสาย</h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- SVG RJ45 Pinout T568B -->
+            <div class="bg-red-50/40 rounded-2xl p-5 border border-red-200">
+              <h4 class="font-bold text-red-800 text-center mb-3">แผนภาพการเรียงสีมาตรฐาน T568B (นิยมใช้มากที่สุด)</h4>
+              <svg viewBox="0 0 360 210" class="w-full max-w-md mx-auto h-auto">
+                <!-- RJ45 Plug Body (Clip facing away / Gold pins facing us) -->
+                <rect x="65" y="15" width="230" height="125" rx="14" fill="#e5e7eb" stroke="#6b7280" stroke-width="3"/>
+                <rect x="85" y="15" width="190" height="32" rx="4" fill="#facc15" opacity="0.35"/>
+                <!-- Gold Pins 1 to 8 -->
+                <g v-for="(w, i) in t568bWires" :key="'pinb-'+i">
+                  <rect :x="87 + i*24" y="20" width="14" height="28" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1"/>
+                  <text :x="94 + i*24" y="12" text-anchor="middle" font-size="11" font-weight="bold" fill="#7f1d1d">{{ i + 1 }}</text>
+                  <!-- Colored wire inside -->
+                  <rect :x="88 + i*24" y="48" width="12" height="125" rx="2" :fill="w.svgColor" stroke="#374151" stroke-width="1"/>
+                  <line v-if="w.striped" :x1="88 + i*24" y1="60" :x2="100 + i*24" y2="72" stroke="#fff" stroke-width="3"/>
+                  <line v-if="w.striped" :x1="88 + i*24" y1="84" :x2="100 + i*24" y2="96" stroke="#fff" stroke-width="3"/>
+                  <line v-if="w.striped" :x1="88 + i*24" y1="108" :x2="100 + i*24" y2="120" stroke="#fff" stroke-width="3"/>
+                  <line v-if="w.striped" :x1="88 + i*24" y1="132" :x2="100 + i*24" y2="144" stroke="#fff" stroke-width="3"/>
+                </g>
+                <!-- Strain Relief Bar -->
+                <rect x="75" y="105" width="210" height="16" rx="4" fill="#9ca3af" opacity="0.7" stroke="#4b5563" stroke-width="1.5"/>
+                <text x="180" y="195" text-anchor="middle" font-size="12" fill="#374151" font-weight="bold">หงายด้านทองเหลืองเข้าหาตัว (เขี้ยวล็อกอยู่ด้านหลัง) นับขา 1 จากซ้ายไปขวา</text>
+              </svg>
+            </div>
+
+            <!-- Pinout Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse border border-gray-200">
+                <thead class="bg-red-800 text-yellow-300">
+                  <tr>
+                    <th class="p-2.5 border border-red-700 text-center">ขา (Pin)</th>
+                    <th class="p-2.5 border border-red-700 text-left">T568A</th>
+                    <th class="p-2.5 border border-red-700 text-left">T568B (มาตรฐานหลัก)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, i) in pinoutTable" :key="i" class="odd:bg-white even:bg-gray-50">
+                    <td class="p-2 border border-gray-200 text-center font-bold text-red-800">{{ row.pin }}</td>
+                    <td class="p-2 border border-gray-200">{{ row.a }}</td>
+                    <td class="p-2 border border-gray-200 font-semibold text-gray-900">{{ row.b }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-green-50 border border-green-300 rounded-xl p-4">
+              <h4 class="font-bold text-green-900"><i class="fa-solid fa-arrows-left-right mr-1"></i> สายตรง (Straight-Through)</h4>
+              <p class="text-sm text-gray-700 mt-1">เข้าหัวเหมือนกันทั้งสองข้าง (เช่น <strong>T568B – T568B</strong>) ใช้เชื่อมอุปกรณ์ <strong>ต่างชนิดกัน</strong> เช่น คอมพิวเตอร์ ↔ Switch/Router</p>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-300 rounded-xl p-4">
+              <h4 class="font-bold text-yellow-900"><i class="fa-solid fa-shuffle mr-1"></i> สายไขว้ (Crossover)</h4>
+              <p class="text-sm text-gray-700 mt-1">ปลายด้านหนึ่งเป็น T568A อีกด้านเป็น T568B ใช้เชื่อมอุปกรณ์ <strong>ชนิดเดียวกัน</strong> ในรุ่นเก่า (ปัจจุบันอุปกรณ์ส่วนใหญ่มี Auto-MDI/MDI-X รองรับสายตรงได้แล้ว)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 3: Steps -->
+        <div v-show="activeModule === 3" class="bg-white rounded-2xl shadow-md p-6 space-y-5">
+          <h3 class="text-xl font-bold text-red-800 border-b-2 border-yellow-400 pb-2">บทที่ 3: ขั้นตอนการเข้าหัวสาย LAN อย่างถูกต้อง</h3>
+          <div class="space-y-4">
+            <div v-for="(step, idx) in crimpingSteps" :key="idx" class="flex gap-4 p-4 rounded-xl bg-red-50/40 border border-red-100">
+              <div class="w-10 h-10 rounded-full bg-red-700 text-yellow-300 font-extrabold flex items-center justify-center shrink-0 text-lg shadow">
+                {{ idx + 1 }}
+              </div>
+              <div>
+                <h4 class="font-bold text-red-900 text-base">{{ step.title }}</h4>
+                <p class="text-sm text-gray-700 mt-1 leading-relaxed">{{ step.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 4: Testing & Troubleshooting -->
+        <div v-show="activeModule === 4" class="bg-white rounded-2xl shadow-md p-6 space-y-5">
+          <h3 class="text-xl font-bold text-red-800 border-b-2 border-yellow-400 pb-2">บทที่ 4: การทดสอบและแก้ไขปัญหา (Troubleshooting)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl border-2 border-green-300 bg-green-50">
+              <h4 class="font-bold text-green-900 mb-1"><i class="fa-solid fa-circle-check mr-1"></i>ปกติ (Pass)</h4>
+              <p class="text-sm text-gray-700">ไฟ LED บนตัวส่งและตัวรับติดครบเรียงตามลำดับ <strong>1 → 2 → 3 → 4 → 5 → 6 → 7 → 8</strong> แสดงว่าสายพร้อมใช้งานที่ความเร็วเต็มประสิทธิภาพ</p>
+            </div>
+            <div class="p-4 rounded-xl border-2 border-red-300 bg-red-50">
+              <h4 class="font-bold text-red-900 mb-1"><i class="fa-solid fa-circle-xmark mr-1"></i>ไฟขาดบางดวง (Open)</h4>
+              <p class="text-sm text-gray-700">สาเหตุหลักคือดันสายไม่ถึงปลายสุด หรือย้ำหัวไม่แน่นพอ หากคู่ <strong>4–5 หรือ 7–8</strong> ขาด ความเร็วอาจตกลงเหลือเพียง <strong>100 Mbps</strong></p>
+            </div>
+            <div class="p-4 rounded-xl border-2 border-yellow-400 bg-yellow-50">
+              <h4 class="font-bold text-yellow-900 mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ไฟสลับคู่ (Crossed/Miswire)</h4>
+              <p class="text-sm text-gray-700">เกิดจากการเรียงสีผิดช่อง ต้องตัดหัว RJ45 ทิ้งแล้วเข้าหัวใหม่ให้ตรงตามมาตรฐานเดียวกันทั้งสองด้าน</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-700">
+            <strong>ข้อควรระวังเรื่องสัญญาณรบกวน (Crosstalk):</strong> หากคลายเกลียวสายยาวเกิน <strong>1.3 ซม. (0.5 นิ้ว)</strong> จะทำให้คู่สายสูญเสียคุณสมบัติการหักล้างสัญญาณรบกวน เกิด Packet Loss และความเร็วตกได้
+          </div>
+        </div>
+
+        <!-- Module 5: Safety -->
+        <div v-show="activeModule === 5" class="bg-white rounded-2xl shadow-md p-6 space-y-5">
+          <h3 class="text-xl font-bold text-red-800 border-b-2 border-yellow-400 pb-2">บทที่ 5: ความปลอดภัยและมาตรฐานงานติดตั้ง</h3>
+          <ul class="space-y-3 text-sm sm:text-base text-gray-700">
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-yellow-50 border border-yellow-200">
+              <i class="fa-solid fa-shield-halved text-red-700 text-xl mt-0.5"></i>
+              <span><strong>ความปลอดภัยในการใช้เครื่องมือ:</strong> ระวังใบมีดของคีมปอกสายและคีมตัดสายบาดมือ เก็บเศษทองแดงและปลอกพลาสติกให้เรียบร้อย ไม่ทิ้งบนพื้น</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-yellow-50 border border-yellow-200">
+              <i class="fa-solid fa-bolt text-red-700 text-xl mt-0.5"></i>
+              <span><strong>การเดินสายห่างจากสายไฟ AC:</strong> ควรเว้นระยะห่างจากสายไฟฟ้าแรงดันสูงหรือบัลลาสต์หลอดไฟ เพื่อลดการเหนี่ยวนำสัญญาณรบกวน</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-yellow-50 border border-yellow-200">
+              <i class="fa-solid fa-tag text-red-700 text-xl mt-0.5"></i>
+              <span><strong>การจัดการสายและติดป้าย (Labeling):</strong> ไม่หักงอสายเกินรัศมีโค้งงอขั้นต่ำ และติดป้ายระบุปลายสายทั้งสองด้านเพื่อง่ายต่อการซ่อมบำรุง</span>
+            </li>
+          </ul>
+          <div class="pt-2 flex justify-end">
+            <button @click="markContentComplete(); switchTab('practice')" class="bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+              ไปทำแบบฝึกปฏิบัติจำลอง <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Module Navigation -->
+        <div class="flex items-center justify-between pt-2">
+          <button @click="activeModule = Math.max(1, activeModule - 1)" :disabled="activeModule === 1"
+            class="px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-700 font-semibold disabled:opacity-40 hover:bg-gray-50">
+            <i class="fa-solid fa-chevron-left mr-1"></i> บทก่อนหน้า
+          </button>
+          <span class="text-sm font-semibold text-red-800">บทที่ {{ activeModule }} / 5</span>
+          <button @click="activeModule = Math.min(5, activeModule + 1)" :disabled="activeModule === 5"
+            class="px-4 py-2 rounded-xl bg-yellow-400 text-red-900 font-bold disabled:opacity-40 hover:bg-yellow-500">
+            บทถัดไป <i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: INTERACTIVE PRACTICE LAB ==================== -->
+      <section v-show="currentTab === 'practice'" class="no-print space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border-t-4 border-red-700 p-5 sm:p-6">
+          <h2 class="text-xl sm:text-2xl font-bold text-red-800 flex items-center gap-2">
+            <i class="fa-solid fa-screwdriver-wrench text-yellow-500"></i> แบบฝึกปฏิบัติจำลอง (Virtual Lab)
+          </h2>
+          <p class="text-sm text-gray-600 mt-1">ฝึกทักษะทั้ง 2 กิจกรรมให้ผ่านก่อนไปทำแบบทดสอบหลังเรียน</p>
+        </div>
+
+        <!-- Activity 1: T568B Wire Ordering -->
+        <div class="bg-white rounded-2xl shadow-md border border-yellow-200 p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
+            <div>
+              <h3 class="text-lg font-bold text-red-800">กิจกรรมที่ 1: เรียงสีสาย LAN มาตรฐาน T568B (Pin 1–8)</h3>
+              <p class="text-xs sm:text-sm text-gray-600">คลิกเลือกสายสีด้านล่างตามลำดับจากซ้ายไปขวา เพื่อนำไปเสียบในช่อง Pin 1 ถึง Pin 8 ของหัว RJ45</p>
+            </div>
+            <span v-if="lab1.passed" class="inline-flex items-center gap-1 bg-green-100 text-green-800 font-bold text-xs px-3 py-1.5 rounded-full">
+              <i class="fa-solid fa-circle-check"></i> ผ่านกิจกรรมที่ 1 แล้ว
+            </span>
+          </div>
+
+          <!-- Virtual RJ45 Slots -->
+          <div class="bg-gray-100 rounded-2xl p-4 border-2 border-gray-300">
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3">
+              <div v-for="(slot, idx) in lab1.slots" :key="'slot-'+idx"
+                @click="removeWireFromSlot(idx)"
+                class="flex flex-col items-center cursor-pointer group">
+                <span class="text-xs font-bold mb-1"
+                  :class="lab1.checked ? (slot && slot.id === t568bOrder[idx] ? 'text-green-700' : 'text-red-700') : 'text-gray-700'">
+                  Pin {{ idx + 1 }}
+                </span>
+                <div class="w-full h-28 rounded-xl border-2 flex items-center justify-center relative overflow-hidden transition"
+                  :class="[
+                    slot ? slot.class : 'bg-white border-dashed border-gray-400',
+                    lab1.checked ? (slot && slot.id === t568bOrder[idx] ? 'ring-4 ring-green-400' : 'ring-4 ring-red-400') : 'group-hover:border-red-500'
+                  ]">
+                  <span v-if="!slot" class="text-xs text-gray-400 font-semibold">ว่าง</span>
+                  <span v-else class="bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-bold text-center leading-tight">{{ slot.short }}</span>
+                </div>
+                <span v-if="lab1.checked" class="text-xs mt-1 font-bold" :class="slot && slot.id === t568bOrder[idx] ? 'text-green-600' : 'text-red-600'">
+                  <i :class="slot && slot.id === t568bOrder[idx] ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"></i>
+                </span>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 text-center mt-3"><i class="fa-solid fa-circle-info mr-1"></i>คลิกที่ช่อง Pin เพื่อนำสายสีออกได้</p>
+          </div>
+
+          <!-- Wire Palette -->
+          <div>
+            <p class="text-sm font-semibold text-gray-700 mb-2">เลือกสายสีเพื่อนำเข้าช่องถัดไป:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2">
+              <button v-for="w in lab1.availableWires" :key="w.id"
+                @click="selectWire(w)"
+                :disabled="isWireUsed(w.id)"
+                class="flex flex-col items-center p-2 rounded-xl border-2 transition"
+                :class="isWireUsed(w.id) ? 'opacity-35 cursor-not-allowed border-gray-200 bg-gray-100' : 'border-gray-300 hover:border-red-600 hover:shadow-md bg-white'">
+                <div class="w-full h-7 rounded-md border border-gray-400 mb-1" :class="w.class"></div>
+                <span class="text-xs font-semibold text-gray-800">{{ w.name }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button @click="checkLab1" class="bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
+              <i class="fa-solid fa-check-double mr-1"></i> ตรวจคำตอบ
+            </button>
+            <button @click="resetLab1" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2.5 rounded-xl transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i> เรียงใหม่
+            </button>
+          </div>
+          <div v-if="lab1.feedback" class="p-3 rounded-xl text-sm font-semibold" :class="lab1.passed ? 'bg-green-50 text-green-800 border border-green-300' : 'bg-red-50 text-red-800 border border-red-300'">
+            {{ lab1.feedback }}
+          </div>
+        </div>
+
+        <!-- Activity 2: Cable Tester Simulation -->
+        <div class="bg-white rounded-2xl shadow-md border border-yellow-200 p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
+            <div>
+              <h3 class="text-lg font-bold text-red-800">กิจกรรมที่ 2: อ่านผลเครื่องทดสอบสาย LAN (Cable Tester)</h3>
+              <p class="text-xs sm:text-sm text-gray-600">สังเกตการติดของไฟ LED ฝั่ง Main และ Remote แล้ววิเคราะห์ว่าสายเส้นนี้มีอาการอย่างไร</p>
+            </div>
+            <span v-if="lab2.passed" class="inline-flex items-center gap-1 bg-green-100 text-green-800 font-bold text-xs px-3 py-1.5 rounded-full">
+              <i class="fa-solid fa-circle-check"></i> ผ่านกิจกรรมที่ 2 แล้ว
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-900 text-white p-5 rounded-2xl border-4 border-gray-700">
+            <!-- Main Unit -->
+            <div class="bg-gray-800 p-4 rounded-xl border border-gray-600">
+              <div class="text-center text-yellow-400 font-bold text-sm mb-3">MAIN (ฝั่งส่งสัญญาณ)</div>
+              <div class="grid grid-cols-8 gap-1.5 text-center">
+                <div v-for="n in 8" :key="'m-'+n" class="flex flex-col items-center gap-1">
+                  <div class="w-5 h-5 rounded-full border border-gray-500 transition-all" :class="lab2.activeStep === n ? 'led-active' : 'led-off'"></div>
+                  <span class="text-xs font-mono">{{ n }}</span>
+                </div>
+              </div>
+            </div>
+            <!-- Remote Unit -->
+            <div class="bg-gray-800 p-4 rounded-xl border border-gray-600">
+              <div class="text-center text-yellow-400 font-bold text-sm mb-3">REMOTE (ฝั่งรับสัญญาณ)</div>
+              <div class="grid grid-cols-8 gap-1.5 text-center">
+                <div v-for="n in 8" :key="'r-'+n" class="flex flex-col items-center gap-1">
+                  <div class="w-5 h-5 rounded-full border border-gray-500 transition-all" :class="lab2.remoteLit === n ? 'led-active' : 'led-off'"></div>
+                  <span class="text-xs font-mono">{{ n }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm font-semibold text-red-900">
+              สถานการณ์ปัจจุบัน: <span class="bg-yellow-100 px-2.5 py-1 rounded-lg border border-yellow-300">โจทย์ข้อที่ {{ lab2.scenarioIndex + 1 }} / {{ lab2.scenarios.length }}</span>
+            </div>
+            <button @click="runTesterAnimation" class="bg-yellow-400 hover:bg-yellow-500 text-red-900 font-bold px-4 py-2 rounded-xl text-sm shadow transition">
+              <i class="fa-solid fa-play mr-1"></i> กดจำลองวิ่งไฟ LED อีกรอบ
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button v-for="(opt, idx) in lab2.scenarios[lab2.scenarioIndex].options" :key="idx"
+              @click="answerLab2(idx)"
+              class="text-left p-3.5 rounded-xl border-2 text-sm font-medium transition hover:border-red-600 hover:bg-red-50 border-gray-200 bg-white">
+              {{ opt }}
+            </button>
+          </div>
+          <div v-if="lab2.feedback" class="p-3 rounded-xl text-sm font-semibold" :class="lab2.lastCorrect ? 'bg-green-50 text-green-800 border border-green-300' : 'bg-red-50 text-red-800 border border-red-300'">
+            {{ lab2.feedback }}
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button @click="switchTab('posttest')" class="bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition">
+            ไปทำแบบทดสอบหลังเรียน (30 ข้อ) <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: POST-TEST (30 QUESTIONS) ==================== -->
+      <section v-show="currentTab === 'posttest'" class="no-print space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border-t-4 border-yellow-400 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-red-800 flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check text-yellow-500"></i> แบบทดสอบหลังเรียน (Post-test)
+            </h2>
+            <p class="text-sm text-gray-600 mt-1">จำนวน 30 ข้อ &bull; เกณฑ์ผ่าน: <strong>18 / 30 คะแนน (60%)</strong> เพื่อรับใบประกาศนียบัตร</p>
+          </div>
+          <div class="bg-yellow-50 border border-yellow-300 px-4 py-2 rounded-xl text-center">
+            <div class="text-xs text-red-800">ตอบแล้ว</div>
+            <div class="text-lg font-extrabold text-red-800">{{ postTestAnsweredCount }} / 30</div>
+          </div>
+        </div>
+
+        <!-- Post-test Result & Comparison Card -->
+        <div v-if="postTest.submitted" class="rounded-2xl p-6 shadow-xl text-white flex flex-col lg:flex-row items-center justify-between gap-6"
+          :class="postTest.score >= 18 ? 'bg-gradient-to-r from-green-700 via-emerald-700 to-green-800 border-2 border-yellow-300' : 'bg-gradient-to-r from-red-700 to-red-900 border-2 border-yellow-400'">
+          <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+            <div class="w-20 h-20 rounded-full bg-white/20 flex flex-col items-center justify-center border-4 border-yellow-300 shrink-0">
+              <span class="text-2xl font-extrabold leading-none">{{ postTest.score }}</span>
+              <span class="text-[11px] text-yellow-200">/ 30</span>
+            </div>
+            <div>
+              <h3 class="text-2xl font-extrabold text-yellow-300">
+                {{ postTest.score >= 18 ? '🎉 ขอแสดงความยินดี! คุณสอบผ่านแล้ว' : 'ยังไม่ผ่านเกณฑ์ (ต้องได้อย่างน้อย 18 คะแนน)' }}
+              </h3>
+              <p class="text-sm mt-1">
+                คะแนนก่อนเรียน: <strong>{{ preTest.submitted ? preTest.score : '-' }}/30</strong> &nbsp;|&nbsp;
+                คะแนนหลังเรียน: <strong>{{ postTest.score }}/30 ({{ Math.round(postTest.score/30*100) }}%)</strong> &nbsp;|&nbsp;
+                <span v-if="preTest.submitted" class="text-yellow-300 font-bold">
+                  พัฒนาการ: {{ postTest.score - preTest.score >= 0 ? '+' : '' }}{{ postTest.score - preTest.score }} คะแนน
+                </span>
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 justify-center">
+            <button @click="postTest.showReview = !postTest.showReview" class="bg-white/20 hover:bg-white/30 text-white font-semibold px-4 py-2.5 rounded-xl border border-white/40 transition">
+              <i class="fa-solid fa-eye mr-1"></i> {{ postTest.showReview ? 'ซ่อนเฉลย' : 'ดูเฉลยละเอียด' }}
+            </button>
+            <button @click="retakePostTest" class="bg-white text-red-800 hover:bg-gray-100 font-bold px-4 py-2.5 rounded-xl shadow transition">
+              <i class="fa-solid fa-rotate-right mr-1"></i> ทำแบบทดสอบใหม่
+            </button>
+            <button v-if="postTest.score >= 18" @click="switchTab('certificate')" class="bg-yellow-400 hover:bg-yellow-500 text-red-900 font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition animate-pulse">
+              <i class="fa-solid fa-certificate mr-1"></i> พิมพ์ใบประกาศนียบัตร
+            </button>
+          </div>
+        </div>
+
+        <!-- Post-test Questions -->
+        <div v-if="!postTest.submitted || postTest.showReview" class="space-y-4">
+          <div v-for="(q, idx) in postTestQuestions" :key="'post-' + idx"
+            class="bg-white rounded-2xl shadow-sm border p-5 transition"
+            :class="postTest.submitted
+              ? (postTest.answers[idx] === q.answer ? 'border-green-400 bg-green-50/30' : 'border-red-300 bg-red-50/30')
+              : (postTest.answers[idx] !== null ? 'border-yellow-400' : 'border-gray-200')">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0"
+                :class="postTest.submitted
+                  ? (postTest.answers[idx] === q.answer ? 'bg-green-600 text-white' : 'bg-red-600 text-white')
+                  : (postTest.answers[idx] !== null ? 'bg-yellow-400 text-red-900' : 'bg-red-100 text-red-800')">
+                {{ idx + 1 }}
+              </span>
+              <div class="flex-1">
+                <h4 class="font-semibold text-gray-800 text-base mb-3">{{ q.question }}</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <button v-for="(opt, oIdx) in q.options" :key="oIdx"
+                    :disabled="postTest.submitted"
+                    @click="postTest.answers[idx] = oIdx"
+                    class="text-left px-4 py-2.5 rounded-xl border-2 text-sm transition flex items-center gap-2.5"
+                    :class="getOptionClass(postTest.submitted, postTest.answers[idx], q.answer, oIdx)">
+                    <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0"
+                      :class="postTest.answers[idx] === oIdx ? 'bg-red-700 text-white border-red-700' : 'border-gray-400 text-gray-600'">
+                      {{ ['ก', 'ข', 'ค', 'ง'][oIdx] }}
+                    </span>
+                    <span>{{ opt }}</span>
+                  </button>
+                </div>
+                <div v-if="postTest.submitted" class="mt-3 text-xs sm:text-sm p-3 rounded-lg bg-white border border-gray-200 text-gray-700">
+                  <strong class="text-red-800"><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i>เฉลย:</strong>
+                  ข้อ {{ ['ก', 'ข', 'ค', 'ง'][q.answer] }} — {{ q.explain }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="!postTest.submitted" class="bg-white p-5 rounded-2xl shadow-md border border-red-200 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-3 z-20">
+            <div class="text-sm text-gray-700">
+              ตอบแล้ว <strong class="text-red-700">{{ postTestAnsweredCount }}</strong> จาก <strong>30</strong> ข้อ
+            </div>
+            <button @click="submitPostTest" class="w-full sm:w-auto bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg transition">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> ส่งแบบทดสอบหลังเรียน
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: PRINTABLE CERTIFICATE ==================== -->
+      <section v-show="currentTab === 'certificate'" class="space-y-6">
+        <!-- Lock Message (No Print) -->
+        <div v-if="!canPrintCertificate" class="no-print bg-white rounded-2xl shadow-md border-2 border-yellow-300 p-10 text-center space-y-4">
+          <div class="w-20 h-20 rounded-full bg-red-100 text-red-700 mx-auto flex items-center justify-center text-4xl">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-red-800">ยังไม่สามารถพิมพ์ใบประกาศนียบัตรได้</h2>
+          <p class="text-gray-600 max-w-md mx-auto">กรุณาทำ <strong>แบบทดสอบหลังเรียน (Post-test)</strong> ให้ได้คะแนนตั้งแต่ <strong>18 / 30 คะแนน (60%)</strong> ขึ้นไป เพื่อปลดล็อกใบประกาศนียบัตร</p>
+          <button @click="switchTab('posttest')" class="bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+            ไปทำแบบทดสอบหลังเรียน
+          </button>
+        </div>
+
+        <!-- Unlocked Certificate View -->
+        <div v-else class="space-y-5 w-full">
+          <!-- Print Action Bar (No Print) -->
+          <div class="no-print bg-white rounded-2xl shadow-md border border-green-300 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-circle-check text-green-600 text-2xl"></i>
+              <div>
+                <h3 class="font-bold text-green-900">ใบประกาศนียบัตรพร้อมพิมพ์แล้ว!</h3>
+                <p class="text-xs text-gray-600">แนะนำให้ตั้งค่ากระดาษเป็น <strong>A4 แนวนอน (Landscape)</strong> และเปิด "กราฟิกพื้นหลัง"</p>
+              </div>
+            </div>
+            <button @click="printCertificate" class="bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-print"></i>
+              <span>พิมพ์ใบรับรอง (Print / Save PDF)</span>
+            </button>
+          </div>
+
+          <!-- Printable A4 Landscape Sheet -->
+          <div class="certificate-sheet bg-white shadow-2xl mx-auto max-w-[1050px] aspect-[297/210] relative p-4 sm:p-8 border-[12px] border-red-800 rounded-xl overflow-hidden flex flex-col justify-between">
+            <!-- Inner Gold Frame -->
+            <div class="absolute inset-2 sm:inset-3 border-4 border-yellow-400 pointer-events-none rounded-md"></div>
+            <div class="absolute inset-3 sm:inset-4 border border-red-300 pointer-events-none rounded-sm"></div>
+
+            <!-- Decorative Corner Accents -->
+            <div class="absolute top-0 left-0 w-24 h-24 bg-gradient-to-br from-yellow-400 to-transparent opacity-30"></div>
+            <div class="absolute bottom-0 right-0 w-24 h-24 bg-gradient-to-tl from-yellow-400 to-transparent opacity-30"></div>
+
+            <!-- Certificate Content -->
+            <div class="relative z-10 text-center flex flex-col justify-between h-full py-3 sm:py-6 px-4 sm:px-10">
+              <!-- Top Logo / College -->
+              <div>
+                <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-red-700 to-red-900 border-4 border-yellow-400 text-yellow-300 shadow-md mb-2">
+                  <i class="fa-solid fa-network-wired text-2xl sm:text-3xl"></i>
+                </div>
+                <h2 class="text-sm sm:text-lg font-bold text-red-800 tracking-wide">วิทยาลัยอาชีวเทคโนโลยีฐานวิทย์ชลบุรี</h2>
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-red-900 mt-1 tracking-tight">ใบประกาศนียบัตรรับรองผลการเรียนรู้</h1>
+                <div class="w-40 h-1 bg-gradient-to-r from-red-600 via-yellow-400 to-red-600 mx-auto mt-2 rounded-full"></div>
+              </div>
+
+              <!-- Body Text -->
+              <div class="my-2 sm:my-4 space-y-2 sm:space-y-3">
+                <p class="text-sm sm:text-lg text-gray-600">ขอมอบใบประกาศนียบัตรฉบับนี้เพื่อแสดงว่า</p>
+                <p class="text-2xl sm:text-4xl font-extrabold text-red-800 border-b-2 border-dotted border-yellow-500 inline-block px-6 pb-1">
+                  {{ student.fullName || 'ผู้เรียนที่ผ่านการทดสอบ' }}
+                </p>
+                <p class="text-xs sm:text-base text-gray-600">
+                  รหัสนักศึกษา: <strong class="text-gray-800">{{ student.studentId || '-' }}</strong> &nbsp;|&nbsp;
+                  ระดับชั้น/แผนก: <strong class="text-gray-800">{{ student.department }}</strong>
+                </p>
+                <p class="text-sm sm:text-lg text-gray-700 pt-1">
+                  ได้ผ่านการเรียนรู้และทดสอบวัดผลเรื่อง <strong class="text-red-800">“การเข้าหัวสาย LAN (UTP + RJ45)”</strong>
+                </p>
+                <div class="inline-flex flex-wrap items-center justify-center gap-4 bg-yellow-50 border border-yellow-300 px-5 py-2 rounded-full text-xs sm:text-sm text-red-900 font-semibold mt-1">
+                  <span>คะแนนก่อนเรียน: <strong>{{ preTest.submitted ? preTest.score : '-' }}/30</strong></span>
+                  <span>|</span>
+                  <span>คะแนนหลังเรียน: <strong class="text-green-700">{{ postTest.score }}/30 ({{ Math.round(postTest.score/30*100) }}%)</strong></span>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-500 pt-1">ให้ไว้ ณ วันที่ {{ postTest.passedDate || formattedToday }}</p>
+              </div>
+
+              <!-- Signature -->
+              <div class="flex items-end justify-center pt-2">
+                <div class="text-center min-w-[240px]">
+                  <p class="font-heading italic text-red-800 text-lg sm:text-xl mb-1 font-semibold">ครูอนุสรณ์</p>
+                  <div class="border-b-2 border-gray-800 w-56 mx-auto mb-1"></div>
+                  <p class="text-sm sm:text-base font-bold text-red-900">(ครู อนุสรณ์ บุญเจริญปัญญา)</p>
+                  <p class="text-xs text-gray-600">ครูผู้สอน / ผู้จัดทำสื่อการเรียนรู้</p>
+                  <p class="text-[11px] text-gray-500">วิทยาลัยอาชีวเทคโนโลยีฐานวิทย์ชลบุรี</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== FOOTER (No Print) ==================== -->
+    <footer class="no-print bg-red-900 text-red-100 border-t-4 border-yellow-400 mt-10 py-5 px-4 text-center text-xs sm:text-sm">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>&copy; 2026 สื่อการสอน Interactive เรื่อง การเข้าหัวสาย LAN (UTP + RJ45)</p>
+        <p class="text-yellow-300 font-semibold">จัดทำโดย: ครู อนุสรณ์ บุญเจริญปัญญา &bull; วิทยาลัยอาชีวเทคโนโลยีฐานวิทย์ชลบุรี</p>
+      </div>
+    </footer>
+
+    <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+    <div v-if="confirmResetModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border-2 border-red-600">
+        <h3 class="text-lg font-bold text-red-800 mb-2"><i class="fa-solid fa-triangle-exclamation text-yellow-500 mr-2"></i>ยืนยันการรีเซ็ตข้อมูล?</h3>
+        <p class="text-sm text-gray-600 mb-5">ข้อมูลผู้เรียน คะแนนก่อนเรียน-หลังเรียน และความคืบหน้าทั้งหมดในเบราว์เซอร์นี้จะถูกลบและเริ่มใหม่ทั้งหมด</p>
+        <div class="flex justify-end gap-3">
+          <button @click="confirmResetModal = false" class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold text-sm">ยกเลิก</button>
+          <button @click="resetAllData" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm">ยืนยันรีเซ็ต</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== VUE 3 APPLICATION ==================== -->
+  <script>
+    const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
+
+    createApp({
+      setup() {
+        const STORAGE_KEY = 'lan_crimping_interactive_v1';
+
+        const currentTab = ref('home');
+        const activeModule = ref(1);
+        const contentCompleted = ref(false);
+        const confirmResetModal = ref(false);
+
+        const toast = reactive({ show: false, message: '', type: 'info' });
+        let toastTimer = null;
+        const showToast = (message, type = 'info') => {
+          toast.message = message;
+          toast.type = type;
+          toast.show = true;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => { toast.show = false; }, 3200);
+        };
+
+        const tabs = [
+          { id: 'home', label: 'ลงทะเบียน / หน้าแรก', icon: 'fa-solid fa-house' },
+          { id: 'pretest', label: 'ก่อนเรียน (30 ข้อ)', icon: 'fa-solid fa-file-pen' },
+          { id: 'content', label: 'เนื้อหาบทเรียน', icon: 'fa-solid fa-book-open' },
+          { id: 'practice', label: 'แบบฝึกปฏิบัติ', icon: 'fa-solid fa-screwdriver-wrench' },
+          { id: 'posttest', label: 'หลังเรียน (30 ข้อ)', icon: 'fa-solid fa-clipboard-check' },
+          { id: 'certificate', label: 'ใบประกาศนียบัตร', icon: 'fa-solid fa-certificate' },
+        ];
+
+        const student = reactive({
+          fullName: '',
+          studentId: '',
+          department: 'ปวช. แผนกวิชาช่างยนต์ (ฐานวิทย์)',
+        });
+
+        // ==================== FULL 30 PRE-TEST QUESTIONS ====================
+        const preTestQuestions = [
+          { question: 'สาย LAN ประเภท UTP ย่อมาจากอะไร?', options: ['Unshielded Twisted Pair', 'Universal Twisted Plug', 'United Transfer Protocol', 'Ultra Transmission Pair'], answer: 0, explain: 'UTP คือ Unshielded Twisted Pair หรือสายคู่บิดเกลียวที่ไม่มีชีลด์หุ้ม' },
+          { question: 'เหตุใดสาย UTP จึงต้องบิดเป็นเกลียวคู่?', options: ['เพื่อเพิ่มความแข็งแรงเมื่อดึงสาย', 'เพื่อลดสัญญาณรบกวนข้ามคู่ (Crosstalk)', 'เพื่อให้ปอกเปลือกสายได้ง่ายขึ้น', 'เพื่อลดต้นทุนการผลิตทองแดง'], answer: 1, explain: 'การบิดเกลียวช่วยหักล้างสนามแม่เหล็กไฟฟ้าและลดสัญญาณรบกวนข้ามคู่ (Crosstalk)' },
+          { question: 'ระยะทางมาตรฐานสูงสุดในการเดินสาย UTP ต่อ 1 ช่วง (Channel) คือกี่เมตร?', options: ['50 เมตร', '80 เมตร', '100 เมตร', '150 เมตร'], answer: 2, explain: 'มาตรฐาน Ethernet กำหนดระยะทางสูงสุดของสาย UTP ไว้ที่ 100 เมตร' },
+          { question: 'สาย UTP ประเภท Cat5e รองรับความเร็วสูงสุดตามมาตรฐานเท่าใด?', options: ['10 Mbps', '100 Mbps', '1 Gbps', '100 Gbps'], answer: 2, explain: 'สาย Cat5e รองรับความเร็วสูงสุด 1 Gbps (Gigabit Ethernet) ที่ความถี่ 100 MHz' },
+          { question: 'สาย UTP ประเภท Cat6 มีแบนด์วิดท์ (ความถี่) มาตรฐานอยู่ที่เท่าใด?', options: ['100 MHz', '250 MHz', '500 MHz', '1,000 MHz'], answer: 1, explain: 'สาย Cat6 รองรับความถี่ 250 MHz ซึ่งสูงกว่า Cat5e (100 MHz)' },
+          { question: 'สาย UTP ชนิดใดที่ออกแบบมาเพื่อรองรับความเร็ว 10 Gbps ได้เต็มระยะ 100 เมตร?', options: ['Cat5', 'Cat5e', 'Cat6A', 'Cat3'], answer: 2, explain: 'Cat6A (Augmented Category 6) รองรับความถี่ 500 MHz และ 10 Gbps เต็มระยะ 100 เมตร' },
+          { question: 'หัวเชื่อมต่อมาตรฐานที่ใช้กับสาย LAN (UTP) เรียกว่าอะไร?', options: ['RJ11', 'RJ45', 'BNC', 'SC/LC'], answer: 1, explain: 'สาย LAN ใช้หัว RJ45 (8P8C) ส่วน RJ11 ใช้กับสายโทรศัพท์' },
+          { question: 'หัว RJ45 มีทั้งหมดกี่ขา (Pin)?', options: ['4 ขา', '6 ขา', '8 ขา', '10 ขา'], answer: 2, explain: 'หัว RJ45 มี 8 ขา (8 Position 8 Contact) ตามจำนวนสาย 8 เส้นในสาย UTP' },
+          { question: 'จุดเด่นของหัว RJ45 แบบ Pass-Through (แบบทะลุ) คืออะไร?', options: ['ไม่ต้องใช้คีมย้ำหัว', 'สายทองแดงดันทะลุปลายหัวได้ ตรวจสีง่ายก่อนตัด', 'ป้องกันน้ำได้ 100%', 'ใช้ได้กับสายโทรศัพท์เท่านั้น'], answer: 1, explain: 'หัว Pass-Through ช่วยให้สอดสายทะลุปลายหัวเพื่อตรวจสอบลำดับสีได้อย่างแม่นยำ' },
+          { question: 'ปลอกยางกันหักที่สวมก่อนเข้าหัว RJ45 เรียกว่าอะไร?', options: ['Boot (บูตยาง)', 'Jack', 'Stripper', 'Patch Panel'], answer: 0, explain: 'Boot หรือบูตยางช่วยป้องกันเขี้ยวล็อก (Latch) หักงอและช่วยประคองสาย' },
+          { question: 'เครื่องมือใดใช้สำหรับบีบขาโลหะของหัว RJ45 ให้กดทับสายทองแดง?', options: ['ไขควงแฉก', 'คีมย้ำหัว LAN (Crimping Tool)', 'คีมปากจิ้งจก', 'หัวแร้งบัดกรี'], answer: 1, explain: 'Crimping Tool ออกแบบมาเฉพาะสำหรับย้ำหัว RJ45 และล็อกเปลือกนอกของสาย' },
+          { question: 'เครื่องมือใดใช้ตรวจสอบว่าสายทั้ง 8 เส้นนำสัญญาณครบถ้วนหรือไม่?', options: ['มัลติมิเตอร์แบบเข็ม', 'Cable Tester', 'Crimping Tool', 'Wire Stripper'], answer: 1, explain: 'Cable Tester ใช้ทดสอบความต่อเนื่องและลำดับขา 1–8 ของสาย LAN' },
+          { question: 'มาตรฐานการเรียงสีสาย LAN ที่นิยมใช้มากที่สุดในงานติดตั้งทั่วไปคือข้อใด?', options: ['T568A', 'T568B', 'TIA-232', 'IEEE 802.11'], answer: 1, explain: 'งานติดตั้งเครือข่ายทั่วไปนิยมใช้มาตรฐาน T568B เป็นหลัก' },
+          { question: 'ในมาตรฐาน T568B ขาที่ 1 (Pin 1) คือสายสีใด?', options: ['ขาว-เขียว', 'เขียว', 'ขาว-ส้ม', 'ส้ม'], answer: 2, explain: 'T568B เริ่มต้นที่ Pin 1 = ขาว-ส้ม, Pin 2 = ส้ม' },
+          { question: 'ในมาตรฐาน T568A ขาที่ 1 และ 2 คือสายสีใด?', options: ['ขาว-ส้ม, ส้ม', 'ขาว-เขียว, เขียว', 'น้ำเงิน, ขาว-น้ำเงิน', 'ขาว-น้ำตาล, น้ำตาล'], answer: 1, explain: 'T568A เริ่มต้นด้วยคู่สีเขียวคือ Pin 1 = ขาว-เขียว, Pin 2 = เขียว' },
+          { question: 'สายตรง (Straight-Through) หมายถึงการเข้าหัวอย่างไร?', options: ['ปลายด้านหนึ่ง T568A อีกด้าน T568B', 'ปลายทั้งสองข้างใช้มาตรฐานเดียวกัน เช่น T568B–T568B', 'ใช้สายเพียง 4 เส้น', 'สลับสีเฉพาะคู่ 4-5'], answer: 1, explain: 'สายตรงคือการเรียงสีมาตรฐานเดียวกันทั้งสองปลายสาย' },
+          { question: 'สายไขว้ (Crossover) มักใช้ในกรณีใด?', options: ['เชื่อมอุปกรณ์ชนิดเดียวกันในระบบรุ่นเก่า', 'เชื่อมคอมพิวเตอร์กับเครื่องพิมพ์ USB', 'เชื่อมเราเตอร์กับไฟเบอร์ออปติก', 'เชื่อมสายโทรศัพท์เข้ากับโมเด็ม'], answer: 0, explain: 'Crossover ใช้เชื่อมอุปกรณ์ชนิดเดียวกัน เช่น PC-PC หรือ Switch-Switch รุ่นเก่า' },
+          { question: 'เทคโนโลยีใดที่ทำให้อุปกรณ์เครือข่ายรุ่นใหม่สามารถใช้สายตรงแทนสายไขว้ได้?', options: ['Bluetooth', 'Auto-MDI/MDI-X', 'Wi-Fi 6', 'HDMI CEC'], answer: 1, explain: 'Auto-MDI/MDI-X ตรวจจับและสลับขารับ-ส่งสัญญาณให้อัตโนมัติ' },
+          { question: 'การนับขาที่ 1 ของหัว RJ45 ที่ถูกต้องต้องจับหัวอย่างไร?', options: ['หันเขี้ยวล็อกเข้าหาตัว นับจากขวาไปซ้าย', 'หงายด้านหน้าสัมผัสทองเหลืองเข้าหาตัว (เขี้ยวล็อกอยู่ด้านหลัง) นับจากซ้ายไปขวา', 'จับแนวตั้งนับจากบนลงล่าง', 'นับจากด้านใดก็ได้'], answer: 1, explain: 'เมื่อหงายด้านทองเหลืองเข้าหาตัวและเขี้ยวล็อกอยู่ด้านหลัง ขาที่ 1 จะอยู่ซ้ายสุด' },
+          { question: 'ควรปอกเปลือกนอกของสาย UTP ออกประมาณกี่เซนติเมตรก่อนเรียงสี?', options: ['0.3 ซม.', '1.5 – 2 ซม.', '6 – 8 ซม.', '15 ซม.'], answer: 1, explain: 'ปอกเปลือกออกประมาณ 1.5–2 ซม. จะช่วยให้เรียงสีและตัดปลายให้พอดีกับหัว RJ45 ได้ง่าย' },
+          { question: 'เมื่อเรียงสีและตัดปลายสายก่อนสอดเข้าหัว ควรให้สายโผล่พ้นเปลือกนอกประมาณเท่าใด?', options: ['0.2 ซม.', '1 – 1.3 ซม.', '4 ซม.', '10 ซม.'], answer: 1, explain: 'ความยาว 1–1.3 ซม. พอดีให้ทองแดงชนปลายสุดและเปลือกนอกเข้าไปอยู่ใต้ตัวล็อก' },
+          { question: 'ส่วนใดของสายที่ต้องเข้าไปอยู่ใต้ตัวล็อกกันดึง (Strain Relief) ของหัว RJ45?', options: ['เฉพาะเส้นทองแดงเปลือย', 'เปลือกนอก (Outer Jacket)', 'เฉพาะสายสีน้ำเงิน', 'ไม่ต้องมีส่วนใดอยู่ใต้ตัวล็อก'], answer: 1, explain: 'เปลือกนอกต้องเข้าไปใต้ตัวล็อกเพื่อรับแรงดึงไม่ให้เส้นเล็กข้างในขาดง่าย' },
+          { question: 'หากใช้ Cable Tester ทดสอบสายตรงที่สมบูรณ์ ไฟ LED ควรติดอย่างไร?', options: ['ติดเฉพาะ 1, 2, 3, 6', 'ติดครบ 1 ถึง 8 เรียงตามลำดับทั้งสองฝั่ง', 'ติดพร้อมกันทุกดวงตลอดเวลา', 'ติดสลับ 3 กับ 1'], answer: 1, explain: 'สายตรงที่สมบูรณ์ไฟ LED ฝั่ง Main และ Remote จะวิ่งตรงกันครบ 1–8' },
+          { question: 'หากไฟ LED ของ Cable Tester ดวงที่ 7 ไม่ติด แสดงว่าเกิดอะไรขึ้น?', options: ['สายเส้นนั้นปกติ', 'สายเส้นที่ 7 ขาดหรือไม่สัมผัสกับขาโลหะ', 'เครื่องทดสอบแบตเตอรี่หมด', 'สายยาวเกิน 100 เมตร'], answer: 1, explain: 'ไฟไม่ติดดวงใดแสดงว่าสายเส้นนั้นขาด (Open) หรือดันเข้าหัวไม่สุด' },
+          { question: 'ถ้าสาย LAN ที่ควรวิ่งได้ 1 Gbps แต่กลับเชื่อมต่อได้เพียง 100 Mbps มักเกิดจากคู่สายใดมีปัญหา?', options: ['คู่ 1-2 เท่านั้น', 'คู่ 4-5 หรือ 7-8 ขาด/หลวม', 'ไม่มีสายสีส้ม', 'บูตยางหลุด'], answer: 1, explain: '100 Mbps ใช้เพียง 4 เส้น (1,2,3,6) แต่ 1 Gbps ต้องใช้ครบทั้ง 8 เส้น' },
+          { question: 'อาการใดจะเกิดขึ้นหากคลายเกลียวสาย UTP ยาวเกินไป?', options: ['สายจะสวยงามมากขึ้น', 'เกิดสัญญาณรบกวน Crosstalk และ Packet Loss', 'ความเร็วเพิ่มขึ้นเป็น 10 Gbps', 'หัว RJ45 จะไม่ล็อก'], answer: 1, explain: 'การคลายเกลียวยาวเกิน 1.3 ซม. ทำให้สัญญาณรบกวนข้ามคู่สูงขึ้น' },
+          { question: 'ในสาย UTP มาตรฐาน T568B ขาที่ 4 และ 5 คือสีใด?', options: ['น้ำเงิน, ขาว-น้ำเงิน', 'ขาว-น้ำตาล, น้ำตาล', 'เขียว, ขาว-เขียว', 'ส้ม, ขาว-ส้ม'], answer: 0, explain: 'ทั้ง T568A และ T568B มี Pin 4 = น้ำเงิน และ Pin 5 = ขาว-น้ำเงิน เหมือนกัน' },
+          { question: 'ในมาตรฐาน T568B ขาที่ 7 และ 8 คือสีใด?', options: ['ขาว-น้ำเงิน, น้ำเงิน', 'ขาว-ส้ม, ส้ม', 'ขาว-น้ำตาล, น้ำตาล', 'ขาว-เขียว, เขียว'], answer: 2, explain: 'Pin 7 = ขาว-น้ำตาล และ Pin 8 = น้ำตาล เหมือนกันทั้งสองมาตรฐาน' },
+          { question: 'เพื่อความปลอดภัยและการลดสัญญาณรบกวน ควรเดินสาย LAN ห่างจากสิ่งใด?', options: ['สายไฟฟ้ากระแสสลับ (AC) และหลอดไฟฟลูออเรสเซนต์', 'ท่อน้ำ PVC', 'ผนังคอนกรีต', 'โต๊ะไม้'], answer: 0, explain: 'สายไฟ AC และบัลลาสต์ก่อให้เกิดสัญญาณแม่เหล็กไฟฟ้ารบกวนสาย UTP ได้' },
+          { question: 'ข้อใดคือการปฏิบัติที่ถูกต้องด้านความปลอดภัยขณะเข้าหัวสาย LAN?', options: ['ใช้ฟันกัดเปลือกสายแทนคีม', 'ทิ้งเศษลวดทองแดงลงบนพื้นห้อง', 'ระวังใบมีดคีมปอกสายบาดมือและเก็บเศษสายให้เรียบร้อย', 'บีบคีมขณะนิ้วอยู่ใกล้ช่องย้ำ'], answer: 2, explain: 'ควรใช้เครื่องมืออย่างถูกวิธี ระวังใบมีด และรักษาความสะอาดพื้นที่ปฏิบัติงาน' },
+        ];
+
+        // ==================== FULL 30 POST-TEST QUESTIONS ====================
+        const postTestQuestions = [
+          { question: 'ช่างเทคนิคต้องเดินสาย LAN สำหรับห้องเซิร์ฟเวอร์ที่ต้องการความเร็ว 10 Gbps เต็มระยะ 100 เมตร ควรเลือกสายใด?', options: ['Cat5', 'Cat5e', 'Cat6A', 'สายโทรศัพท์ 4 เส้น'], answer: 2, explain: 'Cat6A รองรับ 10 Gbps ได้เต็มระยะ 100 เมตรที่ความถี่ 500 MHz' },
+          { question: 'เมื่อปอกเปลือกสาย UTP ออกแล้วพบว่าฉนวนเส้นสีส้มมีรอยบากลึกจนเห็นทองแดง ควรทำอย่างไร?', options: ['พันเทปใสแล้วใช้งานต่อ', 'ตัดส่วนที่ชำรุดทิ้งแล้วปอกใหม่', 'ดันเข้าไปในหัวให้ลึกขึ้น', 'ไม่ต้องแก้ไขใดๆ'], answer: 1, explain: 'รอยบากอาจทำให้สายขาดในหรือเกิดการลัดวงจร ควรตัดทิ้งแล้วปอกใหม่ให้เรียบร้อย' },
+          { question: 'ในการเข้าหัวมาตรฐาน T568B ข้อใดเรียงลำดับขา 1–4 ได้ถูกต้อง?', options: ['ขาว-ส้ม, ส้ม, ขาว-เขียว, น้ำเงิน', 'ขาว-เขียว, เขียว, ขาว-ส้ม, น้ำเงิน', 'ขาว-ส้ม, ขาว-เขียว, ส้ม, น้ำเงิน', 'ส้ม, ขาว-ส้ม, เขียว, ขาว-เขียว'], answer: 0, explain: 'T568B: 1=ขาว-ส้ม, 2=ส้ม, 3=ขาว-เขียว, 4=น้ำเงิน' },
+          { question: 'ในมาตรฐาน T568B ข้อใดเรียงลำดับขา 5–8 ได้ถูกต้อง?', options: ['น้ำเงิน, เขียว, ขาว-น้ำตาล, น้ำตาล', 'ขาว-น้ำเงิน, เขียว, ขาว-น้ำตาล, น้ำตาล', 'ขาว-น้ำเงิน, ขาว-เขียว, น้ำตาล, ขาว-น้ำตาล', 'ขาว-น้ำตาล, น้ำตาล, ขาว-น้ำเงิน, เขียว'], answer: 1, explain: 'T568B: 5=ขาว-น้ำเงิน, 6=เขียว, 7=ขาว-น้ำตาล, 8=น้ำตาล' },
+          { question: 'ข้อแตกต่างระหว่างมาตรฐาน T568A กับ T568B คือการสลับคู่สีใด?', options: ['คู่สีฟ้ากับสีน้ำตาล', 'คู่สีส้ม (1-2) กับคู่สีเขียว (3-6)', 'คู่สีฟ้ากับสีเขียว', 'สลับทุกคู่ทั้ง 8 เส้น'], answer: 1, explain: 'T568A และ T568B สลับตำแหน่งเฉพาะคู่สีส้มและคู่สีเขียว (ขา 1-2 และ 3-6)' },
+          { question: 'เหตุใดผู้เข้าหัวสายจึงต้องสวม Boot ยางก่อนลงมือเรียงสี?', options: ['เพื่อให้สายสวยเท่านั้น', 'เพราะหากย้ำหัว RJ45 เสร็จแล้วจะไม่สามารถสวม Boot จากปลายด้านเดิมได้', 'เพื่อให้ตัดสายได้ตรงขึ้น', 'เพื่อป้องกันไฟดูด'], answer: 1, explain: 'เมื่อย้ำหัวแล้วขนาดหัวจะใหญ่กว่าปาก Boot จึงต้องสวมรอไว้ก่อนเข้าหัว' },
+          { question: 'ข้อใดคือข้อดีของการให้เปลือกนอก (Outer Jacket) เข้าไปอยู่ใต้ตัวล็อกของหัว RJ45?', options: ['ช่วยเพิ่มความเร็วเน็ต', 'ป้องกันแรงดึงกระชากทำให้เส้นทองแดงหลุดจากขาโลหะ', 'ทำให้ไฟ LED สว่างขึ้น', 'ช่วยลดความยาวสาย'], answer: 1, explain: 'ตัวล็อกกันดึง (Strain Relief) ต้องกดทับเปลือกนอกเพื่อความแข็งแรง' },
+          { question: 'ถ้าลืมสอดสายให้สุดก่อนย้ำหัว RJ45 จะเกิดผลอย่างไร?', options: ['ขาโลหะกดไม่โดนทองแดง ทำให้สัญญาณขาดหรือหลวม', 'สายจะทำงานเร็วกว่าเดิม', 'ไม่มีผลกระทบใดๆ', 'ทำให้ Switch พังทันที'], answer: 0, explain: 'หากสายไม่ชนปลายสุด ขาโลหะ RJ45 จะไม่เจาะสัมผัสตัวนำทองแดง' },
+          { question: 'ในการทดสอบสายด้วย Cable Tester พบว่าฝั่ง Main ติด 1-2-3-4-5-6-7-8 แต่ฝั่ง Remote ติด 3-6-1-4-5-2-7-8 แปลว่าอย่างไร?', options: ['เป็นสายตรงที่ปกติ', 'สายเข้าหัวเป็นแบบไขว้ (Crossover) คือ T568A-T568B', 'สายขาดทั้งเส้น', 'หัว RJ45 แตก'], answer: 1, explain: 'การสลับ 1↔3 และ 2↔6 คือลักษณะของสายไขว้ (Crossover)' },
+          { question: 'เครื่องคอมพิวเตอร์เชื่อมต่อกับ Switch ด้วยสาย LAN แต่ขึ้น Link Speed แค่ 100 Mbps ทั้งที่การ์ดแลนและ Switch รองรับ 1 Gbps สาเหตุแรกที่ควรตรวจคืออะไร?', options: ['ตรวจสอบปลอกยาง Boot', 'ตรวจสอบคู่สาย 4-5 และ 7-8 ว่าขาดหรือหลวมหรือไม่', 'เปลี่ยนสีหน้าจอคอมพิวเตอร์', 'ลดความยาวสายเหลือ 1 เมตร'], answer: 1, explain: 'Gigabit Ethernet ต้องใช้ครบ 8 เส้น หากขาดคู่ 4-5 หรือ 7-8 จะตกลงเหลือ 100 Mbps' },
+          { question: 'การเลือกใช้หัว RJ45 แบบ Pass-Through มีขั้นตอนใดที่ต่างจากแบบธรรมดา?', options: ['ไม่ต้องเรียงสีสาย', 'สามารถดันสายทะลุปลายหัวแล้วใช้คีมเฉพาะทางตัดปลายที่เกินขณะย้ำได้', 'ไม่ต้องใช้สาย UTP', 'ต้องใช้ความร้อนละลายหัว'], answer: 1, explain: 'Pass-Through ช่วยให้สอดสายทะลุไปข้างหน้าและตัดปลายที่เกินขณะย้ำได้เลย' },
+          { question: 'หากคลายเกลียวสาย Cat6 ยาว 5 ซม. ก่อนเข้าหัว RJ45 จะส่งผลเสียด้านใดมากที่สุด?', options: ['หัว RJ45 เปลี่ยนสี', 'เกิด Crosstalk สูง ทำให้สัญญาณรบกวนกันเองและเกิด Packet Loss', 'ไฟบ้านดับ', 'เปลือกสายหดตัว'], answer: 1, explain: 'ยิ่งคลายเกลียวยาวเท่าไร ยิ่งสูญเสียการลดสัญญาณรบกวนข้ามคู่มากเท่านั้น' },
+          { question: 'ถ้าต้องเชื่อมคอมพิวเตอร์เข้ากับ Switch รุ่นใหม่ทั่วไป ควรเข้าหัวสายแบบใด?', options: ['สายตรง (Straight-Through) เช่น T568B ทั้งสองข้าง', 'สายไขว้เท่านั้น', 'สาย Rollover', 'สาย Coaxial'], answer: 0, explain: 'สายตรง (T568B–T568B) เป็นมาตรฐานที่ใช้เชื่อมคอมพิวเตอร์กับ Switch' },
+          { question: 'เมื่อมองหัว RJ45 โดยหงายด้านทองเหลืองเข้าหาตัวและเขี้ยวล็อกอยู่ด้านหลัง ขาที่ 8 จะอยู่ตำแหน่งใด?', options: ['ซ้ายสุด', 'ตรงกลาง', 'ขวาสุด', 'ด้านหลังหัว'], answer: 2, explain: 'นับ 1 จากซ้ายสุดไปขวาสุด ดังนั้นขาที่ 8 จะอยู่ขวาสุด' },
+          { question: 'คุณสมบัติ Auto-MDI/MDI-X มีประโยชน์อย่างไรกับช่างเครือข่าย?', options: ['ช่วยให้ไม่ต้องตั้งค่า IP', 'ทำให้พอร์ตสลับขารับ-ส่งอัตโนมัติ ใช้สายตรงเชื่อมอุปกรณ์ได้หลากหลายขึ้น', 'เพิ่มความเร็ว Wi-Fi', 'ป้องกันไวรัสคอมพิวเตอร์'], answer: 1, explain: 'ช่วยลดความจำเป็นในการแยกสายตรงกับสายไขว้ในอุปกรณ์สมัยใหม่' },
+          { question: 'เครื่องมือใดออกแบบมาสำหรับปอกเปลือกนอกของสาย UTP โดยเฉพาะ?', options: ['ค้อนยาง', 'Wire Stripper / คีมปอกสาย UTP', 'ไขควงลองไฟ', 'เลื่อยฉลุ'], answer: 1, explain: 'Wire Stripper มีช่องบากที่พอดีกับขนาดเปลือกนอกของสาย UTP' },
+          { question: 'ในระบบสาย LAN ความถี่ 250 MHz เป็นคุณสมบัติเด่นของสายประเภทใด?', options: ['Cat5e', 'Cat6', 'Cat3', 'สายไฟ VAF'], answer: 1, explain: 'สาย Cat6 รองรับความถี่มาตรฐาน 250 MHz' },
+          { question: 'สาย UTP ยี่ห้อหนึ่งระบุว่าเป็น "Cat5e" หากเดินสายยาว 120 เมตรโดยไม่มี Switch คั่นกลาง จะเกิดอะไรขึ้น?', options: ['ใช้งานได้เร็วขึ้น', 'เกินระยะมาตรฐาน 100 เมตร อาจทำให้สัญญาณอ่อนและเกิด Packet Loss', 'สายจะระเบิด', 'ไม่เกิดผลใดๆ'], answer: 1, explain: 'เกินระยะมาตรฐาน 100 เมตร สัญญาณจะลดทอน (Attenuation) จนอาจเชื่อมต่อไม่เสถียร' },
+          { question: 'ถ้าผลการตรวจ Cable Tester พบว่าไฟฝั่ง Remote ไม่ติดเลยสักดวง ควรตรวจสอบสิ่งใดเป็นอันดับแรก?', options: ['เปิดสวิตช์ที่เครื่องหรือตรวจแบตเตอรี่ และตรวจว่าสายเสียบแน่นหรือไม่', 'ซื้อสาย Cat6A ใหม่ทั้งม้วน', 'เปลี่ยนคอมพิวเตอร์', 'ตัดหัวสายทิ้งทั้งสองข้างทันที'], answer: 0, explain: 'ควรตรวจสอบแหล่งจ่ายไฟ สวิตช์ และการเสียบหัวเข้ากับพอร์ตให้แน่นก่อน' },
+          { question: 'ในมาตรฐาน T568B สายสีขาว-เขียว อยู่ที่ขาใด?', options: ['ขาที่ 1', 'ขาที่ 2', 'ขาที่ 3', 'ขาที่ 6'], answer: 2, explain: 'T568B: ขาที่ 3 คือสีขาว-เขียว' },
+          { question: 'ในมาตรฐาน T568B สายสีเขียว อยู่ที่ขาใด?', options: ['ขาที่ 3', 'ขาที่ 4', 'ขาที่ 5', 'ขาที่ 6'], answer: 3, explain: 'T568B: ขาที่ 6 คือสีเขียว' },
+          { question: 'คู่สายใดที่ใช้รับ-ส่งข้อมูลในระบบ 100 Mbps (Fast Ethernet)?', options: ['ขา 1-2 และ 3-6', 'ขา 4-5 และ 7-8', 'ขา 1-8 ทุกเส้น', 'ขา 2-4 และ 6-8'], answer: 0, explain: '100BASE-TX ใช้เพียง 2 คู่ คือ 1-2 (TX) และ 3-6 (RX)' },
+          { question: 'การติดป้ายกำกับสาย (Labeling) ที่ปลายสาย LAN ทั้งสองด้านมีประโยชน์อย่างไร?', options: ['เพิ่มความเร็วเน็ต', 'ช่วยให้ดูแลรักษาและค้นหาสายเมื่อเกิดปัญหาได้รวดเร็ว', 'ป้องกันน้ำเข้าหัว', 'ลดสัญญาณรบกวน'], answer: 1, explain: 'การทำ Labeling ช่วยให้การบริหารจัดการสายในตู้ Rack และหน้างานเป็นระบบ' },
+          { question: 'เหตุใดจึงไม่ควรหักงอสาย LAN เป็นมุมฉาก 90 องศาอย่างรุนแรง?', options: ['ทำให้สีเปลือกสายซีด', 'ทำให้โครงสร้างการบิดเกลียวเสียและทองแดงอาจหักใน', 'ทำให้บูตยางหลุด', 'ไม่มีผลใดๆ'], answer: 1, explain: 'สาย UTP มีรัศมีโค้งงอขั้นต่ำ (Bend Radius) เพื่อรักษาคุณสมบัติทางไฟฟ้า' },
+          { question: 'ข้อใดคือหน้าที่ของเขี้ยวล็อก (Latch) บนหัว RJ45?', options: ['เป็นตัวนำสัญญาณไฟฟ้า', 'ยึดหัว RJ45 ให้ติดแน่นกับพอร์ต LAN ไม่หลุดง่าย', 'เป็นปุ่มรีเซ็ตเราเตอร์', 'ใช้วัดความยาวสาย'], answer: 1, explain: 'Latch ช่วยล็อกหัวกับพอร์ต เมื่อต้องการถอดต้องกดเขี้ยวล็อกลงก่อนดึง' },
+          { question: 'ถ้าตัดปลายสายทั้ง 8 เส้นไม่เสมอกันก่อนสอดเข้าหัว RJ45 จะเกิดปัญหาใด?', options: ['สายเส้นที่สั้นกว่าอาจดันไม่ถึงปลายสุดและไม่สัมผัสขาโลหะ', 'สายจะยาวเกิน 100 เมตร', 'ไฟบ้านจะตก', 'ไม่มีปัญหา'], answer: 0, explain: 'ต้องตัดปลายให้เรียบเสมอกันเพื่อให้ทุกเส้นชนผนังด้านในพร้อมกัน' },
+          { question: 'คำว่า "Crosstalk" ในระบบสาย UTP หมายถึงอะไร?', options: ['การพูดคุยกันในห้องเซิร์ฟเวอร์', 'สัญญาณจากสายคู่หนึ่งไปรบกวนสายอีกคู่หนึ่งที่อยู่ใกล้กัน', 'การตัดสายผิดขนาด', 'การเสียบหัวกลับด้าน'], answer: 1, explain: 'Crosstalk คือสัญญาณรบกวนข้ามคู่ระหว่างสายตัวนำที่อยู่ใกล้ชิดกัน' },
+          { question: 'หากใช้คีมย้ำหัว RJ45 แบบ Pass-Through กับหัวธรรมดา (Standard) ควรระวังเรื่องใด?', options: ['ใบมีดตัดปลายอาจไม่ทำงานตามออกแบบหรือตัดโดนหัว', 'ไฟจะช็อต', 'คีมจะเปลี่ยนสี', 'ไม่ต้องระวังใดๆ'], answer: 0, explain: 'ควรเลือกใช้หัวและคีมที่รองรับกันอย่างเหมาะสมเพื่อคุณภาพการย้ำ' },
+          { question: 'ข้อใดเป็นเกณฑ์การประเมินคุณภาพงานเข้าหัวสาย LAN ที่ถูกต้อง?', options: ['แค่สีสวยก็พอ', 'ลำดับสีถูกต้อง เปลือกนอกอยู่ใต้ตัวล็อก ขาย้ำแน่น และผลทดสอบ 1-8 ผ่านครบ', 'คลายเกลียวยิ่งยาวยิ่งดี', 'ไม่ต้องทดสอบด้วย Cable Tester'], answer: 1, explain: 'งานที่ดีต้องถูกต้องทั้งโครงสร้างทางกายภาพ (กลไก) และผลทดสอบสัญญาณไฟฟ้า' },
+          { question: 'ข้อใดเป็นแนวทางการปฏิบัติงานที่ปลอดภัยหลังเข้าหัวสาย LAN เสร็จสิ้น?', options: ['วางคีมทิ้งไว้กลางทางเดิน', 'เก็บเครื่องมือเข้าที่ กวาดเศษสายทองแดงและพลาสติกทิ้งถังขยะให้เรียบร้อย', 'เสียบสายไฟแรงสูงทดสอบแทน', 'ปล่อยสายห้อยกีดขวางประตู'], answer: 1, explain: 'การเก็บเครื่องมือและทำความสะอาดพื้นที่ช่วยป้องกันอุบัติเหตุในห้องปฏิบัติการ' },
+        ];
+
+        const preTest = reactive({
+          answers: Array(30).fill(null),
+          submitted: false,
+          score: 0,
+          showReview: false,
+        });
+
+        const postTest = reactive({
+          answers: Array(30).fill(null),
+          submitted: false,
+          score: 0,
+          showReview: false,
+          passedDate: '',
+        });
+
+        const preTestAnsweredCount = computed(() => preTest.answers.filter(a => a !== null).length);
+        const postTestAnsweredCount = computed(() => postTest.answers.filter(a => a !== null).length);
+
+        const getOptionClass = (submitted, selected, correct, oIdx) => {
+          if (!submitted) {
+            return selected === oIdx
+              ? 'border-red-600 bg-red-50 text-red-900 font-semibold shadow-sm'
+              : 'border-gray-200 bg-white hover:border-yellow-400 hover:bg-yellow-50 text-gray-700';
+          }
+          if (oIdx === correct) return 'border-green-600 bg-green-100 text-green-900 font-bold';
+          if (selected === oIdx && oIdx !== correct) return 'border-red-500 bg-red-100 text-red-900 line-through';
+          return 'border-gray-200 bg-gray-50 text-gray-500';
+        };
+
+        const submitPreTest = () => {
+          if (preTestAnsweredCount.value < 30) {
+            showToast(`กรุณาตอบให้ครบทั้ง 30 ข้อ (ยังขาดอีก ${30 - preTestAnsweredCount.value} ข้อ)`, 'error');
+            return;
+          }
+          let score = 0;
+          preTestQuestions.forEach((q, i) => { if (preTest.answers[i] === q.answer) score++; });
+          preTest.score = score;
+          preTest.submitted = true;
+          saveState();
+          showToast(`บันทึกคะแนนก่อนเรียนเรียบร้อย: ${score}/30 คะแนน`, 'success');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const submitPostTest = () => {
+          if (postTestAnsweredCount.value < 30) {
+            showToast(`กรุณาตอบให้ครบทั้ง 30 ข้อ (ยังขาดอีก ${30 - postTestAnsweredCount.value} ข้อ)`, 'error');
+            return;
+          }
+          let score = 0;
+          postTestQuestions.forEach((q, i) => { if (postTest.answers[i] === q.answer) score++; });
+          postTest.score = score;
+          postTest.submitted = true;
+          if (score >= 18) {
+            postTest.passedDate = formattedToday.value;
+            showToast(`ยินดีด้วย! คุณสอบผ่านด้วยคะแนน ${score}/30 คะแนน`, 'success');
+          } else {
+            showToast(`ได้คะแนน ${score}/30 (ยังไม่ถึงเกณฑ์ 18 คะแนน) ลองทบทวนแล้วทำใหม่อีกครั้ง`, 'error');
+          }
+          saveState();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const retakePostTest = () => {
+          postTest.answers = Array(30).fill(null);
+          postTest.submitted = false;
+          postTest.score = 0;
+          postTest.showReview = false;
+          saveState();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // ==================== CONTENT DATA ====================
+        const t568bWires = [
+          { svgColor: '#f97316', striped: true },
+          { svgColor: '#f97316', striped: false },
+          { svgColor: '#16a34a', striped: true },
+          { svgColor: '#2563eb', striped: false },
+          { svgColor: '#2563eb', striped: true },
+          { svgColor: '#16a34a', striped: false },
+          { svgColor: '#78350f', striped: true },
+          { svgColor: '#78350f', striped: false },
+        ];
+
+        const pinoutTable = [
+          { pin: 1, a: 'ขาว-เขียว (White/Green)', b: 'ขาว-ส้ม (White/Orange)' },
+          { pin: 2, a: 'เขียว (Green)', b: 'ส้ม (Orange)' },
+          { pin: 3, a: 'ขาว-ส้ม (White/Orange)', b: 'ขาว-เขียว (White/Green)' },
+          { pin: 4, a: 'น้ำเงิน (Blue)', b: 'น้ำเงิน (Blue)' },
+          { pin: 5, a: 'ขาว-น้ำเงิน (White/Blue)', b: 'ขาว-น้ำเงิน (White/Blue)' },
+          { pin: 6, a: 'ส้ม (Orange)', b: 'เขียว (Green)' },
+          { pin: 7, a: 'ขาว-น้ำตาล (White/Brown)', b: 'ขาว-น้ำตาล (White/Brown)' },
+          { pin: 8, a: 'น้ำตาล (Brown)', b: 'น้ำตาล (Brown)' },
+        ];
+
+        const crimpingSteps = [
+          { title: 'สวมปลอกยาง (Boot) และปอกเปลือกนอก', desc: 'สวม Boot เข้ากับสายก่อน จากนั้นใช้คีมปอกสายปอกเปลือกนอกออกประมาณ 1.5–2 ซม. โดยระวังไม่ให้ใบมีดบาดฉนวนของสายคู่บิดเกลียวด้านใน' },
+          { title: 'คลี่เกลียวและเรียงลำดับสี (T568B)', desc: 'คลี่สายทั้ง 4 คู่ออกแล้วเรียงให้ชิดกันตามลำดับ: ขาว-ส้ม, ส้ม, ขาว-เขียว, น้ำเงิน, ขาว-น้ำเงิน, เขียว, ขาว-น้ำตาล, น้ำตาล รีดให้ตรงและเรียบ' },
+          { title: 'ตัดปลายสายให้เสมอกัน', desc: 'ตัดปลายสายทั้ง 8 เส้นให้เสมอกันเป็นแนวตรง โดยเหลือความยาวโผล่จากเปลือกนอกประมาณ 1 – 1.3 ซม.' },
+          { title: 'สอดสายเข้าหัว RJ45', desc: 'หงายด้านทองเหลืองเข้าหาตัว (เขี้ยวล็อกอยู่ด้านหลัง) สอดสายเข้าจนทองแดงชนผนังด้านในสุด และให้เปลือกนอกเข้าไปอยู่ใต้ตัวล็อกกันดึง' },
+          { title: 'ย้ำหัวและทดสอบสัญญาณ', desc: 'นำหัวใส่ช่องคีมย้ำแล้วบีบจนสุดแรง จากนั้นนำไปทดสอบด้วย Cable Tester ต้องติดครบ 1–8 เรียงลำดับทั้งสองฝั่ง' },
+        ];
+
+        const markContentComplete = () => {
+          contentCompleted.value = true;
+          saveState();
+          showToast('บันทึกว่าคุณศึกษาเนื้อหาครบถ้วนแล้ว', 'success');
+        };
+
+        // ==================== PRACTICE LAB 1: T568B ORDER ====================
+        const t568bOrder = ['wo', 'o', 'wg', 'b', 'wb', 'g', 'wbr', 'br'];
+        const wireDefinitions = [
+          { id: 'wo', name: 'ขาว-ส้ม', short: 'ขาว-ส้ม', class: 'wire-wo' },
+          { id: 'o', name: 'ส้ม', short: 'ส้ม', class: 'wire-o' },
+          { id: 'wg', name: 'ขาว-เขียว', short: 'ขาว-เขียว', class: 'wire-wg' },
+          { id: 'b', name: 'น้ำเงิน', short: 'น้ำเงิน', class: 'wire-b' },
+          { id: 'wb', name: 'ขาว-น้ำเงิน', short: 'ขาว-น้ำเงิน', class: 'wire-wb' },
+          { id: 'g', name: 'เขียว', short: 'เขียว', class: 'wire-g' },
+          { id: 'wbr', name: 'ขาว-น้ำตาล', short: 'ขาว-น้ำตาล', class: 'wire-wbr' },
+          { id: 'br', name: 'น้ำตาล', short: 'น้ำตาล', class: 'wire-br' },
+        ];
+
+        const shuffledWires = () => [...wireDefinitions].sort(() => Math.random() - 0.5);
+
+        const lab1 = reactive({
+          slots: Array(8).fill(null),
+          availableWires: shuffledWires(),
+          checked: false,
+          passed: false,
+          feedback: '',
+        });
+
+        const isWireUsed = (id) => lab1.slots.some(s => s && s.id === id);
+
+        const selectWire = (wire) => {
+          const emptyIdx = lab1.slots.findIndex(s => s === null);
+          if (emptyIdx !== -1) {
+            lab1.slots[emptyIdx] = wire;
+            lab1.checked = false;
+            lab1.feedback = '';
+          }
+        };
+
+        const removeWireFromSlot = (idx) => {
+          lab1.slots[idx] = null;
+          lab1.checked = false;
+          lab1.feedback = '';
+        };
+
+        const checkLab1 = () => {
+          if (lab1.slots.some(s => s === null)) {
+            showToast('กรุณาวางสายสีให้ครบทั้ง 8 ช่อง (Pin 1–8)', 'error');
+            return;
+          }
+          lab1.checked = true;
+          const correctCount = lab1.slots.filter((s, i) => s.id === t568bOrder[i]).length;
+          if (correctCount === 8) {
+            lab1.passed = true;
+            lab1.feedback = 'ยอดเยี่ยมมาก! คุณเรียงสีมาตรฐาน T568B ได้ถูกต้องครบทั้ง 8 เส้น (Pin 1–8)';
+            showToast('ผ่านกิจกรรมที่ 1 แล้ว!', 'success');
+            saveState();
+          } else {
+            lab1.passed = false;
+            lab1.feedback = `ยังไม่ถูกต้อง (ถูก ${correctCount}/8 ช่อง) กรุณาดูช่องที่ขึ้นกรอบสีแดงแล้วแก้ไขใหม่`;
+          }
+        };
+
+        const resetLab1 = () => {
+          lab1.slots = Array(8).fill(null);
+          lab1.availableWires = shuffledWires();
+          lab1.checked = false;
+          lab1.feedback = '';
+        };
+
+        // ==================== PRACTICE LAB 2: CABLE TESTER ====================
+        let testerInterval = null;
+        const lab2 = reactive({
+          scenarioIndex: 0,
+          activeStep: 0,
+          remoteLit: 0,
+          passed: false,
+          lastCorrect: false,
+          feedback: '',
+          scenarios: [
+            {
+              map: [1, 2, 3, 4, 5, 6, 7, 8],
+              options: ['สายตรงปกติ พร้อมใช้งานที่ความเร็ว 1 Gbps', 'สายขาดที่ขา 4 และ 5', 'สายไขว้ (Crossover)', 'สายช็อตกัน'],
+              answer: 0,
+              explain: 'ไฟติดเรียง 1–8 ตรงกันทั้งฝั่ง Main และ Remote แสดงว่าสายตรงปกติสมบูรณ์'
+            },
+            {
+              map: [1, 2, 3, 4, 5, 6, 0, 0],
+              options: ['สายตรงปกติ', 'ขา 7–8 ขาด/หลวม (ความเร็วอาจตกเหลือ 100 Mbps)', 'สายไขว้ (Crossover)', 'เครื่องทดสอบปกติทุกเส้น'],
+              answer: 1,
+              explain: 'ขา 7–8 ไม่ติด ทำให้ความเร็วเชื่อมต่อไม่สามารถขึ้นถึง 1 Gbps ได้'
+            },
+            {
+              map: [3, 6, 1, 4, 5, 2, 7, 8],
+              options: ['สายขาดบางเส้น', 'สายตรงปกติ', 'สายไขว้ (Crossover: สลับคู่ 1-2 กับ 3-6)', 'สายสลับทุกคู่'],
+              answer: 2,
+              explain: 'ฝั่งรับติดสลับ 1↔3 และ 2↔6 ซึ่งเป็นรูปแบบของสายไขว้ (Crossover)'
+            }
+          ]
+        });
+
+        const runTesterAnimation = () => {
+          clearInterval(testerInterval);
+          let step = 1;
+          const sc = lab2.scenarios[lab2.scenarioIndex];
+          lab2.activeStep = step;
+          lab2.remoteLit = sc.map[step - 1];
+          testerInterval = setInterval(() => {
+            step++;
+            if (step > 8) step = 1;
+            lab2.activeStep = step;
+            lab2.remoteLit = sc.map[step - 1];
+          }, 550);
+        };
+
+        const answerLab2 = (idx) => {
+          const sc = lab2.scenarios[lab2.scenarioIndex];
+          if (idx === sc.answer) {
+            lab2.lastCorrect = true;
+            lab2.feedback = 'ถูกต้อง! ' + sc.explain;
+            if (lab2.scenarioIndex < lab2.scenarios.length - 1) {
+              setTimeout(() => {
+                lab2.scenarioIndex++;
+                lab2.feedback = '';
+                runTesterAnimation();
+              }, 1200);
+            } else {
+              lab2.passed = true;
+              showToast('ผ่านกิจกรรมที่ 2 ครบทุกสถานการณ์แล้ว!', 'success');
+              saveState();
+            }
+          } else {
+            lab2.lastCorrect = false;
+            lab2.feedback = 'ยังไม่ถูกต้อง ลองสังเกตไฟ LED ฝั่ง Main เทียบกับ Remote อีกครั้ง';
+          }
+        };
+
+        const practicePassed = computed(() => lab1.passed && lab2.passed);
+        const canPrintCertificate = computed(() => postTest.submitted && postTest.score >= 18);
+
+        const formattedToday = computed(() => {
+          const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+          const d = new Date();
+          return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+        });
+
+        const overallProgress = computed(() => {
+          let p = 0;
+          if (student.fullName.trim()) p += 15;
+          if (preTest.submitted) p += 20;
+          if (contentCompleted.value) p += 20;
+          if (lab1.passed) p += 10;
+          if (lab2.passed) p += 10;
+          if (postTest.submitted && postTest.score >= 18) p += 25;
+          return p;
+        });
+
+        const isTabCompleted = (tabId) => {
+          if (tabId === 'home') return Boolean(student.fullName.trim());
+          if (tabId === 'pretest') return preTest.submitted;
+          if (tabId === 'content') return contentCompleted.value;
+          if (tabId === 'practice') return practicePassed.value;
+          if (tabId === 'posttest') return postTest.submitted && postTest.score >= 18;
+          if (tabId === 'certificate') return canPrintCertificate.value;
+          return false;
+        };
+
+        const switchTab = (tabId) => {
+          currentTab.value = tabId;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (tabId === 'practice') runTesterAnimation();
+        };
+
+        const saveStudentAndStart = () => {
+          if (!student.fullName.trim() || !student.studentId.trim()) {
+            showToast('กรุณากรอกชื่อ-นามสกุล และรหัสนักศึกษาให้ครบถ้วน', 'error');
+            return;
+          }
+          saveState();
+          showToast('บันทึกข้อมูลผู้เรียนแล้ว เริ่มทำแบบทดสอบก่อนเรียนได้เลย', 'success');
+          switchTab('pretest');
+        };
+
+        const printCertificate = () => {
+          window.print();
+        };
+
+        // ==================== LOCAL STORAGE PERSISTENCE ====================
+        const saveState = () => {
+          try {
+            const payload = {
+              student: { ...student },
+              preTest: { answers: preTest.answers, submitted: preTest.submitted, score: preTest.score },
+              postTest: { answers: postTest.answers, submitted: postTest.submitted, score: postTest.score, passedDate: postTest.passedDate },
+              contentCompleted: contentCompleted.value,
+              lab1Passed: lab1.passed,
+              lab2Passed: lab2.passed,
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (e) {
+            console.warn('localStorage unavailable', e);
+          }
+        };
+
+        const loadState = () => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (data.student) Object.assign(student, data.student);
+            if (data.preTest) {
+              preTest.answers = data.preTest.answers || Array(30).fill(null);
+              preTest.submitted = Boolean(data.preTest.submitted);
+              preTest.score = data.preTest.score || 0;
+            }
+            if (data.postTest) {
+              postTest.answers = data.postTest.answers || Array(30).fill(null);
+              postTest.submitted = Boolean(data.postTest.submitted);
+              postTest.score = data.postTest.score || 0;
+              postTest.passedDate = data.postTest.passedDate || '';
+            }
+            contentCompleted.value = Boolean(data.contentCompleted);
+            lab1.passed = Boolean(data.lab1Passed);
+            lab2.passed = Boolean(data.lab2Passed);
+          } catch (e) {
+            console.warn('Failed to parse saved state', e);
+          }
+        };
+
+        const resetAllData = () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          student.fullName = '';
+          student.studentId = '';
+          student.department = 'ปวช. แผนกวิชาช่างยนต์ (ฐานวิทย์)';
+          preTest.answers = Array(30).fill(null);
+          preTest.submitted = false;
+          preTest.score = 0;
+          preTest.showReview = false;
+          postTest.answers = Array(30).fill(null);
+          postTest.submitted = false;
+          postTest.score = 0;
+          postTest.showReview = false;
+          postTest.passedDate = '';
+          contentCompleted.value = false;
+          lab1.passed = false;
+          resetLab1();
+          lab2.passed = false;
+          lab2.scenarioIndex = 0;
+          lab2.feedback = '';
+          confirmResetModal.value = false;
+          currentTab.value = 'home';
+          showToast('รีเซ็ตข้อมูลทั้งหมดเรียบร้อยแล้ว', 'info');
+        };
+
+        onMounted(() => {
+          loadState();
+        });
+
+        watch(() => student.department, saveState);
+
+        return {
+          currentTab, activeModule, contentCompleted, confirmResetModal, toast, tabs, student,
+          preTestQuestions, postTestQuestions, preTest, postTest,
+          preTestAnsweredCount, postTestAnsweredCount,
+          t568bWires, pinoutTable, crimpingSteps,
+          t568bOrder, lab1, lab2, practicePassed, canPrintCertificate, formattedToday, overallProgress,
+          switchTab, isTabCompleted, saveStudentAndStart, markContentComplete,
+          getOptionClass, submitPreTest, submitPostTest, retakePostTest,
+          isWireUsed, selectWire, removeWireFromSlot, checkLab1, resetLab1,
+          runTesterAnimation, answerLab2, printCertificate, resetAllData,
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
