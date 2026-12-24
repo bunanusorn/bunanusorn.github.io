@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกหัดการลดรูปลอจิกเกต (30 ข้อ) - วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        collegeRed: '#991B1B',
+                        collegeRedLight: '#DC2626',
+                        collegeYellow: '#FACC15',
+                        collegeGold: '#EAB308',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #fef2f2;
+        }
+        /* Styling for print/PDF certificate */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .certificate-card {
+                border: 8px double #991B1B !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 2rem !important;
+                width: 100% !important;
+                page-break-inside: avoid;
+            }
+        }
+        .math-expr {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+    <div id="app" class="flex-grow flex flex-col">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-red-900 via-red-700 to-red-800 text-white shadow-lg border-b-4 border-yellow-400 no-print">
+            <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div class="w-12 h-12 rounded-full bg-yellow-400 text-red-900 flex items-center justify-center font-bold text-xl shadow-md border-2 border-white shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                            <rect x="9" y="9" width="6" height="6"></rect>
+                            <line x1="9" y1="1" x2="9" y2="4"></line>
+                            <line x1="15" y1="1" x2="15" y2="4"></line>
+                            <line x1="9" y1="20" x2="9" y2="23"></line>
+                            <line x1="15" y1="20" x2="15" y2="23"></line>
+                            <line x1="20" y1="9" x2="23" y2="9"></line>
+                            <line x1="20" y1="14" x2="23" y2="14"></line>
+                            <line x1="1" y1="9" x2="4" y2="9"></line>
+                            <line x1="1" y1="14" x2="4" y2="14"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-wide text-yellow-300">
+                            แบบฝึกหัดการลดรูปลอจิกเกต (30 ข้อ)
+                        </h1>
+                        <p class="text-xs sm:text-sm text-red-100">
+                            วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี | โดย <span class="font-semibold text-white">ครู อนุสรณ์ บุญเจริญปัญญา</span>
+                        </p>
+                    </div>
+                </div>
+                <div v-if="screen === 'quiz'" class="flex items-center gap-2 bg-red-950/60 px-4 py-1.5 rounded-full border border-yellow-400/50 text-sm">
+                    <span class="text-yellow-300 font-medium">คะแนน:</span>
+                    <span class="font-bold text-white text-base">{{ score }} / {{ currentQuestionIndex + (answeredCurrent ? 1 : 0) }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+            <!-- Notification / Validation Message Box (instead of alert) -->
+            <div v-if="errorMsg" class="mb-4 bg-red-100 border-l-4 border-red-600 text-red-800 p-4 rounded-lg shadow-sm flex items-center justify-between no-print">
+                <span class="text-sm font-medium">{{ errorMsg }}</span>
+                <button @click="errorMsg = ''" class="text-red-600 hover:text-red-900 font-bold text-lg leading-none">&times;</button>
+            </div>
+
+            <!-- SCREEN 1: WELCOME SCREEN -->
+            <transition name="fade" mode="out-in">
+                <section v-if="screen === 'welcome'" key="welcome" class="bg-white rounded-2xl shadow-xl overflow-hidden border border-red-100">
+                    <div class="bg-gradient-to-br from-red-800 to-red-600 p-6 sm:p-8 text-white text-center relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-36 h-36 bg-yellow-400/20 rounded-full blur-2xl"></div>
+                        <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-yellow-400/20 rounded-full blur-2xl"></div>
+                        <span class="inline-block bg-yellow-400 text-red-900 text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-3 shadow">
+                            Boolean Algebra & Logic Gate Simplification
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mb-2">ยินดีต้อนรับสู่แบบทดสอบออนไลน์</h2>
+                        <p class="text-red-100 text-sm sm:text-base max-w-2xl mx-auto">
+                            วิชาวงจรดิจิทัลและลอจิก | จัดทำโดย <strong class="text-yellow-300">ครู อนุสรณ์ บุญเจริญปัญญา</strong><br>
+                            วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี
+                        </p>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <!-- Instructions -->
+                        <div class="bg-amber-50 border border-yellow-300 rounded-xl p-4 sm:p-5">
+                            <h3 class="font-bold text-red-800 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                คำชี้แจงการทำแบบฝึกหัด
+                            </h3>
+                            <ul class="text-sm text-gray-700 space-y-1.5 list-disc list-inside">
+                                <li>แบบฝึกหัดมีทั้งหมด <strong>30 ข้อ</strong> เป็นแบบปรนัย 4 ตัวเลือก (ก, ข, ค, ง)</li>
+                                <li>ข้อ 1–10: กฎพื้นฐานพีชคณิตบูลีน (Identity, Null, Idempotent, Inverse, Complement)</li>
+                                <li>ข้อ 11–20: กฎการกระจาย, การรวมกลุ่ม, การดูดซับ และทฤษฎีบทเดอมอร์แกน (De Morgan's)</li>
+                                <li>ข้อ 21–30: การลดรูปสมการลอจิกเกตประยุกต์และสมการผสม</li>
+                                <li>เมื่อเลือกคำตอบ ระบบจะตรวจทันทีพร้อมแสดง <strong>เฉลยละเอียดทีละขั้นตอน</strong></li>
+                                <li>สัญลักษณ์ <code class="bg-gray-200 px-1.5 py-0.5 rounded font-bold text-red-800">A'</code> หมายถึง NOT A (Ā), <code class="bg-gray-200 px-1.5 py-0.5 rounded font-bold text-red-800">+</code> หมายถึง OR, <code class="bg-gray-200 px-1.5 py-0.5 rounded font-bold text-red-800">·</code> หรือเขียนติดกันหมายถึง AND</li>
+                            </ul>
+                        </div>
+
+                        <!-- Student Info Form -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="studentName" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                                    ชื่อ - นามสกุล นักเรียน/นักศึกษา <span class="text-red-600">*</span>
+                                </label>
+                                <input
+                                    id="studentName"
+                                    v-model.trim="studentName"
+                                    type="text"
+                                    placeholder="เช่น นายสมชาย ใจดี"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 outline-none transition"
+                                >
+                            </div>
+                            <div>
+                                <label for="studentClass" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                                    ระดับชั้น / กลุ่มเรียน <span class="text-red-600">*</span>
+                                </label>
+                                <input
+                                    id="studentClass"
+                                    v-model.trim="studentClass"
+                                    type="text"
+                                    placeholder="เช่น ปวช.2/1 อิเล็กทรอนิกส์"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 outline-none transition"
+                                >
+                            </div>
+                        </div>
+
+                        <button
+                            @click="startQuiz"
+                            class="w-full bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-base sm:text-lg border-b-4 border-yellow-400"
+                        >
+                            <span>เริ่มทำแบบฝึกหัด 30 ข้อ</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- SCREEN 2: QUIZ SCREEN -->
+                <section v-else-if="screen === 'quiz'" key="quiz" class="space-y-5">
+                    <!-- Progress Bar -->
+                    <div class="bg-white rounded-xl p-4 shadow-md border border-red-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium text-gray-600 mb-2">
+                            <span>ข้อที่ <strong class="text-red-700 text-base">{{ currentQuestionIndex + 1 }}</strong> จาก {{ questions.length }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-yellow-100 text-amber-800 font-semibold">
+                                {{ currentQuestion.level }}
+                            </span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                            <div
+                                class="bg-gradient-to-r from-red-600 to-yellow-400 h-3 rounded-full transition-all duration-500"
+                                :style="{ width: progressPercent + '%' }"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="bg-white rounded-2xl shadow-xl border border-red-100 overflow-hidden">
+                        <div class="bg-red-50 border-b border-red-100 px-5 sm:px-7 py-5">
+                            <p class="text-xs font-semibold text-red-700 uppercase tracking-wider mb-1">
+                                {{ currentQuestion.topic }}
+                            </p>
+                            <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-3">
+                                {{ currentQuestionIndex + 1 }}. {{ currentQuestion.question }}
+                            </h3>
+                            <div class="bg-white border-2 border-yellow-400 rounded-xl py-4 px-5 text-center shadow-inner">
+                                <span class="math-expr text-2xl sm:text-3xl text-red-900">
+                                    {{ currentQuestion.expression }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="p-5 sm:p-7 space-y-3">
+                            <button
+                                v-for="(opt, idx) in currentQuestion.options"
+                                :key="idx"
+                                @click="selectAnswer(idx)"
+                                :disabled="answeredCurrent"
+                                class="w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3.5 group"
+                                :class="getOptionClass(idx)"
+                            >
+                                <span
+                                    class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 transition"
+                                    :class="getBadgeClass(idx)"
+                                >
+                                    {{ choiceLabels[idx] }}
+                                </span>
+                                <span class="math-expr text-base sm:text-lg flex-grow">{{ opt }}</span>
+                                <span v-if="answeredCurrent && idx === currentQuestion.correct" class="text-green-600 font-bold text-sm shrink-0">
+                                    ✓ ถูกต้อง
+                                </span>
+                                <span v-else-if="answeredCurrent && idx === selectedAnswer && idx !== currentQuestion.correct" class="text-red-600 font-bold text-sm shrink-0">
+                                    ✗ ผิด
+                                </span>
+                            </button>
+
+                            <!-- Step-by-step Explanation -->
+                            <transition name="fade">
+                                <div v-if="answeredCurrent" class="mt-5 rounded-xl p-4 sm:p-5 border-2" :class="selectedAnswer === currentQuestion.correct ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'">
+                                    <div class="flex items-center gap-2 font-bold mb-2" :class="selectedAnswer === currentQuestion.correct ? 'text-green-800' : 'text-red-800'">
+                                        <span class="text-lg">{{ selectedAnswer === currentQuestion.correct ? '🎉 คำตอบถูกต้อง!' : '💡 ยังไม่ถูกนะ มาดูเฉลยกัน' }}</span>
+                                    </div>
+                                    <div class="text-sm text-gray-800 space-y-1.5">
+                                        <p class="font-semibold text-gray-900">เฉลยละเอียดทีละขั้นตอน:</p>
+                                        <ol class="list-decimal list-inside space-y-1 pl-1">
+                                            <li v-for="(step, sIdx) in currentQuestion.steps" :key="sIdx" class="leading-relaxed">
+                                                {{ step }}
+                                            </li>
+                                        </ol>
+                                        <p class="pt-1 text-xs sm:text-sm font-semibold text-red-800">
+                                            กฎที่ใช้: <span class="bg-yellow-200 px-2 py-0.5 rounded">{{ currentQuestion.rule }}</span>
+                                        </p>
+                                    </div>
+
+                                    <div class="mt-4 flex justify-end">
+                                        <button
+                                            @click="nextQuestion"
+                                            class="bg-red-700 hover:bg-red-800 text-white font-bold py-2.5 px-6 rounded-xl shadow transition flex items-center gap-2 border-b-4 border-yellow-400"
+                                        >
+                                            <span>{{ currentQuestionIndex < questions.length - 1 ? 'ข้อถัดไป' : 'ดูสรุปผลคะแนน' }}</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </transition>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 3: RESULT SUMMARY & CERTIFICATE -->
+                <section v-else-if="screen === 'result'" key="result" class="space-y-6">
+                    <!-- Printable Certificate / Result Card -->
+                    <div class="certificate-card bg-white rounded-2xl shadow-2xl border-8 border-double border-red-800 p-6 sm:p-10 text-center relative overflow-hidden">
+                        <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-yellow-400 text-red-900 flex items-center justify-center font-bold text-3xl shadow-md border-4 border-red-800">
+                            🏆
+                        </div>
+                        <h2 class="text-sm sm:text-base font-bold text-red-800 tracking-wide">
+                            วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี
+                        </h2>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 mb-4">
+                            ใบสรุปผลคะแนนการลดรูปลอจิกเกต
+                        </h3>
+
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-4 sm:p-5 max-w-xl mx-auto mb-6">
+                            <p class="text-gray-600 text-sm">ขอมอบใบสรุปผลฉบับนี้ให้แก่</p>
+                            <p class="text-xl sm:text-2xl font-bold text-red-900 mt-1">{{ studentName }}</p>
+                            <p class="text-sm sm:text-base text-gray-700 font-medium">ชั้น/กลุ่มเรียน: {{ studentClass }}</p>
+                            <p class="text-xs text-gray-500 mt-1">วันที่ทำแบบฝึกหัด: {{ completedDate }}</p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto mb-6">
+                            <div class="bg-gradient-to-b from-red-700 to-red-800 text-white rounded-xl p-3 sm:p-4 shadow">
+                                <p class="text-xs text-yellow-200">คะแนนที่ได้</p>
+                                <p class="text-2xl sm:text-3xl font-bold">{{ score }} / 30</p>
+                            </div>
+                            <div class="bg-gradient-to-b from-yellow-400 to-amber-500 text-red-950 rounded-xl p-3 sm:p-4 shadow">
+                                <p class="text-xs font-semibold">คิดเป็นร้อยละ</p>
+                                <p class="text-2xl sm:text-3xl font-bold">{{ scorePercent }}%</p>
+                            </div>
+                            <div class="bg-gray-100 border-2 border-red-200 text-red-900 rounded-xl p-3 sm:p-4 shadow-sm">
+                                <p class="text-xs font-semibold text-gray-600">ระดับผลการเรียน</p>
+                                <p class="text-2xl sm:text-3xl font-bold">{{ gradeInfo.grade }}</p>
+                            </div>
+                        </div>
+
+                        <p class="text-base sm:text-lg font-semibold text-gray-800 mb-8">
+                            {{ gradeInfo.message }}
+                        </p>
+
+                        <!-- Teacher Signature -->
+                        <div class="pt-6 border-t border-gray-200 max-w-md mx-auto">
+                            <p class="font-bold text-red-900 text-base sm:text-lg">
+                                ( ครู อนุสรณ์ บุญเจริญปัญญา )
+                            </p>
+                            <p class="text-xs sm:text-sm text-gray-600">
+                                ครูผู้สอน / ผู้จัดทำแบบฝึกหัด<br>
+                                วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons (hidden when printing) -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 no-print">
+                        <button
+                            @click="printResult"
+                            class="bg-yellow-400 hover:bg-yellow-500 text-red-950 font-bold py-3 px-6 rounded-xl shadow transition flex items-center gap-2 border-b-4 border-amber-600"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            <span>พิมพ์ใบสรุปผลคะแนน / PDF</span>
+                        </button>
+                        <button
+                            @click="showReview = !showReview"
+                            class="bg-white hover:bg-red-50 text-red-800 border-2 border-red-700 font-bold py-3 px-6 rounded-xl shadow transition flex items-center gap-2"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <span>{{ showReview ? 'ซ่อนเฉลยย้อนหลัง' : 'ดูเฉลยย้อนหลังทั้งหมด 30 ข้อ' }}</span>
+                        </button>
+                        <button
+                            @click="restartQuiz"
+                            class="bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-6 rounded-xl shadow transition flex items-center gap-2"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>ทำแบบฝึกหัดใหม่</span>
+                        </button>
+                    </div>
+
+                    <!-- Review All 30 Questions -->
+                    <div v-if="showReview" class="space-y-4 no-print">
+                        <h3 class="text-xl font-bold text-red-900 border-b-2 border-yellow-400 pb-2">
+                            เฉลยย้อนหลังทั้งหมด 30 ข้อ
+                        </h3>
+                        <div
+                            v-for="(q, i) in questions"
+                            :key="i"
+                            class="bg-white rounded-xl p-4 sm:p-5 shadow border-l-4"
+                            :class="userAnswers[i] === q.correct ? 'border-green-500' : 'border-red-500'"
+                        >
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="font-bold text-gray-900">ข้อ {{ i + 1 }}: <span class="math-expr text-red-800">{{ q.expression }}</span></span>
+                                <span
+                                    class="text-xs font-bold px-2.5 py-0.5 rounded-full"
+                                    :class="userAnswers[i] === q.correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                >
+                                    {{ userAnswers[i] === q.correct ? 'ตอบถูก' : 'ตอบผิด' }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-1">
+                                คำตอบของคุณ: <strong class="math-expr">{{ userAnswers[i] !== undefined ? choiceLabels[userAnswers[i]] + '. ' + q.options[userAnswers[i]] : '-' }}</strong> |
+                                คำตอบที่ถูก: <strong class="math-expr text-green-700">{{ choiceLabels[q.correct] }}. {{ q.options[q.correct] }}</strong>
+                            </p>
+                            <p class="text-xs text-gray-600 mt-1">
+                                <strong>กฎที่ใช้:</strong> {{ q.rule }} — {{ q.steps[q.steps.length - 1] }}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </transition>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-red-950 text-red-100 text-center py-4 px-4 text-xs sm:text-sm border-t-2 border-yellow-500 no-print mt-auto">
+            <p class="font-medium text-yellow-300">
+                จัดทำโดย: ครู อนุสรณ์ บุญเจริญปัญญา | วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี
+            </p>
+            <p class="text-red-200/80 mt-0.5">สื่อการเรียนการสอนออนไลน์ เรื่อง การลดรูปลอจิกเกต (Boolean Algebra)</p>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    screen: 'welcome', // 'welcome' | 'quiz' | 'result'
+                    studentName: '',
+                    studentClass: '',
+                    errorMsg: '',
+                    currentQuestionIndex: 0,
+                    selectedAnswer: null,
+                    answeredCurrent: false,
+                    userAnswers: [],
+                    score: 0,
+                    showReview: false,
+                    completedDate: '',
+                    choiceLabels: ['ก', 'ข', 'ค', 'ง'],
+                    questions: [
+                        // --- ข้อ 1-10: กฎพื้นฐานพีชคณิตบูลีน ---
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎเอกลักษณ์ (Identity Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A + 0',
+                            options: ['0', '1', 'A', "A'"],
+                            correct: 2,
+                            rule: 'Identity Law (A + 0 = A)',
+                            steps: [
+                                'พิจารณาตัวแปร A ทำการ OR กับ 0',
+                                'ตามกฎเอกลักษณ์ ค่าใดก็ตามเมื่อ OR กับ 0 จะได้ค่าตัวมันเองเสมอ (0+0=0, 1+0=1)',
+                                'ดังนั้น A + 0 = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎเอกลักษณ์ (Identity Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A · 1',
+                            options: ['A', '1', '0', "A'"],
+                            correct: 0,
+                            rule: 'Identity Law (A · 1 = A)',
+                            steps: [
+                                'พิจารณาตัวแปร A ทำการ AND กับ 1',
+                                'ตามกฎเอกลักษณ์ ค่าใดก็ตามเมื่อ AND กับ 1 จะได้ค่าตัวมันเองเสมอ (0·1=0, 1·1=1)',
+                                'ดังนั้น A · 1 = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎศูนย์/หนึ่ง (Null/Dominance Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A + 1',
+                            options: ['A', "A'", '0', '1'],
+                            correct: 3,
+                            rule: 'Null Law (A + 1 = 1)',
+                            steps: [
+                                'พิจารณาตัวแปร A ทำการ OR กับ 1',
+                                'สำหรับเกต OR หากมีอินพุตใดอินพุตหนึ่งเป็น 1 เอาต์พุตจะเป็น 1 เสมอ',
+                                'ดังนั้น A + 1 = 1'
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎศูนย์/หนึ่ง (Null/Dominance Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A · 0',
+                            options: ['A', '0', '1', "A'"],
+                            correct: 1,
+                            rule: 'Null Law (A · 0 = 0)',
+                            steps: [
+                                'พิจารณาตัวแปร A ทำการ AND กับ 0',
+                                'สำหรับเกต AND หากมีอินพุตใดอินพุตหนึ่งเป็น 0 เอาต์พุตจะเป็น 0 เสมอ',
+                                'ดังนั้น A · 0 = 0'
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎการทำซ้ำ (Idempotent Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A + A',
+                            options: ['2A', 'A', '1', '0'],
+                            correct: 1,
+                            rule: 'Idempotent Law (A + A = A)',
+                            steps: [
+                                'ในพีชคณิตบูลีน ไม่มีเลขสัมประสิทธิ์ 2',
+                                'ถ้า A=0 จะได้ 0+0=0 และถ้า A=1 จะได้ 1+1=1',
+                                'ดังนั้น A + A = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎการทำซ้ำ (Idempotent Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A · A',
+                            options: ['A', 'A²', '0', '1'],
+                            correct: 0,
+                            rule: 'Idempotent Law (A · A = A)',
+                            steps: [
+                                'ในพีชคณิตบูลีน ไม่มีการยกกำลัง',
+                                'ถ้า A=0 จะได้ 0·0=0 และถ้า A=1 จะได้ 1·1=1',
+                                'ดังนั้น A · A = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎส่วนกลับ (Inverse / Complement Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A + A'",
+                            options: ['0', 'A', "A'", '1'],
+                            correct: 3,
+                            rule: "Complement Law (A + A' = 1)",
+                            steps: [
+                                "ตัวแปร A และ A' จะมีค่าตรงข้ามกันเสมอ (ตัวหนึ่งเป็น 0 อีกตัวเป็น 1)",
+                                'เมื่อนำมา OR กัน จะได้ 0+1 = 1 หรือ 1+0 = 1 เสมอ',
+                                "ดังนั้น A + A' = 1"
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎส่วนกลับ (Inverse / Complement Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A · A'",
+                            options: ['1', '0', 'A', "A'"],
+                            correct: 1,
+                            rule: "Complement Law (A · A' = 0)",
+                            steps: [
+                                "ตัวแปร A และ A' จะมีค่าตรงข้ามกันเสมอ (ตัวหนึ่งเป็น 0 อีกตัวเป็น 1)",
+                                'เมื่อนำมา AND กัน จะได้ 0·1 = 0 หรือ 1·0 = 0 เสมอ',
+                                "ดังนั้น A · A' = 0"
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎนิเสธซ้อน (Involution / Double Negation)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A')'",
+                            options: ['A', "A'", '0', '1'],
+                            correct: 0,
+                            rule: "Double Negation Law ((A')' = A)",
+                            steps: [
+                                'การกลับสถานะ (NOT) ครั้งแรกจะได้ค่าตรงข้าม',
+                                'การกลับสถานะอีกครั้งจะกลับมาเป็นค่าเดิม',
+                                "ดังนั้น (A')' = A"
+                            ]
+                        },
+                        {
+                            level: 'ระดับพื้นฐาน (1/3)',
+                            topic: 'กฎพื้นฐานผสม',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "B + B' + 0",
+                            options: ['0', 'B', "B'", '1'],
+                            correct: 3,
+                            rule: "Complement Law (B + B' = 1) และ Null Law",
+                            steps: [
+                                "จัดกลุ่ม (B + B') + 0",
+                                "จากกฎส่วนกลับ B + B' = 1",
+                                'จะได้ 1 + 0 = 1'
+                            ]
+                        },
+
+                        // --- ข้อ 11-20: กฎการกระจาย, การรวมกลุ่ม, การดูดซับ และเดอมอร์แกน ---
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: 'กฎการดูดซับ (Absorption Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A + AB',
+                            options: ['B', 'A', 'AB', 'A + B'],
+                            correct: 1,
+                            rule: 'Absorption Law (A + AB = A)',
+                            steps: [
+                                'ดึงตัวร่วม A ออกจะได้ A(1 + B)',
+                                'จากกฎ Null Law จะได้ 1 + B = 1',
+                                'จะได้ A · 1 = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: 'กฎการดูดซับ (Absorption Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A(A + B)',
+                            options: ['A + B', 'B', 'A', 'AB'],
+                            correct: 2,
+                            rule: 'Absorption Law (A(A + B) = A)',
+                            steps: [
+                                'กระจาย A เข้าไปในวงเล็บ: AA + AB',
+                                'จากกฎ Idempotent: AA = A จะได้ A + AB',
+                                'ดึงตัวร่วม A(1 + B) = A · 1 = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: "ทฤษฎีบทเดอมอร์แกน (De Morgan's Theorem)",
+                            question: 'จงกระจายเครื่องหมายนิเสธตามทฤษฎีบทเดอมอร์แกน',
+                            expression: "(A + B)'",
+                            options: ["A' + B'", "A'B'", 'AB', "A'B"],
+                            correct: 1,
+                            rule: "De Morgan's Law: (A + B)' = A'B'",
+                            steps: [
+                                'แยกบาร์ (นิเสธ) ออกจากกันเป็นแต่ละตัวแปร',
+                                'เปลี่ยนเครื่องหมายบวก (OR) เป็นคูณ (AND)',
+                                "ดังนั้น (A + B)' = A'B'"
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: "ทฤษฎีบทเดอมอร์แกน (De Morgan's Theorem)",
+                            question: 'จงกระจายเครื่องหมายนิเสธตามทฤษฎีบทเดอมอร์แกน',
+                            expression: "(AB)'",
+                            options: ["A'B'", 'A + B', "A' + B'", "AB'"],
+                            correct: 2,
+                            rule: "De Morgan's Law: (AB)' = A' + B'",
+                            steps: [
+                                'แยกบาร์ (นิเสธ) ออกจากกันเป็นแต่ละตัวแปร',
+                                'เปลี่ยนเครื่องหมายคูณ (AND) เป็นบวก (OR)',
+                                "ดังนั้น (AB)' = A' + B'"
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: 'กฎการดูดซับแบบมีนิเสธ (Redundancy)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A + A'B",
+                            options: ['A + B', "A' + B", 'AB', 'A'],
+                            correct: 0,
+                            rule: "Distributive & Complement Law (A + A'B = A + B)",
+                            steps: [
+                                "ใช้กฎการกระจาย (A + A')(A + B)",
+                                "จากกฎส่วนกลับ A + A' = 1",
+                                'จะได้ 1 · (A + B) = A + B'
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: 'กฎการดูดซับแบบมีนิเสธ (Redundancy)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A' + AB",
+                            options: ['A + B', "A' + B", "A'B", '1'],
+                            correct: 1,
+                            rule: "Distributive & Complement Law",
+                            steps: [
+                                "ใช้กฎการกระจาย (A' + A)(A' + B)",
+                                "จากกฎส่วนกลับ A' + A = 1",
+                                "จะได้ 1 · (A' + B) = A' + B"
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: 'กฎการกระจาย (Distributive Law)',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A(A' + B)",
+                            options: ['A + B', 'A', 'AB', "A'B"],
+                            correct: 2,
+                            rule: 'Distributive Law',
+                            steps: [
+                                "กระจาย A เข้าไปในวงเล็บ: AA' + AB",
+                                "จากกฎส่วนกลับ AA' = 0",
+                                'จะได้ 0 + AB = AB'
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: "ทฤษฎีบทเดอมอร์แกน (De Morgan's Theorem)",
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A'B)'",
+                            options: ["A + B'", "A' + B", "AB'", "A'B'"],
+                            correct: 0,
+                            rule: "De Morgan's & Double Negation Law",
+                            steps: [
+                                "ใช้เดอมอร์แกน: (A')' + B'",
+                                "ใช้นิเสธซ้อน: (A')' = A",
+                                "ดังนั้น (A'B)' = A + B'"
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: "ทฤษฎีบทเดอมอร์แกน (De Morgan's Theorem)",
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A + B')'",
+                            options: ["A' + B", 'AB', "A'B", "A'B'"],
+                            correct: 2,
+                            rule: "De Morgan's & Double Negation Law",
+                            steps: [
+                                "ใช้เดอมอร์แกน: A' · (B')'",
+                                "ใช้นิเสธซ้อน: (B')' = B",
+                                "ดังนั้น (A + B')' = A'B"
+                            ]
+                        },
+                        {
+                            level: 'ระดับกลาง (2/3)',
+                            topic: 'การรวมกลุ่มและการดูดซับ',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: 'A + B + A',
+                            options: ['2A + B', 'A + B', 'AB', '1'],
+                            correct: 1,
+                            rule: 'Commutative & Idempotent Law',
+                            steps: [
+                                'สลับที่ตัวแปร: (A + A) + B',
+                                'จากกฎ Idempotent: A + A = A',
+                                'ดังนั้นจะได้ A + B'
+                            ]
+                        },
+
+                        // --- ข้อ 21-30: การลดรูปสมการลอจิกเกตประยุกต์และสมการผสม ---
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การดึงตัวร่วมและกฎส่วนกลับ',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "AB + AB'",
+                            options: ['B', 'A', 'A + B', '1'],
+                            correct: 1,
+                            rule: "Distributive & Complement Law (B + B' = 1)",
+                            steps: [
+                                "ดึงตัวร่วม A ออก: A(B + B')",
+                                "จากกฎส่วนกลับ: B + B' = 1",
+                                'จะได้ A · 1 = A'
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การคูณกระจายแบบ POS',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A + B)(A + B')",
+                            options: ['A', 'B', 'A + B', "BB'"],
+                            correct: 0,
+                            rule: 'Distributive Law',
+                            steps: [
+                                "คูณกระจาย: AA + AB' + BA + BB'",
+                                "แทนค่า AA = A และ BB' = 0 จะได้ A + AB' + AB",
+                                "ดึงตัวร่วม A(1 + B' + B) = A · 1 = A"
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การลดรูปสมการ SOP 3 พจน์',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A'B + AB' + AB",
+                            options: ['AB', "A' + B'", 'A + B', '1'],
+                            correct: 2,
+                            rule: "Idempotent & Complement Law",
+                            steps: [
+                                "จับคู่พจน์ท้าย: A'B + A(B' + B) = A'B + A",
+                                "ใช้กฎ A + A'B = A + B",
+                                'ดังนั้นคำตอบคือ A + B'
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การดึงตัวร่วม 3 ตัวแปร',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "ABC + ABC'",
+                            options: ['AB', 'AC', 'BC', 'A'],
+                            correct: 0,
+                            rule: 'Distributive & Complement Law',
+                            steps: [
+                                "ดึงตัวร่วม AB ออก: AB(C + C')",
+                                "จากกฎส่วนกลับ C + C' = 1",
+                                'จะได้ AB · 1 = AB'
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'สมการประยุกต์เดอมอร์แกน',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A + B)'(A' + B')",
+                            options: ['AB', "A'B'", 'A + B', '0'],
+                            correct: 1,
+                            rule: "De Morgan's & Absorption Law",
+                            steps: [
+                                "ใช้เดอมอร์แกนกับพจน์แรก: A'B'(A' + B')",
+                                "คูณกระจาย: A'B'A' + A'B'B'",
+                                "ใช้กฎ Idempotent: A'B' + A'B' = A'B'"
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การลดรูปสมการ 3 ตัวแปร',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "AB + A(B + C) + B(B + C)",
+                            options: ['B + AC', 'A + BC', 'A + B + C', 'AB + C'],
+                            correct: 0,
+                            rule: 'Distributive & Absorption Law',
+                            steps: [
+                                'กระจายวงเล็บ: AB + AB + AC + BB + BC',
+                                'ลดรูปพจน์ซ้ำ (AB+AB=AB, BB=B): AB + AC + B + BC',
+                                'ดึงตัวร่วม B: B(A + 1 + C) + AC = B(1) + AC = B + AC'
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'สมการเดอมอร์แกนซ้อน',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A + B + C)' · 1",
+                            options: ["A' + B' + C'", "A'B'C'", 'ABC', '0'],
+                            correct: 1,
+                            rule: "Identity & De Morgan's Law",
+                            steps: [
+                                "ใช้กฎเอกลักษณ์คูณกับ 1 ได้ (A + B + C)'",
+                                "กระจายบาร์ตามเดอมอร์แกน แยกเป็น A', B', C' และเปลี่ยน + เป็น ·",
+                                "ดังนั้นคำตอบคือ A'B'C'"
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การลดรูปพจน์ที่มีตัวร่วม',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "A'B'C + A'BC + A'BC'",
+                            options: ["A'(B + C)", "A'C + B", 'A + BC', "A'B'"],
+                            correct: 0,
+                            rule: 'Distributive & Idempotent Law',
+                            steps: [
+                                "ดึงตัวร่วม A' ออก: A'(B'C + BC + BC')",
+                                "ลดรูปในวงเล็บ: B'C + B(C + C') = B'C + B",
+                                "ใช้กฎ B + B'C = B + C ดังนั้นจะได้ A'(B + C)"
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'สมการผสมลอจิกเกต',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "AB + A'B + AB' + A'B'",
+                            options: ['0', 'A + B', 'AB', '1'],
+                            correct: 3,
+                            rule: 'Complement Law (Sum of all Minterms = 1)',
+                            steps: [
+                                "จับคู่ดึงตัวร่วม: B(A + A') + B'(A + A')",
+                                "แทนค่า A + A' = 1 จะได้ B(1) + B'(1) = B + B'",
+                                "จากกฎส่วนกลับ B + B' = 1"
+                            ]
+                        },
+                        {
+                            level: 'ระดับประยุกต์ (3/3)',
+                            topic: 'การประยุกต์กฎการดูดซับ',
+                            question: 'จงลดรูปสมการต่อไปนี้ให้อยู่ในรูปอย่างง่าย',
+                            expression: "(A + AB) · (B + BC)",
+                            options: ['A + B', 'AB', 'ABC', '1'],
+                            correct: 1,
+                            rule: 'Absorption Law',
+                            steps: [
+                                'ลดรูปวงเล็บแรกจากกฎการดูดซับ: A + AB = A',
+                                'ลดรูปวงเล็บที่สองจากกฎการดูดซับ: B + BC = B',
+                                'นำมาคูณกันจะได้ A · B = AB'
+                            ]
+                        }
+                    ]
+                };
+            },
+            computed: {
+                currentQuestion() {
+                    return this.questions[this.currentQuestionIndex];
+                },
+                progressPercent() {
+                    const done = this.currentQuestionIndex + (this.answeredCurrent ? 1 : 0);
+                    return Math.round((done / this.questions.length) * 100);
+                },
+                scorePercent() {
+                    return Math.round((this.score / this.questions.length) * 100);
+                },
+                gradeInfo() {
+                    const p = this.scorePercent;
+                    if (p >= 80) return { grade: '4 (ดีเยี่ยม)', message: 'ยอดเยี่ยมมาก! คุณเข้าใจหลักการลดรูปลอจิกเกตได้อย่างแม่นยำ' };
+                    if (p >= 70) return { grade: '3 (ดี)', message: 'ทำได้ดีมาก! หมั่นทบทวนกฎเดอมอร์แกนและโจทย์ประยุกต์อีกนิดจะสมบูรณ์แบบ' };
+                    if (p >= 60) return { grade: '2 (ปานกลาง)', message: 'ผ่านเกณฑ์แล้ว ลองดูเฉลยย้อนหลังเพื่อเพิ่มความแม่นยำในข้อที่พลาด' };
+                    if (p >= 50) return { grade: '1 (พอใช้)', message: 'เกือบดีแล้ว แนะนำให้ทบทวนกฎพื้นฐานพีชคณิตบูลีนและลองทำใหม่อีกครั้ง' };
+                    return { grade: 'ปรับปรุง', message: 'อย่ายอมแพ้! ศึกษาเฉลยละเอียดในแต่ละข้อ แล้วกลับมาลองทำใหม่เพื่อคะแนนที่ดีขึ้น' };
+                }
+            },
+            methods: {
+                startQuiz() {
+                    if (!this.studentName || !this.studentClass) {
+                        this.errorMsg = 'กรุณากรอกชื่อ-นามสกุล และระดับชั้น/กลุ่มเรียนให้ครบถ้วนก่อนเริ่มทำแบบฝึกหัด';
+                        return;
+                    }
+                    this.errorMsg = '';
+                    this.currentQuestionIndex = 0;
+                    this.selectedAnswer = null;
+                    this.answeredCurrent = false;
+                    this.userAnswers = [];
+                    this.score = 0;
+                    this.showReview = false;
+                    this.screen = 'quiz';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                selectAnswer(idx) {
+                    if (this.answeredCurrent) return;
+                    this.selectedAnswer = idx;
+                    this.answeredCurrent = true;
+                    this.userAnswers[this.currentQuestionIndex] = idx;
+                    if (idx === this.currentQuestion.correct) {
+                        this.score++;
+                    }
+                },
+                getOptionClass(idx) {
+                    if (!this.answeredCurrent) {
+                        return 'border-gray-200 hover:border-red-500 hover:bg-red-50 cursor-pointer bg-white';
+                    }
+                    if (idx === this.currentQuestion.correct) {
+                        return 'border-green-500 bg-green-50 text-green-900';
+                    }
+                    if (idx === this.selectedAnswer && idx !== this.currentQuestion.correct) {
+                        return 'border-red-500 bg-red-50 text-red-900';
+                    }
+                    return 'border-gray-200 bg-gray-50 opacity-70 cursor-default';
+                },
+                getBadgeClass(idx) {
+                    if (!this.answeredCurrent) {
+                        return 'bg-red-100 text-red-800 group-hover:bg-red-700 group-hover:text-yellow-300';
+                    }
+                    if (idx === this.currentQuestion.correct) {
+                        return 'bg-green-600 text-white';
+                    }
+                    if (idx === this.selectedAnswer && idx !== this.currentQuestion.correct) {
+                        return 'bg-red-600 text-white';
+                    }
+                    return 'bg-gray-200 text-gray-500';
+                },
+                nextQuestion() {
+                    if (this.currentQuestionIndex < this.questions.length - 1) {
+                        this.currentQuestionIndex++;
+                        this.selectedAnswer = null;
+                        this.answeredCurrent = false;
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else {
+                        const now = new Date();
+                        this.completedDate = now.toLocaleDateString('th-TH', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        }) + ' น.';
+                        this.screen = 'result';
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                },
+                restartQuiz() {
+                    this.screen = 'welcome';
+                    this.currentQuestionIndex = 0;
+                    this.selectedAnswer = null;
+                    this.answeredCurrent = false;
+                    this.userAnswers = [];
+                    this.score = 0;
+                    this.showReview = false;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                printResult() {
+                    window.print();
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
