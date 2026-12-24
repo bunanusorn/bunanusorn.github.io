@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>วิธีการพิสูจน์ทฤษฎีบทพีชคณิตบูลีน - วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brandRed: '#b91c1c',
+                        brandRedDark: '#991b1b',
+                        brandYellow: '#facc15',
+                        brandGold: '#eab308',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .math-expr {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .bulb-glow {
+            filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.95));
+        }
+        .wire-active {
+            stroke: #eab308;
+            stroke-width: 4;
+            transition: all 0.25s ease;
+        }
+        .wire-inactive {
+            stroke: #9ca3af;
+            stroke-width: 3;
+            transition: all 0.25s ease;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #fee2e2;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #b91c1c;
+            border-radius: 9999px;
+        }
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+    <div id="app" class="flex-grow flex flex-col">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-red-800 via-red-700 to-red-800 text-white shadow-lg border-b-4 border-yellow-400 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                <div class="flex items-center justify-between w-full sm:w-auto gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-yellow-400 text-red-900 flex items-center justify-center shadow border-2 border-white shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18h6"></path>
+                                <path d="M10 22h4"></path>
+                                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-sm sm:text-lg font-bold text-yellow-300 leading-tight">
+                                วิธีการพิสูจน์ทฤษฎีบทพีชคณิตบูลีนให้เข้าใจง่าย
+                            </h1>
+                            <p class="text-[11px] sm:text-xs text-red-100">
+                                วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี | จัดทำโดย <span class="font-semibold text-white">ครู อนุสรณ์ บุญเจริญปัญญา</span>
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Mobile Sidebar Toggle -->
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden bg-red-900/80 p-2 rounded-lg border border-yellow-400/60 text-yellow-300" aria-label="เปิดเมนูทฤษฎีบท">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button @click="showCheatSheet = true" class="px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-900 font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <span>📋</span> สรุปเทคนิคจำง่าย (Cheat Sheet)
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Welcome Banner -->
+        <div class="bg-white border-b border-gray-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold text-red-700 uppercase tracking-wide">
+                        สื่อการสอนระดับ ปวช. / ปวส. — วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี
+                    </p>
+                    <h2 class="text-base sm:text-xl font-bold text-gray-900">
+                        เข้าใจที่มาของทุกสูตร ด้วย <span class="text-red-700">3 วิธีพิสูจน์</span>: สวิตช์ไฟ • ตารางค่าความจริง • พีชคณิตทีละบรรทัด
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">
+                        โดย <span class="font-semibold text-red-800">ครู อนุสรณ์ บุญเจริญปัญญา</span> — เลือกทฤษฎีบทด้านซ้ายแล้วทดลองกดสับสวิตช์ได้ทันทีครับ
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 bg-red-50 border border-red-200 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-800 shrink-0">
+                    <span>เรียนรู้แล้ว:</span>
+                    <span class="bg-red-700 text-yellow-300 px-2 py-0.5 rounded-full font-bold">{{ visitedIds.length }} / {{ theorems.length }} ทบ.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="max-w-7xl w-full mx-auto flex-grow flex flex-col lg:flex-row gap-6 px-4 py-6">
+            <!-- Sidebar Navigation -->
+            <aside :class="mobileMenuOpen ? 'block' : 'hidden lg:block'" class="w-full lg:w-80 shrink-0">
+                <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden sticky top-24">
+                    <div class="bg-red-700 text-yellow-300 px-4 py-3 font-bold text-sm flex items-center justify-between">
+                        <span>📚 เลือกทฤษฎีบทที่ต้องการพิสูจน์</span>
+                        <span class="text-[11px] bg-yellow-400 text-red-900 px-2 py-0.5 rounded-full font-bold">{{ currentIndex + 1 }}/{{ theorems.length }}</span>
+                    </div>
+                    <nav class="p-2.5 max-h-[68vh] overflow-y-auto custom-scroll space-y-1.5">
+                        <button
+                            v-for="(t, idx) in theorems"
+                            :key="t.id"
+                            @click="selectTheorem(idx)"
+                            class="w-full text-left px-3 py-2.5 rounded-xl transition flex items-start gap-2.5 border"
+                            :class="currentIndex === idx
+                                ? 'bg-red-700 text-white border-red-800 shadow-sm ring-2 ring-yellow-400'
+                                : 'bg-white hover:bg-red-50 text-gray-800 border-gray-100'"
+                        >
+                            <span
+                                class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                                :class="currentIndex === idx
+                                    ? 'bg-yellow-400 text-red-900'
+                                    : (visitedIds.includes(t.id) ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-800')"
+                            >
+                                {{ visitedIds.includes(t.id) && currentIndex !== idx ? '✓' : idx + 1 }}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold truncate" :class="currentIndex === idx ? 'text-yellow-300' : 'text-gray-900'">
+                                    {{ t.nameTh }}
+                                </div>
+                                <div class="text-[11px] truncate" :class="currentIndex === idx ? 'text-red-100' : 'text-gray-500'">
+                                    {{ t.nameEn }}
+                                </div>
+                                <div class="text-[11px] math-expr mt-0.5 truncate" :class="currentIndex === idx ? 'text-white' : 'text-red-700'">
+                                    {{ t.summaryFormula }}
+                                </div>
+                            </div>
+                        </button>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-grow min-w-0">
+                <transition name="fade" mode="out-in">
+                    <div :key="currentTheorem.id" class="space-y-5">
+                        <!-- Theorem Header Card -->
+                        <section class="bg-white rounded-2xl shadow-md border-t-4 border-red-700 p-5 sm:p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full">
+                                    ทฤษฎีบทที่ {{ currentIndex + 1 }} จาก {{ theorems.length }}
+                                </span>
+                                <span class="bg-yellow-100 text-yellow-800 border border-yellow-300 text-xs font-semibold px-3 py-1 rounded-full">
+                                    {{ currentTheorem.tag }}
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-3xl font-bold text-red-800">{{ currentTheorem.nameTh }}</h2>
+                            <p class="text-sm sm:text-base text-gray-600 font-medium mb-4">{{ currentTheorem.nameEn }}</p>
+
+                            <!-- Form switcher if theorem has 2 sub-laws -->
+                            <div v-if="currentTheorem.forms.length > 1" class="flex flex-wrap gap-2 mb-4">
+                                <button
+                                    v-for="(f, fIdx) in currentTheorem.forms"
+                                    :key="fIdx"
+                                    @click="selectForm(fIdx)"
+                                    class="px-4 py-2 rounded-xl text-sm font-bold border-2 transition"
+                                    :class="activeFormIndex === fIdx
+                                        ? 'bg-red-700 text-yellow-300 border-red-700 shadow'
+                                        : 'bg-gray-50 text-gray-800 border-gray-200 hover:border-red-400'"
+                                >
+                                    รูปแบบที่ {{ fIdx + 1 }}: <span class="math-expr ml-1">{{ f.label }}</span>
+                                </button>
+                            </div>
+
+                            <!-- Formula Display -->
+                            <div class="bg-gradient-to-r from-red-800 to-red-700 text-white rounded-2xl p-4 sm:p-5 text-center border-2 border-yellow-400 shadow-inner">
+                                <div class="text-[11px] uppercase tracking-widest text-yellow-300 mb-1">สูตรที่ต้องการพิสูจน์</div>
+                                <div class="text-2xl sm:text-4xl font-bold math-expr">
+                                    {{ activeForm.lhs }} <span class="text-yellow-400 mx-2">=</span> {{ activeForm.rhs }}
+                                </div>
+                            </div>
+
+                            <!-- 3 Proof Method Tabs -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-5">
+                                <button
+                                    @click="activeTab = 'switch'"
+                                    class="p-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2"
+                                    :class="activeTab === 'switch'
+                                        ? 'bg-yellow-400 text-red-900 border-yellow-500 shadow'
+                                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-red-50'"
+                                >
+                                    <span>🔌</span> วิธีที่ 1: สวิตช์ไฟ
+                                </button>
+                                <button
+                                    @click="activeTab = 'table'"
+                                    class="p-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2"
+                                    :class="activeTab === 'table'
+                                        ? 'bg-yellow-400 text-red-900 border-yellow-500 shadow'
+                                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-red-50'"
+                                >
+                                    <span>📊</span> วิธีที่ 2: ตารางค่าความจริง
+                                </button>
+                                <button
+                                    @click="activeTab = 'algebra'"
+                                    class="p-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2"
+                                    :class="activeTab === 'algebra'
+                                        ? 'bg-yellow-400 text-red-900 border-yellow-500 shadow'
+                                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-red-50'"
+                                >
+                                    <span>✏️</span> วิธีที่ 3: พีชคณิตทีละบรรทัด
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- TAB 1: Interactive Switch Analogy -->
+                        <section v-if="activeTab === 'switch'" class="bg-white rounded-2xl shadow-md border border-gray-200 p-5 sm:p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 class="text-lg font-bold text-red-800 flex items-center gap-2">
+                                    <span>💡</span> วิธีที่ 1: พิสูจน์ด้วยสวิตช์ไฟ (Interactive Switch Analogy)
+                                </h3>
+                                <span class="text-xs font-semibold bg-green-100 text-green-800 px-3 py-1 rounded-full border border-green-300">
+                                    ✅ หลอดไฟติด-ดับเหมือนกันทั้ง 2 วงจร
+                                </span>
+                            </div>
+
+                            <!-- Switch Controls -->
+                            <div class="bg-red-50 border border-red-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div class="text-sm font-bold text-red-900">
+                                    กดปุ่มเพื่อสับสวิตช์ (0 = เปิดวงจร/ดับ, 1 = ปิดวงจร/ต่อไฟ):
+                                </div>
+                                <div class="flex flex-wrap gap-2.5">
+                                    <button
+                                        v-for="v in activeForm.vars"
+                                        :key="v"
+                                        @click="toggleInput(v)"
+                                        class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold border-2 transition shadow-sm"
+                                        :class="inputs[v] === 1
+                                            ? 'bg-green-600 text-white border-green-700'
+                                            : 'bg-white text-gray-800 border-gray-300 hover:border-red-400'"
+                                    >
+                                        <span class="math-expr">สวิตช์ {{ v }}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-xs font-bold"
+                                            :class="inputs[v] === 1 ? 'bg-yellow-400 text-red-900' : 'bg-gray-200 text-gray-700'">
+                                            {{ inputs[v] === 1 ? 'ON (1)' : 'OFF (0)' }}
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Side-by-Side SVG Circuits -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Left Circuit (Before) -->
+                                <div class="border-2 rounded-2xl p-4 text-center transition"
+                                    :class="currentLhsVal === 1 ? 'border-yellow-400 bg-yellow-50/40' : 'border-gray-200 bg-gray-50'">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-full">วงจรก่อนลดรูป (LHS)</span>
+                                        <span class="math-expr text-sm font-bold text-gray-900">{{ activeForm.lhs }}</span>
+                                    </div>
+                                    <div class="w-full h-48 flex items-center justify-center">
+                                        <div class="w-full h-full" v-html="renderedSvgLeft"></div>
+                                    </div>
+                                    <div class="mt-2 text-sm font-bold" :class="currentLhsVal === 1 ? 'text-yellow-700' : 'text-gray-500'">
+                                        {{ currentLhsVal === 1 ? '💡 หลอดไฟติด (Output = 1)' : '⚫ หลอดไฟดับ (Output = 0)' }}
+                                    </div>
+                                </div>
+
+                                <!-- Right Circuit (After) -->
+                                <div class="border-2 rounded-2xl p-4 text-center transition"
+                                    :class="currentRhsVal === 1 ? 'border-green-400 bg-green-50/40' : 'border-gray-200 bg-gray-50'">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-green-800 bg-green-100 px-2.5 py-1 rounded-full">วงจรหลังลดรูป (RHS)</span>
+                                        <span class="math-expr text-sm font-bold text-gray-900">{{ activeForm.rhs }}</span>
+                                    </div>
+                                    <div class="w-full h-48 flex items-center justify-center">
+                                        <div class="w-full h-full" v-html="renderedSvgRight"></div>
+                                    </div>
+                                    <div class="mt-2 text-sm font-bold" :class="currentRhsVal === 1 ? 'text-green-700' : 'text-gray-500'">
+                                        {{ currentRhsVal === 1 ? '💡 หลอดไฟติด (Output = 1)' : '⚫ หลอดไฟดับ (Output = 0)' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thai Analogy Explanation -->
+                            <div class="bg-amber-50 border-l-4 border-yellow-400 rounded-r-2xl p-4">
+                                <h4 class="font-bold text-red-900 text-sm mb-1">คำอธิบายเปรียบเทียบแบบเข้าใจง่าย:</h4>
+                                <p class="text-sm text-gray-800 leading-relaxed">{{ activeForm.analogy }}</p>
+                                <p class="text-xs font-bold text-red-800 mt-2">💡 เทคนิคจำ: {{ activeForm.tip }}</p>
+                            </div>
+                        </section>
+
+                        <!-- TAB 2: Truth Table Proof -->
+                        <section v-if="activeTab === 'table'" class="bg-white rounded-2xl shadow-md border border-gray-200 p-5 sm:p-6 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 class="text-lg font-bold text-red-800 flex items-center gap-2">
+                                    <span>📊</span> วิธีที่ 2: พิสูจน์ด้วยตารางค่าความจริง (Truth Table Proof)
+                                </h3>
+                                <span class="text-xs font-bold bg-green-100 text-green-800 border border-green-300 px-3 py-1 rounded-full">
+                                    ✅ เท่ากันทุกกรณี (Verified)
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-gray-600">
+                                เมื่อลองแทนค่า Input ทุกกรณีที่เป็นไปได้ จะเห็นว่าคอลัมน์ <strong>ฝั่งซ้าย (LHS)</strong> และ <strong>ฝั่งขวา (RHS)</strong> มีค่าตรงกันทั้งหมด 100% (คลิกที่แถวใดก็ได้เพื่อซิงค์กับสวิตช์ไฟ)
+                            </p>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-center border-collapse rounded-xl overflow-hidden shadow-sm">
+                                    <thead>
+                                        <tr class="bg-red-800 text-yellow-300">
+                                            <th v-for="v in activeForm.vars" :key="v" class="py-3 px-4 border border-red-700 math-expr">{{ v }}</th>
+                                            <th class="py-3 px-4 border border-red-700 math-expr bg-red-900 text-white">LHS: {{ activeForm.lhs }}</th>
+                                            <th class="py-3 px-4 border border-red-700 math-expr bg-green-800 text-white">RHS: {{ activeForm.rhs }}</th>
+                                            <th class="py-3 px-4 border border-red-700 bg-red-950 text-yellow-300">ผลการเปรียบเทียบ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr
+                                            v-for="(row, rIdx) in truthTableRows"
+                                            :key="rIdx"
+                                            @click="applyRow(row)"
+                                            class="cursor-pointer transition"
+                                            :class="isRowActive(row)
+                                                ? 'bg-yellow-200 font-bold text-red-950 ring-2 ring-inset ring-red-600'
+                                                : (rIdx % 2 === 0 ? 'bg-white hover:bg-red-50' : 'bg-gray-50 hover:bg-red-50')"
+                                        >
+                                            <td v-for="v in activeForm.vars" :key="v" class="py-2.5 px-4 border border-gray-200 math-expr">{{ row[v] }}</td>
+                                            <td class="py-2.5 px-4 border border-gray-200 font-bold math-expr" :class="row.lhs === 1 ? 'text-green-700' : 'text-red-700'">{{ row.lhs }}</td>
+                                            <td class="py-2.5 px-4 border border-gray-200 font-bold math-expr" :class="row.rhs === 1 ? 'text-green-700' : 'text-red-700'">{{ row.rhs }}</td>
+                                            <td class="py-2.5 px-4 border border-gray-200 text-xs font-bold text-green-700">✅ เท่ากัน</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs text-gray-500 pt-1">
+                                <span>* แถวที่ไฮไลต์สีเหลืองตรงกับสถานะสวิตช์ปัจจุบัน</span>
+                                <button @click="activeTab = 'switch'" class="text-red-700 font-bold hover:underline">
+                                    ไปดูวงจรสวิตช์ไฟของแถวนี้ →
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- TAB 3: Step-by-Step Algebraic Proof -->
+                        <section v-if="activeTab === 'algebra'" class="bg-white rounded-2xl shadow-md border border-gray-200 p-5 sm:p-6 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 class="text-lg font-bold text-red-800 flex items-center gap-2">
+                                    <span>✏️</span> วิธีที่ 3: พิสูจน์ด้วยพีชคณิตทีละบรรทัด (Step-by-Step Proof)
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <button
+                                        @click="resetSteps"
+                                        class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition"
+                                    >
+                                        เริ่มใหม่
+                                    </button>
+                                    <button
+                                        @click="showAllSteps"
+                                        class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold transition"
+                                    >
+                                        แสดงทั้งหมด
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div
+                                    v-for="(step, sIdx) in activeForm.algebraSteps"
+                                    :key="sIdx"
+                                    v-show="sIdx < revealedSteps"
+                                    class="flex items-start gap-3 p-3.5 rounded-xl border transition"
+                                    :class="sIdx === activeForm.algebraSteps.length - 1
+                                        ? 'bg-green-50 border-green-300'
+                                        : 'bg-gray-50 border-gray-200'"
+                                >
+                                    <span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                                        :class="sIdx === activeForm.algebraSteps.length - 1 ? 'bg-green-600 text-white' : 'bg-red-700 text-yellow-300'">
+                                        {{ sIdx + 1 }}
+                                    </span>
+                                    <div class="flex-grow">
+                                        <div class="math-expr text-base sm:text-lg text-gray-900">
+                                            {{ sIdx === 0 ? '' : '= ' }}{{ step.expr }}
+                                        </div>
+                                        <div class="text-xs text-gray-600 mt-0.5">
+                                            ({{ step.reason }})
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <button
+                                    v-if="revealedSteps < activeForm.algebraSteps.length"
+                                    @click="nextStep"
+                                    class="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-yellow-300 font-bold text-sm shadow transition"
+                                >
+                                    กดดูขั้นตอนถัดไป ({{ revealedSteps }}/{{ activeForm.algebraSteps.length }}) →
+                                </button>
+                                <div v-else class="inline-flex items-center gap-2 bg-green-100 text-green-800 border border-green-300 px-4 py-2 rounded-xl text-sm font-bold">
+                                    🎉 พิสูจน์ครบทุกขั้นตอนแล้ว! สรุปได้ว่า {{ activeForm.lhs }} = {{ activeForm.rhs }}
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Prev / Next Theorem Navigation -->
+                        <div class="flex items-center justify-between gap-4 pt-2 pb-4">
+                            <button
+                                @click="prevTheorem"
+                                :disabled="currentIndex === 0"
+                                class="px-4 sm:px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition shadow"
+                                :class="currentIndex === 0
+                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                    : 'bg-white text-red-800 border-2 border-red-700 hover:bg-red-50'"
+                            >
+                                ← ทฤษฎีบทก่อนหน้า
+                            </button>
+                            <button
+                                @click="nextTheorem"
+                                :disabled="currentIndex === theorems.length - 1"
+                                class="px-4 sm:px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition shadow"
+                                :class="currentIndex === theorems.length - 1
+                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                    : 'bg-red-700 text-yellow-300 hover:bg-red-800'"
+                            >
+                                ทฤษฎีบทถัดไป →
+                            </button>
+                        </div>
+                    </div>
+                </transition>
+            </main>
+        </div>
+
+        <!-- Cheat Sheet Modal -->
+        <div v-if="showCheatSheet" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" @click.self="showCheatSheet = false">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border-t-4 border-red-700">
+                <div class="bg-red-800 text-yellow-300 px-5 py-4 flex items-center justify-between">
+                    <h3 class="font-bold text-lg">📋 สรุปเทคนิคจำง่าย (Boolean Algebra Cheat Sheet)</h3>
+                    <button @click="showCheatSheet = false" class="text-white hover:text-yellow-300 text-2xl leading-none font-bold">&times;</button>
+                </div>
+                <div class="p-5 overflow-y-auto custom-scroll space-y-3">
+                    <div v-for="t in theorems" :key="t.id" class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-red-800 text-sm">{{ t.nameTh }} <span class="text-xs text-gray-500 font-normal">({{ t.nameEn }})</span></div>
+                            <div class="text-xs text-gray-600">{{ t.forms[0].tip }}</div>
+                        </div>
+                        <div class="math-expr text-sm bg-yellow-100 text-red-900 px-3 py-1.5 rounded-lg border border-yellow-300 shrink-0">
+                            {{ t.summaryFormula }}
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-5 py-3 border-t border-gray-200 text-right">
+                    <button @click="showCheatSheet = false" class="px-5 py-2 rounded-xl bg-red-700 text-yellow-300 font-bold text-sm hover:bg-red-800">
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-red-900 text-red-100 py-5 border-t-4 border-yellow-400 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm space-y-1">
+                <p class="font-bold text-yellow-300">สื่อการสอนเชิงโต้ตอบ: วิธีการพิสูจน์ทฤษฎีบทพีชคณิตบูลีนให้เข้าใจง่าย</p>
+                <p>จัดทำโดย <span class="font-semibold text-white">ครู อนุสรณ์ บุญเจริญปัญญา</span> | วิทยาลัยอาชีวเทคโนโลยีฐานวิทชลบุรี</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        // Helper functions to build clean, interactive SVG electrical switch circuits
+        function bulbSvg(x, y, isOn) {
+            return `
+                <g transform="translate(${x}, ${y})" class="${isOn ? 'bulb-glow' : ''}">
+                    <circle cx="0" cy="0" r="18" fill="${isOn ? '#facc15' : '#e5e7eb'}" stroke="${isOn ? '#ca8a04' : '#6b7280'}" stroke-width="3"/>
+                    <path d="M-7,5 Q0,-10 7,5" fill="none" stroke="${isOn ? '#991b1b' : '#9ca3af'}" stroke-width="2.5"/>
+                    <rect x="-8" y="16" width="16" height="8" rx="2" fill="#4b5563"/>
+                </g>
+            `;
+        }
+
+        function batterySvg(x, y) {
+            return `
+                <g transform="translate(${x}, ${y})">
+                    <line x1="-10" y1="-8" x2="10" y2="-8" stroke="#991b1b" stroke-width="4"/>
+                    <line x1="-6" y1="2" x2="6" y2="2" stroke="#1f2937" stroke-width="3"/>
+                    <text x="14" y="-4" font-size="11" font-weight="bold" fill="#991b1b">+</text>
+                    <text x="14" y="8" font-size="11" font-weight="bold" fill="#374151">-</text>
+                </g>
+            `;
+        }
+
+        function switchSvg(x, y, label, closed) {
+            return `
+                <g transform="translate(${x}, ${y})">
+                    <circle cx="-18" cy="0" r="4" fill="#1f2937"/>
+                    <circle cx="18" cy="0" r="4" fill="#1f2937"/>
+                    <line x1="-18" y1="0" x2="${closed ? 18 : 12}" y2="${closed ? 0 : -18}" stroke="${closed ? '#16a34a' : '#dc2626'}" stroke-width="4" stroke-linecap="round"/>
+                    <text x="0" y="-22" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2937">${label}</text>
+                    <text x="0" y="18" text-anchor="middle" font-size="10" font-weight="bold" fill="${closed ? '#16a34a' : '#dc2626'}">${closed ? '1 (ปิด)' : '0 (เปิด)'}</text>
+                </g>
+            `;
+        }
+
+        function buildCircuit(innerSvg, isOn) {
+            const w = isOn ? 'wire-active' : 'wire-inactive';
+            return `
+                <svg viewBox="0 0 320 150" class="w-full h-full max-w-[340px] mx-auto">
+                    <!-- Main loop wires -->
+                    <line x1="35" y1="45" x2="80" y2="45" class="${w}"/>
+                    <line x1="230" y1="45" x2="275" y2="45" class="${w}"/>
+                    <line x1="275" y1="45" x2="275" y2="75" class="${w}"/>
+                    <line x1="275" y1="100" x2="275" y2="128" class="${w}"/>
+                    <line x1="275" y1="128" x2="35" y2="128" class="${w}"/>
+                    <line x1="35" y1="128" x2="35" y2="85" class="${w}"/>
+                    <line x1="35" y1="75" x2="35" y2="45" class="${w}"/>
+                    ${innerSvg}
+                    ${batterySvg(35, 80)}
+                    ${bulbSvg(275, 80, isOn)}
+                </svg>
+            `;
+        }
+
+        createApp({
+            data() {
+                return {
+                    currentIndex: 0,
+                    activeFormIndex: 0,
+                    activeTab: 'switch',
+                    mobileMenuOpen: false,
+                    showCheatSheet: false,
+                    visitedIds: ['identity'],
+                    inputs: { A: 0, B: 0, C: 0 },
+                    revealedSteps: 1,
+                    theorems: [
+                        {
+                            id: 'identity',
+                            nameTh: 'กฎเอกลักษณ์',
+                            nameEn: 'Identity Law',
+                            tag: 'พื้นฐานที่สุด',
+                            summaryFormula: 'A + 0 = A, A · 1 = A',
+                            forms: [
+                                {
+                                    label: 'A + 0 = A',
+                                    lhs: 'A + 0',
+                                    rhs: 'A',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A | 0,
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'เปรียบเทียบเหมือนต่อสวิตช์ A ขนานกับ "สวิตช์ที่เปิดค้างไว้ตลอดเวลา (0)" ซึ่งไม่มีทางให้ไฟไหลผ่านได้เลย ดังนั้นหลอดไฟจะติดหรือดับจึงขึ้นอยู่กับสวิตช์ A เพียงตัวเดียวเท่านั้น',
+                                    tip: 'บวก 0 ไม่มีผลอะไร ได้ตัวเดิมเสมอ',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="wire-inactive"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="wire-inactive"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="wire-inactive"/>
+                                        ${switchSvg(155, 25, 'A', v.A === 1)}
+                                        ${switchSvg(155, 85, 'คงที่ 0', false)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A + 0', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'กรณี A = 0 จะได้ 0 + 0 = 0', reason: 'แทนค่า A = 0' },
+                                        { expr: 'กรณี A = 1 จะได้ 1 + 0 = 1', reason: 'แทนค่า A = 1' },
+                                        { expr: 'A', reason: 'สรุปได้ว่าผลลัพธ์ตรงกับค่า A เสมอ' }
+                                    ]
+                                },
+                                {
+                                    label: 'A · 1 = A',
+                                    lhs: 'A · 1',
+                                    rhs: 'A',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A & 1,
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'ต่อสวิตช์ A อนุกรมกับ "สวิตช์ที่ต่อตรงตลอดเวลา (1)" ดังนั้นกระแสไฟจะผ่านได้หรือไม่ขึ้นอยู่กับสวิตช์ A เพียงตัวเดียว',
+                                    tip: 'คูณ 1 ไม่มีผลอะไร ได้ตัวเดิมเสมอ',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(120, 45, 'A', v.A === 1)}
+                                        ${switchSvg(190, 45, 'คงที่ 1', true)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A · 1', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'กรณี A = 0 จะได้ 0 · 1 = 0', reason: 'แทนค่า A = 0' },
+                                        { expr: 'กรณี A = 1 จะได้ 1 · 1 = 1', reason: 'แทนค่า A = 1' },
+                                        { expr: 'A', reason: 'สรุปได้ว่าผลลัพธ์ตรงกับค่า A เสมอ' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'null',
+                            nameTh: 'กฎศูนย์ / ครอบงำ',
+                            nameEn: 'Null / Annulment Law',
+                            tag: 'ใช้ตัดพจน์เร็ว',
+                            summaryFormula: 'A + 1 = 1, A · 0 = 0',
+                            forms: [
+                                {
+                                    label: 'A + 1 = 1',
+                                    lhs: 'A + 1',
+                                    rhs: '1',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A | 1,
+                                    evalRhs: () => 1,
+                                    analogy: 'ต่อสวิตช์ A ขนานกับ "สายไฟที่ต่อตรงตลอดเวลา (1)" ไม่ว่าสวิตช์ A จะเปิดหรือปิด ไฟก็วิ่งทางสายตรงไปทำให้หลอดไฟติดตลอดเวลา',
+                                    tip: 'อะไรบวก 1 จะได้ 1 เสมอ',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="wire-active"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="wire-active"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="wire-active"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="wire-active"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="wire-active"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="wire-active"/>
+                                        ${switchSvg(155, 25, 'A', v.A === 1)}
+                                        ${switchSvg(155, 85, 'คงที่ 1', true)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="wire-active"/>
+                                        ${switchSvg(155, 45, 'ต่อตรง 1', true)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A + 1', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'กรณี A = 0 จะได้ 0 + 1 = 1', reason: 'แทนค่า A = 0' },
+                                        { expr: 'กรณี A = 1 จะได้ 1 + 1 = 1', reason: 'แทนค่า A = 1' },
+                                        { expr: '1', reason: 'สรุปได้ว่าได้ 1 เสมอ' }
+                                    ]
+                                },
+                                {
+                                    label: 'A · 0 = 0',
+                                    lhs: 'A · 0',
+                                    rhs: '0',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A & 0,
+                                    evalRhs: () => 0,
+                                    analogy: 'ต่อสวิตช์ A อนุกรมกับ "สายไฟที่ขาดตลอดเวลา (0)" ต่อให้สับสวิตช์ A ติดแค่ไหน ไฟก็ไปไม่ถึงหลอดไฟ',
+                                    tip: 'อะไรคูณ 0 จะได้ 0 เสมอ',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="wire-inactive"/>
+                                        ${switchSvg(120, 45, 'A', v.A === 1)}
+                                        ${switchSvg(190, 45, 'ขาด 0', false)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="wire-inactive"/>
+                                        ${switchSvg(155, 45, 'เปิดวงจร 0', false)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A · 0', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'กรณี A = 0 จะได้ 0 · 0 = 0', reason: 'แทนค่า A = 0' },
+                                        { expr: 'กรณี A = 1 จะได้ 1 · 0 = 0', reason: 'แทนค่า A = 1' },
+                                        { expr: '0', reason: 'สรุปได้ว่าได้ 0 เสมอ' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'idempotent',
+                            nameTh: 'กฎการทำซ้ำ',
+                            nameEn: 'Idempotent Law',
+                            tag: 'ลดตัวซ้ำ',
+                            summaryFormula: 'A + A = A, A · A = A',
+                            forms: [
+                                {
+                                    label: 'A + A = A',
+                                    lhs: 'A + A',
+                                    rhs: 'A',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A | v.A,
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'ต่อสวิตช์ A สองตัวที่ทำงานพร้อมกันแบบขนาน เมื่อปิดก็ปิดพร้อมกัน เปิดก็เปิดพร้อมกัน จึงใช้แค่สวิตช์ A ตัวเดียวก็พอ',
+                                    tip: 'ตัวเดียวกันบวกกัน ไม่ใช่ 2A แต่ได้ A',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 25, 'A', v.A === 1)}
+                                        ${switchSvg(155, 85, 'A', v.A === 1)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A + A', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'A·1 + A·1', reason: 'ใช้กฎเอกลักษณ์ X = X·1' },
+                                        { expr: 'A·(1 + 1)', reason: 'ดึงตัวร่วม A' },
+                                        { expr: 'A·1 = A', reason: 'เพราะ 1 + 1 = 1 และ A·1 = A' }
+                                    ]
+                                },
+                                {
+                                    label: 'A · A = A',
+                                    lhs: 'A · A',
+                                    rhs: 'A',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A & v.A,
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'ต่อสวิตช์ A สองตัวที่ทำงานพร้อมกันแบบอนุกรม ก็ให้ผลลัพธ์เหมือนมีสวิตช์ A เพียงตัวเดียว',
+                                    tip: 'ตัวเดียวกันคูณกัน ไม่ใช่ A² แต่ได้ A',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(120, 45, 'A', v.A === 1)}
+                                        ${switchSvg(190, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A · A', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: '(A · A) + 0', reason: 'ใช้กฎเอกลักษณ์ X = X + 0' },
+                                        { expr: 'A', reason: 'เมื่อ A=0 ได้ 0, เมื่อ A=1 ได้ 1' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'complement',
+                            nameTh: 'กฎตัวผกผัน',
+                            nameEn: 'Complement Law',
+                            tag: 'ใช้ตัดพจน์บ่อยมาก',
+                            summaryFormula: "A + A' = 1, A · A' = 0",
+                            forms: [
+                                {
+                                    label: "A + A' = 1",
+                                    lhs: "A + A'",
+                                    rhs: '1',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A | (v.A ? 0 : 1),
+                                    evalRhs: () => 1,
+                                    analogy: "สวิตช์ A และรีเลย์ปกติปิด A' ต่อขนานกัน จะมีตัวหนึ่งที่ปิดวงจรเสมอ หลอดไฟจึงติดตลอดเวลา (1)",
+                                    tip: "ตัวมันเองบวกกับตัวตรงข้าม ได้ 1 เสมอ",
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="${!v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="${!v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="${!v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 25, 'A', v.A === 1)}
+                                        ${switchSvg(155, 85, "A'", v.A === 0)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="wire-active"/>
+                                        ${switchSvg(155, 45, 'ต่อตรง 1', true)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: "A + A'", reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'กรณี A = 0 จะได้ 0 + 1 = 1', reason: "แทนค่า A = 0, A' = 1" },
+                                        { expr: 'กรณี A = 1 จะได้ 1 + 0 = 1', reason: "แทนค่า A = 1, A' = 0" },
+                                        { expr: '1', reason: 'สรุปได้ว่าผลลัพธ์เป็น 1 เสมอ' }
+                                    ]
+                                },
+                                {
+                                    label: "A · A' = 0",
+                                    lhs: "A · A'",
+                                    rhs: '0',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A & (v.A ? 0 : 1),
+                                    evalRhs: () => 0,
+                                    analogy: "สวิตช์ A และรีเลย์ปกติปิด A' ต่ออนุกรมกัน เมื่อตัวหนึ่งปิด อีกตัวจะเปิดเสมอ ไฟจึงผ่านไม่ได้ตลอดเวลา (0)",
+                                    tip: "ตัวมันเองคูณกับตัวตรงข้าม ได้ 0 เสมอ",
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="wire-inactive"/>
+                                        ${switchSvg(120, 45, 'A', v.A === 1)}
+                                        ${switchSvg(190, 45, "A'", v.A === 0)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="wire-inactive"/>
+                                        ${switchSvg(155, 45, 'เปิดวงจร 0', false)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: "A · A'", reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'กรณี A = 0 จะได้ 0 · 1 = 0', reason: "แทนค่า A = 0, A' = 1" },
+                                        { expr: 'กรณี A = 1 จะได้ 1 · 0 = 0', reason: "แทนค่า A = 1, A' = 0" },
+                                        { expr: '0', reason: 'สรุปได้ว่าผลลัพธ์เป็น 0 เสมอ' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'involution',
+                            nameTh: 'กฎนิเสธซ้อน',
+                            nameEn: 'Double Negation Law',
+                            tag: 'หักล้าง NOT',
+                            summaryFormula: "(A')' = A",
+                            forms: [
+                                {
+                                    label: "(A')' = A",
+                                    lhs: "(A')'",
+                                    rhs: 'A',
+                                    vars: ['A'],
+                                    evalLhs: (v) => v.A,
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'การกลับสถานะ 2 ครั้งติดต่อกัน เช่น "ไม่จริงที่สวิตช์ไม่ติด" ก็แปลว่า "สวิตช์ติด" นั่นเอง',
+                                    tip: 'บาร์ (NOT) ซ้อนกัน 2 ชั้น ให้ตัดทิ้งทั้งคู่ได้เลย',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, "A→NOT→NOT", v.A === 1)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: "(A')'", reason: 'โจทย์ตั้งต้น' },
+                                        { expr: "กรณี A = 0 → A' = 1 → (A')' = 0", reason: 'กลับค่า 2 ครั้ง' },
+                                        { expr: "กรณี A = 1 → A' = 0 → (A')' = 1", reason: 'กลับค่า 2 ครั้ง' },
+                                        { expr: 'A', reason: 'กลับมาเป็นค่า A เดิมเสมอ' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'distributive',
+                            nameTh: 'กฎการแจกแจง',
+                            nameEn: 'Distributive Law',
+                            tag: 'ออกสอบบ่อย',
+                            summaryFormula: 'A + B·C = (A+B)(A+C)',
+                            forms: [
+                                {
+                                    label: 'A + (B·C) = (A+B)(A+C)',
+                                    lhs: 'A + (B·C)',
+                                    rhs: '(A+B)·(A+C)',
+                                    vars: ['A', 'B', 'C'],
+                                    evalLhs: (v) => v.A | (v.B & v.C),
+                                    evalRhs: (v) => (v.A | v.B) & (v.A | v.C),
+                                    analogy: 'สวิตช์ A ต่อขนานกับ (B อนุกรม C) จะให้ผลเหมือนกับ (A ขนาน B) แล้วนำไปต่ออนุกรมกับ (A ขนาน C) ทุกประการ!',
+                                    tip: 'บวก (+) สามารถกระจายเข้าไปในวงเล็บคูณ (·) ได้',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="${(v.B & v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="${(v.B & v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="${(v.B & v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 25, 'A', v.A === 1)}
+                                        ${switchSvg(120, 85, 'B', v.B === 1)}
+                                        ${switchSvg(190, 85, 'C', v.C === 1)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${(v.A | v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="145" y2="25" class="${(v.A | v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="145" y1="25" x2="145" y2="85" class="${(v.A | v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="${(v.A | v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="85" x2="145" y2="85" class="${(v.A | v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="145" y1="45" x2="165" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="165" y1="45" x2="165" y2="25" class="${(v.A | v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="165" y1="25" x2="230" y2="25" class="${(v.A | v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="85" class="${(v.A | v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="165" y1="45" x2="165" y2="85" class="${(v.A | v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="165" y1="85" x2="230" y2="85" class="${(v.A | v.C) ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(112, 25, 'A', v.A === 1)}
+                                        ${switchSvg(112, 85, 'B', v.B === 1)}
+                                        ${switchSvg(197, 25, 'A', v.A === 1)}
+                                        ${switchSvg(197, 85, 'C', v.C === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: '(A + B)·(A + C)', reason: 'เริ่มจากฝั่งขวาเพื่อกระจายคูณ' },
+                                        { expr: 'A·A + A·C + B·A + B·C', reason: 'คูณกระจายทุกพจน์' },
+                                        { expr: 'A + A·C + A·B + B·C', reason: 'ใช้กฎ A·A = A และสลับที่ B·A' },
+                                        { expr: 'A·(1 + C + B) + B·C', reason: 'ดึงตัวร่วม A' },
+                                        { expr: 'A + B·C', reason: 'เพราะ 1 + C + B = 1' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'absorption',
+                            nameTh: 'กฎการดูดซับ',
+                            nameEn: 'Absorption Law',
+                            tag: 'ยุบพจน์เก่งมาก',
+                            summaryFormula: 'A + A·B = A, A·(A+B) = A',
+                            forms: [
+                                {
+                                    label: 'A + (A·B) = A',
+                                    lhs: 'A + (A·B)',
+                                    rhs: 'A',
+                                    vars: ['A', 'B'],
+                                    evalLhs: (v) => v.A | (v.A & v.B),
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'สวิตช์ B ถูกต่อขนานอยู่หลังสวิตช์ A ที่มีทางตรงอยู่แล้ว ทำให้ไม่ว่าสวิตช์ B จะเป็น 0 หรือ 1 ก็ไม่มีผลต่อหลอดไฟเลย ถูก A "ดูดซับ" หายไป',
+                                    tip: 'ถ้ามี A เดี่ยวๆ บวกกับ A·B ให้ตัด A·B ทิ้ง เหลือ A',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="${(v.A & v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="${(v.A & v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="${(v.A & v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 25, 'A', v.A === 1)}
+                                        ${switchSvg(120, 85, 'A', v.A === 1)}
+                                        ${switchSvg(190, 85, 'B', v.B === 1)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A + A·B', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'A·1 + A·B', reason: 'ใช้กฎเอกลักษณ์ A = A·1' },
+                                        { expr: 'A·(1 + B)', reason: 'ดึงตัวร่วม A' },
+                                        { expr: 'A·1', reason: 'ใช้กฎครอบงำ 1 + B = 1' },
+                                        { expr: 'A', reason: 'ใช้กฎเอกลักษณ์ A·1 = A' }
+                                    ]
+                                },
+                                {
+                                    label: 'A · (A+B) = A',
+                                    lhs: 'A·(A + B)',
+                                    rhs: 'A',
+                                    vars: ['A', 'B'],
+                                    evalLhs: (v) => v.A & (v.A | v.B),
+                                    evalRhs: (v) => v.A,
+                                    analogy: 'ไฟต้องผ่านสวิตช์ A ก่อนแล้วค่อยไปเจอ (A ขนาน B) ซึ่งถ้า A เปิดไฟก็ดับตั้งแต่แรกแล้ว ดังนั้น B จึงไม่มีความหมายเลย',
+                                    tip: 'A คูณ (A+B) ได้ A เสมอ',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="140" y2="45" class="${v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="140" y1="45" x2="140" y2="25" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="140" y1="25" x2="230" y2="25" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="85" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="140" y1="45" x2="140" y2="85" class="${(v.A & v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="140" y1="85" x2="230" y2="85" class="${(v.A & v.B) ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(108, 45, 'A', v.A === 1)}
+                                        ${switchSvg(185, 25, 'A', v.A === 1)}
+                                        ${switchSvg(185, 85, 'B', v.B === 1)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, 'A', v.A === 1)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: 'A·(A + B)', reason: 'โจทย์ตั้งต้น' },
+                                        { expr: 'A·A + A·B', reason: 'คูณกระจาย A เข้าไป' },
+                                        { expr: 'A + A·B', reason: 'ใช้กฎ A·A = A' },
+                                        { expr: 'A·(1 + B)', reason: 'ดึงตัวร่วม A' },
+                                        { expr: 'A', reason: 'เพราะ 1 + B = 1' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'demorgan',
+                            nameTh: 'ทฤษฎีบทเดอมอร์แกน',
+                            nameEn: "De Morgan's Law",
+                            tag: 'หัวใจสำคัญของข้อสอบ',
+                            summaryFormula: "(A·B)' = A'+B', (A+B)' = A'·B'",
+                            forms: [
+                                {
+                                    label: "(A·B)' = A' + B'",
+                                    lhs: "(A·B)'",
+                                    rhs: "A' + B'",
+                                    vars: ['A', 'B'],
+                                    evalLhs: (v) => (v.A & v.B) ? 0 : 1,
+                                    evalRhs: (v) => (v.A ? 0 : 1) | (v.B ? 0 : 1),
+                                    analogy: 'คำว่า "ไม่จริงที่ A และ B จะติดพร้อมกัน" เท่ากับ "A ไม่ติด หรือ B ไม่ติด" เมื่อหักบาร์ออก ให้เปลี่ยนจาก AND (·) เป็น OR (+)',
+                                    tip: 'ท่องให้ขึ้นใจ: "หักบาร์ เปลี่ยนเครื่องหมาย" (· เป็น +)',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, "NOT(A·B)", on)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="80" y2="25" class="${!v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="25" x2="230" y2="25" class="${!v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="25" x2="230" y2="45" class="${!v.A ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="45" x2="80" y2="85" class="${!v.B ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="80" y1="85" x2="230" y2="85" class="${!v.B ? 'wire-active' : 'wire-inactive'}"/>
+                                        <line x1="230" y1="85" x2="230" y2="45" class="${!v.B ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 25, "A'", v.A === 0)}
+                                        ${switchSvg(155, 85, "B'", v.B === 0)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: "(A·B)'", reason: 'โจทย์ตั้งต้น' },
+                                        { expr: "A' + B'", reason: 'หักบาร์แยกใส่แต่ละตัว แล้วเปลี่ยน · เป็น +' },
+                                        { expr: "ตรวจสอบจากตารางค่าความจริง", reason: 'ทั้งสองฝั่งให้ค่า 1, 1, 1, 0 ตรงกันทุกกรณี' }
+                                    ]
+                                },
+                                {
+                                    label: "(A+B)' = A' · B'",
+                                    lhs: "(A+B)'",
+                                    rhs: "A' · B'",
+                                    vars: ['A', 'B'],
+                                    evalLhs: (v) => (v.A | v.B) ? 0 : 1,
+                                    evalRhs: (v) => (v.A ? 0 : 1) & (v.B ? 0 : 1),
+                                    analogy: 'คำว่า "ไม่จริงที่ A หรือ B จะติด" เท่ากับ "A ไม่ติด และ B ไม่ติด" เมื่อหักบาร์ออก ให้เปลี่ยนจาก OR (+) เป็น AND (·)',
+                                    tip: 'ท่องให้ขึ้นใจ: "หักบาร์ เปลี่ยนเครื่องหมาย" (+ เป็น ·)',
+                                    svgLeft: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(155, 45, "NOT(A+B)", on)}
+                                    `, on),
+                                    svgRight: (v, on) => buildCircuit(`
+                                        <line x1="80" y1="45" x2="230" y2="45" class="${on ? 'wire-active' : 'wire-inactive'}"/>
+                                        ${switchSvg(120, 45, "A'", v.A === 0)}
+                                        ${switchSvg(190, 45, "B'", v.B === 0)}
+                                    `, on),
+                                    algebraSteps: [
+                                        { expr: "(A+B)'", reason: 'โจทย์ตั้งต้น' },
+                                        { expr: "A' · B'", reason: 'หักบาร์แยกใส่แต่ละตัว แล้วเปลี่ยน + เป็น ·' },
+                                        { expr: "ตรวจสอบจากตารางค่าความจริง", reason: 'ทั้งสองฝั่งให้ค่า 1, 0, 0, 0 ตรงกันทุกกรณี' }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                };
+            },
+            computed: {
+                currentTheorem() {
+                    return this.theorems[this.currentIndex];
+                },
+                activeForm() {
+                    return this.currentTheorem.forms[this.activeFormIndex] || this.currentTheorem.forms[0];
+                },
+                currentLhsVal() {
+                    return this.activeForm.evalLhs(this.inputs);
+                },
+                currentRhsVal() {
+                    return this.activeForm.evalRhs(this.inputs);
+                },
+                renderedSvgLeft() {
+                    return this.activeForm.svgLeft(this.inputs, this.currentLhsVal === 1);
+                },
+                renderedSvgRight() {
+                    return this.activeForm.svgRight(this.inputs, this.currentRhsVal === 1);
+                },
+                truthTableRows() {
+                    const vars = this.activeForm.vars;
+                    const total = Math.pow(2, vars.length);
+                    const rows = [];
+                    for (let i = 0; i < total; i++) {
+                        const row = {};
+                        vars.forEach((v, idx) => {
+                            row[v] = (i >> (vars.length - 1 - idx)) & 1;
+                        });
+                        row.lhs = this.activeForm.evalLhs(row);
+                        row.rhs = this.activeForm.evalRhs(row);
+                        rows.push(row);
+                    }
+                    return rows;
+                }
+            },
+            methods: {
+                selectTheorem(idx) {
+                    this.currentIndex = idx;
+                    this.activeFormIndex = 0;
+                    this.revealedSteps = 1;
+                    this.mobileMenuOpen = false;
+                    const id = this.theorems[idx].id;
+                    if (!this.visitedIds.includes(id)) {
+                        this.visitedIds.push(id);
+                    }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                selectForm(fIdx) {
+                    this.activeFormIndex = fIdx;
+                    this.revealedSteps = 1;
+                },
+                prevTheorem() {
+                    if (this.currentIndex > 0) this.selectTheorem(this.currentIndex - 1);
+                },
+                nextTheorem() {
+                    if (this.currentIndex < this.theorems.length - 1) this.selectTheorem(this.currentIndex + 1);
+                },
+                toggleInput(v) {
+                    this.inputs[v] = this.inputs[v] === 1 ? 0 : 1;
+                },
+                isRowActive(row) {
+                    return this.activeForm.vars.every(v => row[v] === this.inputs[v]);
+                },
+                applyRow(row) {
+                    this.activeForm.vars.forEach(v => {
+                        this.inputs[v] = row[v];
+                    });
+                },
+                nextStep() {
+                    if (this.revealedSteps < this.activeForm.algebraSteps.length) {
+                        this.revealedSteps++;
+                    }
+                },
+                resetSteps() {
+                    this.revealedSteps = 1;
+                },
+                showAllSteps() {
+                    this.revealedSteps = this.activeForm.algebraSteps.length;
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
