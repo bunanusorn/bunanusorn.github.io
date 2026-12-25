@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>การใช้ Unit Test ในภาษา Vue.js (Vitest & Vue Test Utils) | ฐานวิทย์</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue.js 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <!-- Google Fonts: Prompt & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          },
+          colors: {
+            brand: {
+              red: '#B91C1C',
+              darkred: '#7F1D1D',
+              gold: '#F59E0B',
+              yellow: '#FACC15',
+              cream: '#FFFBEB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #FFFBEB;
+    }
+    .code-block {
+      font-family: 'Fira Code', monospace;
+      background-color: #1E1E2E;
+      color: #F8FAFC;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      border-left: 4px solid #F59E0B;
+    }
+    .certificate-frame {
+      background: linear-gradient(135deg, #ffffff 0%, #fffdf5 100%);
+      border: 14px solid #991B1B;
+      outline: 4px solid #F59E0B;
+      outline-offset: -10px;
+      box-shadow: 0 25px 50px -12px rgba(127, 29, 29, 0.25);
+      position: relative;
+      aspect-ratio: 1.414 / 1;
+    }
+    /* Corner Ornaments for Certificate */
+    .corner-accent {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-color: #D97706;
+      border-style: solid;
+    }
+    .corner-tl { top: 18px; left: 18px; border-width: 4px 0 0 4px; }
+    .corner-tr { top: 18px; right: 18px; border-width: 4px 4px 0 0; }
+    .corner-bl { bottom: 18px; left: 18px; border-width: 0 0 4px 4px; }
+    .corner-br { bottom: 18px; right: 18px; border-width: 0 4px 4px 0; }
+
+    /* Print Styles for A4 Landscape Certificate */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-container {
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 12mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+      .certificate-frame {
+        width: 100% !important;
+        height: 100% !important;
+        aspect-ratio: auto !important;
+        box-shadow: none !important;
+        border-width: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+  <div id="app" class="flex-1 flex flex-col">
+
+    <!-- Toast Notification -->
+    <transition name="fade">
+      <div v-if="toastMessage" class="no-print fixed top-5 right-5 z-50 bg-red-800 text-yellow-300 border-2 border-yellow-400 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 max-w-sm">
+        <span class="text-xl">⚠️</span>
+        <span class="font-medium text-sm">{{ toastMessage }}</span>
+      </div>
+    </transition>
+
+    <!-- Header / Navbar -->
+    <header class="no-print bg-gradient-to-r from-red-900 via-red-800 to-red-700 text-white shadow-lg sticky top-0 z-40 border-b-4 border-yellow-400">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+        <!-- Brand & School Logo -->
+        <div @click="navigate('home')" class="flex items-center gap-3 cursor-pointer group">
+          <!-- Custom SVG Emblem for ฐานวิทย์ -->
+          <div class="w-12 h-12 rounded-full bg-yellow-400 p-0.5 shadow-md flex-shrink-0 group-hover:scale-105 transition">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <circle cx="50" cy="50" r="46" fill="#991B1B" stroke="#FACC15" stroke-width="4"/>
+              <path d="M50 18 L75 32 L75 62 L50 82 L25 62 L25 32 Z" fill="none" stroke="#FACC15" stroke-width="3"/>
+              <path d="M50 28 C38 28 32 40 32 50 C32 62 50 72 50 72 C50 72 68 62 68 50 C68 40 62 28 50 28 Z" fill="#FACC15" opacity="0.2"/>
+              <circle cx="50" cy="48" r="10" fill="#FACC15"/>
+              <ellipse cx="50" cy="48" rx="22" ry="8" fill="none" stroke="#FEF08A" stroke-width="2.5" transform="rotate(30 50 48)"/>
+              <ellipse cx="50" cy="48" rx="22" ry="8" fill="none" stroke="#FEF08A" stroke-width="2.5" transform="rotate(-30 50 48)"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-yellow-300 leading-tight">
+              การใช้ Unit Test ใน Vue.js 3 (Vitest & Vue Test Utils)
+            </h1>
+            <p class="text-xs text-red-100">
+              วิทยาลัยอาชีวศึกษาเทคโนโลยีฐานวิทยาศาสตร์ (ชลบุรี) • ผู้จัดทำ: <span class="font-semibold text-yellow-200">ครู อนุสรณ์ บุญเจริญปัญญา</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          <button @click="navigate('home')" :class="navBtnClass('home')">หน้าแรก</button>
+          <button @click="navigate('pretest')" :class="navBtnClass('pretest')">
+            ก่อนเรียน <span v-if="state.pretestSubmitted" class="ml-1 text-yellow-300">✓</span>
+          </button>
+          <button @click="navigate('lesson')" :class="navBtnClass('lesson')">บทเรียน</button>
+          <button @click="navigate('exercises')" :class="navBtnClass('exercises')">
+            แบบฝึกหัด <span v-if="state.exercisesSubmitted" class="ml-1 text-yellow-300">✓</span>
+          </button>
+          <button @click="navigate('posttest')" :class="navBtnClass('posttest')">
+            หลังเรียน <span v-if="state.posttestSubmitted" class="ml-1 text-yellow-300">✓</span>
+          </button>
+          <button @click="navigate('certificate')" :class="allCompleted ? 'bg-yellow-400 text-red-900 font-bold hover:bg-yellow-300 shadow' : 'bg-red-950/60 text-red-200 cursor-pointer'" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm transition flex items-center gap-1">
+            🏆 ใบเกียรติบัตร
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- ==================== 1. HOME / DASHBOARD ==================== -->
+      <section v-if="currentTab === 'home'" class="space-y-6">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br from-red-800 via-red-700 to-amber-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-56 h-56 bg-yellow-400/20 rounded-full blur-2xl"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <span class="inline-block bg-yellow-400 text-red-950 text-xs font-bold px-3 py-1 rounded-full shadow">
+                สื่อการเรียนรู้แบบโต้ตอบ • ฐานวิทย์ ชลบุรี
+              </span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+                การใช้ Unit Test ในภาษา Vue.js<br/>
+                <span class="text-yellow-300">(Vitest & Vue Test Utils)</span>
+              </h2>
+              <p class="text-red-50 text-sm sm:text-base">
+                เรียนรู้การเขียนชุดทดสอบอัตโนมัติสำหรับ Vue 3 Component ตั้งแต่พื้นฐานจนถึงการจำลอง Event, Props, Emits และ Mock Function พร้อมแบบทดสอบครบวงจร 70 ข้อ และรับเกียรติบัตรทันทีเมื่อเรียนจบ
+              </p>
+            </div>
+            <!-- Overall Progress Ring -->
+            <div class="bg-red-950/40 backdrop-blur border border-yellow-300/40 rounded-2xl p-5 text-center min-w-[200px] self-stretch lg:self-auto flex flex-col justify-center">
+              <div class="text-xs uppercase tracking-wider text-yellow-200 font-semibold">ความคืบหน้ารวม</div>
+              <div class="text-4xl font-extrabold text-yellow-300 my-1">{{ overallProgress }}%</div>
+              <div class="w-full bg-red-950 rounded-full h-2.5 overflow-hidden mt-1">
+                <div class="bg-yellow-400 h-full transition-all duration-500" :style="{ width: overallProgress + '%' }"></div>
+              </div>
+              <div class="text-xs text-red-100 mt-2">
+                ทำเสร็จแล้ว {{ completedCount }} / 3 กิจกรรมบังคับ
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Info Form -->
+        <div class="bg-white rounded-2xl p-6 shadow-md border-2 border-yellow-300">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="text-lg font-bold text-red-900 flex items-center gap-2">
+              <span class="bg-red-100 text-red-700 p-1.5 rounded-lg">👤</span>
+              ข้อมูลผู้เรียน (สำหรับแสดงบนใบเกียรติบัตร)
+            </h3>
+            <span v-if="studentInfoValid" class="text-xs bg-green-100 text-green-800 px-3 py-1 rounded-full font-semibold">
+              ✓ บันทึกข้อมูลแล้ว
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล ผู้เรียน <span class="text-red-600">*</span></label>
+              <input v-model="state.studentName" type="text" placeholder="เช่น นายสมชาย ใจดี"
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">รหัสนักศึกษา / ห้องเรียน <span class="text-red-600">*</span></label>
+              <input v-model="state.studentId" type="text" placeholder="เช่น 6620104001 / ปวช.3 สทส."
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition" />
+            </div>
+          </div>
+          <p class="text-xs text-gray-500 mt-3">* ข้อมูลและคะแนนทั้งหมดจะถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณ (localStorage)</p>
+        </div>
+
+        <!-- 4 Learning Modules Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Card 1: Pre-test -->
+          <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-red-700 flex flex-col justify-between hover:shadow-lg transition">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="text-3xl">📝</span>
+                <span :class="state.pretestSubmitted ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="text-xs font-bold px-2.5 py-1 rounded-full">
+                  {{ state.pretestSubmitted ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ' }}
+                </span>
+              </div>
+              <h4 class="font-bold text-lg text-gray-900">1. แบบทดสอบก่อนเรียน</h4>
+              <p class="text-sm text-gray-600 mt-1">วัดความรู้พื้นฐานก่อนเริ่มเรียน จำนวน 20 ข้อ</p>
+              <div class="mt-4 bg-red-50 rounded-xl p-3 text-center">
+                <div class="text-xs text-red-700">คะแนนของคุณ</div>
+                <div class="text-2xl font-extrabold text-red-800">{{ state.pretestSubmitted ? state.pretestScore : '-' }} <span class="text-sm font-normal">/ 20</span></div>
+              </div>
+            </div>
+            <button @click="navigate('pretest')" class="mt-4 w-full py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold transition">
+              {{ state.pretestSubmitted ? 'ดูผล / ทำใหม่' : 'เริ่มทำแบบทดสอบ' }}
+            </button>
+          </div>
+
+          <!-- Card 2: Lesson -->
+          <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-yellow-500 flex flex-col justify-between hover:shadow-lg transition">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="text-3xl">📚</span>
+                <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-2.5 py-1 rounded-full">เนื้อหาหลัก</span>
+              </div>
+              <h4 class="font-bold text-lg text-gray-900">2. เนื้อหาบทเรียน</h4>
+              <p class="text-sm text-gray-600 mt-1">สรุป Vitest, mount, shallowMount, expect, trigger, props, emits, mock</p>
+              <div class="mt-4 bg-yellow-50 rounded-xl p-3 text-center">
+                <div class="text-xs text-amber-800">สถานะ</div>
+                <div class="text-lg font-bold text-amber-700">พร้อมศึกษา</div>
+              </div>
+            </div>
+            <button @click="navigate('lesson')" class="mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
+              เข้าสู่บทเรียน
+            </button>
+          </div>
+
+          <!-- Card 3: Exercises -->
+          <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-red-600 flex flex-col justify-between hover:shadow-lg transition">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="text-3xl">💻</span>
+                <span :class="state.exercisesSubmitted ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'" class="text-xs font-bold px-2.5 py-1 rounded-full">
+                  {{ state.exercisesSubmitted ? 'เสร็จแล้ว' : Object.keys(state.exerciseAnswers).length + '/30 ข้อ' }}
+                </span>
+              </div>
+              <h4 class="font-bold text-lg text-gray-900">3. แบบฝึกหัดปฏิบัติ</h4>
+              <p class="text-sm text-gray-600 mt-1">วิเคราะห์โค้ดและตอบคำถาม 30 ข้อ พร้อมเฉลยทันที</p>
+              <div class="mt-4 bg-orange-50 rounded-xl p-3 text-center">
+                <div class="text-xs text-orange-800">คะแนนของคุณ</div>
+                <div class="text-2xl font-extrabold text-orange-700">{{ exerciseScore }} <span class="text-sm font-normal">/ 30</span></div>
+              </div>
+            </div>
+            <button @click="navigate('exercises')" class="mt-4 w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition">
+              {{ state.exercisesSubmitted ? 'ทบทวนแบบฝึกหัด' : 'ทำแบบฝึกหัด' }}
+            </button>
+          </div>
+
+          <!-- Card 4: Post-test -->
+          <div class="bg-white rounded-2xl p-5 shadow-md border-t-4 border-amber-600 flex flex-col justify-between hover:shadow-lg transition">
+            <div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="text-3xl">🎯</span>
+                <span :class="state.posttestSubmitted ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="text-xs font-bold px-2.5 py-1 rounded-full">
+                  {{ state.posttestSubmitted ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ' }}
+                </span>
+              </div>
+              <h4 class="font-bold text-lg text-gray-900">4. แบบทดสอบหลังเรียน</h4>
+              <p class="text-sm text-gray-600 mt-1">วัดผลสัมฤทธิ์หลังเรียน จำนวน 20 ข้อ</p>
+              <div class="mt-4 bg-amber-50 rounded-xl p-3 text-center">
+                <div class="text-xs text-amber-800">คะแนนของคุณ</div>
+                <div class="text-2xl font-extrabold text-red-800">{{ state.posttestSubmitted ? state.posttestScore : '-' }} <span class="text-sm font-normal">/ 20</span></div>
+              </div>
+            </div>
+            <button @click="navigate('posttest')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 hover:from-red-800 hover:to-amber-700 text-white font-semibold transition">
+              {{ state.posttestSubmitted ? 'ดูผล / ทำใหม่' : 'เริ่มทำหลังเรียน' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Certificate Banner -->
+        <div class="rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-2"
+          :class="allCompleted ? 'bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-400 border-red-700 shadow-lg' : 'bg-gray-100 border-gray-300'">
+          <div class="flex items-center gap-4">
+            <div class="text-5xl">{{ allCompleted ? '🏆' : '🔒' }}</div>
+            <div>
+              <h3 class="text-xl font-bold" :class="allCompleted ? 'text-red-900' : 'text-gray-600'">
+                {{ allCompleted ? 'ยินดีด้วย! คุณปลดล็อกใบเกียรติบัตรแล้ว' : 'ใบเกียรติบัตร (Certificate)' }}
+              </h3>
+              <p class="text-sm" :class="allCompleted ? 'text-red-950' : 'text-gray-500'">
+                {{ allCompleted ? 'คลิกเพื่อดูและสั่งพิมพ์ใบเกียรติบัตรขนาด A4 แนวนอน' : 'ทำแบบทดสอบก่อนเรียน (20 ข้อ), แบบฝึกหัด (30 ข้อ) และหลังเรียน (20 ข้อ) ให้ครบเพื่อปลดล็อก' }}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button @click="navigate('certificate')" :class="allCompleted ? 'bg-red-800 hover:bg-red-900 text-yellow-300' : 'bg-gray-400 text-white'" class="px-6 py-3 rounded-xl font-bold transition shadow whitespace-nowrap">
+              {{ allCompleted ? 'เปิดใบเกียรติบัตร' : 'ยังไม่ปลดล็อก' }}
+            </button>
+            <button @click="resetAllData" class="px-4 py-3 rounded-xl bg-white border border-gray-300 hover:bg-red-50 text-red-700 text-sm font-medium transition">
+              รีเซ็ตข้อมูล
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. PRE-TEST (20 ข้อ) ==================== -->
+      <section v-if="currentTab === 'pretest'" class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-red-700">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-2xl font-bold text-red-900">แบบทดสอบก่อนเรียน (Pre-test)</h2>
+              <p class="text-sm text-gray-600">จำนวน 20 ข้อ • กรุณาเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว</p>
+            </div>
+            <div class="text-right">
+              <span class="text-sm font-semibold text-red-800 bg-red-100 px-3 py-1 rounded-full">
+                ตอบแล้ว {{ Object.keys(state.pretestAnswers).length }} / 20 ข้อ
+              </span>
+            </div>
+          </div>
+
+          <!-- Score Summary when submitted -->
+          <div v-if="state.pretestSubmitted" class="mb-6 bg-gradient-to-r from-red-800 to-amber-600 text-white rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-bold text-yellow-300">บันทึกคะแนนแบบทดสอบก่อนเรียนเรียบร้อย!</h3>
+              <p class="text-sm text-red-50 mt-1">ผู้เรียน: {{ state.studentName }} ({{ state.studentId }})</p>
+            </div>
+            <div class="text-center bg-white/15 px-6 py-3 rounded-xl border border-yellow-300/40">
+              <div class="text-xs text-yellow-200">คะแนนก่อนเรียน</div>
+              <div class="text-3xl font-extrabold text-yellow-300">{{ state.pretestScore }} / 20</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-700 to-yellow-500 h-full transition-all duration-300" :style="{ width: (Object.keys(state.pretestAnswers).length / 20 * 100) + '%' }"></div>
+          </div>
+
+          <!-- Questions List -->
+          <div class="space-y-5">
+            <div v-for="(q, idx) in pretestQuestions" :key="q.id" class="p-5 rounded-2xl border border-gray-200 bg-amber-50/40 hover:border-yellow-400 transition">
+              <div class="font-semibold text-gray-900 mb-3 flex gap-2">
+                <span class="flex-shrink-0 w-7 h-7 rounded-full bg-red-700 text-white text-sm flex items-center justify-center font-bold">{{ idx + 1 }}</span>
+                <span>{{ q.question }}</span>
+              </div>
+              <div v-if="q.code" class="code-block mb-3 text-xs sm:text-sm"><pre>{{ q.code }}</pre></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label v-for="(opt, oIdx) in q.options" :key="oIdx"
+                  class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition text-sm"
+                  :class="[
+                    state.pretestAnswers[q.id] === oIdx ? 'bg-yellow-100 border-red-600 ring-1 ring-red-600 font-medium' : 'bg-white border-gray-200 hover:bg-yellow-50',
+                    state.pretestSubmitted && oIdx === q.answer ? 'border-green-600 bg-green-50 ring-1 ring-green-600' : '',
+                    state.pretestSubmitted && state.pretestAnswers[q.id] === oIdx && oIdx !== q.answer ? 'border-red-600 bg-red-50' : ''
+                  ]">
+                  <input type="radio" :name="'pre-' + q.id" :value="oIdx" v-model="state.pretestAnswers[q.id]" :disabled="state.pretestSubmitted" class="mt-0.5 accent-red-700" />
+                  <span>{{ opt }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gray-200">
+            <button v-if="state.pretestSubmitted" @click="retakePretest" class="px-5 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold transition">
+              ทำแบบทดสอบก่อนเรียนใหม่
+            </button>
+            <div v-else class="text-sm text-gray-500">
+              * กรุณาตอบให้ครบทั้ง 20 ข้อก่อนกดส่งคำตอบ
+            </div>
+            <div class="flex gap-3">
+              <button v-if="!state.pretestSubmitted" @click="submitPretest" class="px-7 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-yellow-300 font-bold shadow-lg transition">
+                ส่งคำตอบก่อนเรียน (20 ข้อ)
+              </button>
+              <button v-else @click="navigate('lesson')" class="px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-lg transition">
+                ไปยังเนื้อหาบทเรียน →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. LESSON ==================== -->
+      <section v-if="currentTab === 'lesson'" class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border-t-4 border-yellow-500 space-y-8">
+          <div class="border-b border-gray-200 pb-4">
+            <span class="bg-yellow-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">บทเรียนหลัก</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-red-900 mt-2">
+              การทำ Unit Test ใน Vue.js 3 ด้วย Vitest & @vue/test-utils
+            </h2>
+            <p class="text-gray-600 mt-1 text-sm sm:text-base">
+              เรียบเรียงโดย ครู อนุสรณ์ บุญเจริญปัญญา | วิทยาลัยอาชีวศึกษาเทคโนโลยีฐานวิทยาศาสตร์ (ชลบุรี)
+            </p>
+          </div>
+
+          <!-- Topic 1 -->
+          <div class="space-y-3">
+            <h3 class="text-xl font-bold text-red-800 flex items-center gap-2">
+              <span class="bg-red-700 text-yellow-300 w-7 h-7 rounded-lg inline-flex items-center justify-center text-sm">1</span>
+              Unit Test คืออะไร และทำไมต้องใช้ Vitest?
+            </h3>
+            <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+              <strong>Unit Test</strong> คือการเขียนโค้ดเพื่อทดสอบการทำงานของหน่วยที่เล็กที่สุดในโปรแกรม (เช่น ฟังก์ชัน หรือ Vue Component) แบบแยกส่วน เพื่อให้มั่นใจว่าโค้ดทำงานถูกต้องตามที่ออกแบบไว้ และป้องกันบั๊กที่อาจเกิดจากการแก้ไขโค้ดในอนาคต (Regression)
+            </p>
+            <p class="text-gray-700 leading-relaxed text-sm sm:text-base">
+              <strong>Vitest</strong> คือ Test Runner สมัยใหม่ที่ทำงานบน Vite จึงมีความเร็วสูงมาก รองรับ TypeScript/ESM ทันที และใช้ API เหมือน Jest เช่น <code>describe()</code>, <code>it()</code>, <code>expect()</code>, <code>vi.fn()</code> ส่วน <strong>@vue/test-utils</strong> คือไลบรารีอย่างเป็นทางการของ Vue.js สำหรับนำ Component มา Render และจำลองการใช้งานจริงในการทดสอบ
+            </p>
+          </div>
+
+          <!-- Topic 2 -->
+          <div class="space-y-3">
+            <h3 class="text-xl font-bold text-red-800 flex items-center gap-2">
+              <span class="bg-red-700 text-yellow-300 w-7 h-7 rounded-lg inline-flex items-center justify-center text-sm">2</span>
+              โครงสร้างไฟล์ทดสอบพื้นฐาน & การใช้ mount() vs shallowMount()
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                <h4 class="font-bold text-red-900">mount(Component)</h4>
+                <p class="text-gray-700 mt-1">ทำการ Render Component หลักพร้อมกับ <strong>Child Component ทั้งหมด</strong> เหมาะกับการทดสอบการทำงานร่วมกันของ Component จริง</p>
+              </div>
+              <div class="bg-yellow-50 border border-yellow-300 rounded-xl p-4">
+                <h4 class="font-bold text-amber-900">shallowMount(Component)</h4>
+                <p class="text-gray-700 mt-1">ทำการ Render เฉพาะ Component หลัก และเปลี่ยน Child Component เป็น <strong>Stub (ตัวจำลองเปล่าๆ)</strong> เหมาะกับการแยกทดสอบเฉพาะหน่วย</p>
+              </div>
+            </div>
+            <div class="code-block">
+<pre>import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import HelloWorld from './HelloWorld.vue'
+
+describe('HelloWorld.vue', () => {
+  it('แสดงข้อความต้อนรับได้ถูกต้อง', () => {
+    const wrapper = mount(HelloWorld, {
+      props: { msg: 'สวัสดี ฐานวิทย์!' }
+    })
+    expect(wrapper.text()).toContain('สวัสดี ฐานวิทย์!')
+  })
+})</pre>
+            </div>
+          </div>
+
+          <!-- Topic 3 -->
+          <div class="space-y-3">
+            <h3 class="text-xl font-bold text-red-800 flex items-center gap-2">
+              <span class="bg-red-700 text-yellow-300 w-7 h-7 rounded-lg inline-flex items-center justify-center text-sm">3</span>
+              การค้นหา Element และจำลอง Event (find & trigger)
+            </h3>
+            <p class="text-gray-700 text-sm sm:text-base">
+              เราใช้ <code>wrapper.find('selector')</code> เพื่อหา Element แรกที่ตรงเงื่อนไข และใช้ <code>await element.trigger('click')</code> เพื่อจำลองการคลิกปุ่ม (ต้องใส่ <code>await</code> เพราะ Vue อัปเดต DOM แบบ Asynchronous)
+            </p>
+            <div class="code-block">
+<pre>it('เมื่อกดปุ่ม ตัวนับจะเพิ่มขึ้น 1', async () => {
+  const wrapper = mount(Counter)
+  const button = wrapper.find('button.btn-add')
+
+  await button.trigger('click')
+  expect(wrapper.find('[data-test="count"]').text()).toBe('1')
+})</pre>
+            </div>
+          </div>
+
+          <!-- Topic 4 -->
+          <div class="space-y-3">
+            <h3 class="text-xl font-bold text-red-800 flex items-center gap-2">
+              <span class="bg-red-700 text-yellow-300 w-7 h-7 rounded-lg inline-flex items-center justify-center text-sm">4</span>
+              การทดสอบ Emitted Events & Form Input
+            </h3>
+            <p class="text-gray-700 text-sm sm:text-base">
+              ใช้ <code>input.setValue('ข้อความ')</code> เพื่อกรอกข้อมูลลงช่อง Input และใช้ <code>wrapper.emitted('eventName')</code> เพื่อตรวจสอบว่า Component ส่ง Event ออกมาหรือไม่และส่งค่าอะไรออกมา
+            </p>
+            <div class="code-block">
+<pre>it('ส่ง event submit พร้อมชื่อผู้ใช้', async () => {
+  const wrapper = mount(LoginForm)
+  await wrapper.find('input').setValue('anusorn')
+  await wrapper.find('form').trigger('submit')
+
+  expect(wrapper.emitted()).toHaveProperty('submit')
+  expect(wrapper.emitted('submit')[0]).toEqual(['anusorn'])
+})</pre>
+            </div>
+          </div>
+
+          <!-- Topic 5 -->
+          <div class="space-y-3">
+            <h3 class="text-xl font-bold text-red-800 flex items-center gap-2">
+              <span class="bg-red-700 text-yellow-300 w-7 h-7 rounded-lg inline-flex items-center justify-center text-sm">5</span>
+              Mocking ด้วย vi.fn() และ Assertion ที่ใช้บ่อย
+            </h3>
+            <div class="code-block">
+<pre>import { vi, expect } from 'vitest'
+
+const mockFn = vi.fn()
+mockFn('hello')
+
+expect(mockFn).toHaveBeenCalled()          // ถูกเรียกใช้งานอย่างน้อย 1 ครั้ง
+expect(mockFn).toHaveBeenCalledTimes(1)    // ถูกเรียก 1 ครั้งพอดี
+expect(mockFn).toHaveBeenCalledWith('hello') // ถูกเรียกพร้อม argument 'hello'
+
+// Assertion พื้นฐานอื่นๆ
+expect(2 + 2).toBe(4)              // เท่ากันแบบเข้มงวด (===)
+expect({ a: 1 }).toEqual({ a: 1 }) // เทียบค่าภายใน Object/Array
+expect(true).toBeTruthy()          // มีค่าเป็นจริง
+expect(wrapper.exists()).toBe(true)</pre>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-gray-200 flex justify-end">
+            <button @click="navigate('exercises')" class="px-7 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-yellow-300 font-bold shadow-lg transition">
+              ไปทำแบบฝึกหัด 30 ข้อ →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. EXERCISES (30 ข้อ) ==================== -->
+      <section v-if="currentTab === 'exercises'" class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-red-600">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-2xl font-bold text-red-900">แบบฝึกหัดปฏิบัติและวิเคราะห์โค้ด (30 ข้อ)</h2>
+              <p class="text-sm text-gray-600">เลือกคำตอบเพื่อดูเฉลยและคำอธิบายทันทีที่ตอบแต่ละข้อ</p>
+            </div>
+            <div class="flex gap-2">
+              <span class="text-sm font-semibold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
+                ตอบแล้ว {{ Object.keys(state.exerciseAnswers).length }} / 30
+              </span>
+              <span class="text-sm font-semibold bg-green-100 text-green-900 px-3 py-1 rounded-full">
+                ถูก {{ exerciseScore }} / 30
+              </span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-red-700 h-full transition-all duration-300" :style="{ width: (Object.keys(state.exerciseAnswers).length / 30 * 100) + '%' }"></div>
+          </div>
+
+          <!-- Exercises List -->
+          <div class="space-y-5">
+            <div v-for="(q, idx) in exerciseQuestions" :key="q.id" class="p-5 rounded-2xl border transition"
+              :class="state.exerciseAnswers[q.id] !== undefined ? (state.exerciseAnswers[q.id] === q.answer ? 'border-green-400 bg-green-50/40' : 'border-red-300 bg-red-50/30') : 'border-gray-200 bg-white'">
+              <div class="font-semibold text-gray-900 mb-3 flex gap-2">
+                <span class="flex-shrink-0 w-7 h-7 rounded-full bg-amber-500 text-white text-sm flex items-center justify-center font-bold">{{ idx + 1 }}</span>
+                <span>{{ q.question }}</span>
+              </div>
+              <div v-if="q.code" class="code-block mb-3 text-xs sm:text-sm"><pre>{{ q.code }}</pre></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button v-for="(opt, oIdx) in q.options" :key="oIdx"
+                  @click="answerExercise(q.id, oIdx)"
+                  :disabled="state.exerciseAnswers[q.id] !== undefined"
+                  class="text-left flex items-start gap-2.5 p-3 rounded-xl border transition text-sm"
+                  :class="exerciseOptClass(q, oIdx)">
+                  <span class="font-bold">{{ ['ก', 'ข', 'ค', 'ง'][oIdx] }}.</span>
+                  <span>{{ opt }}</span>
+                </button>
+              </div>
+              <!-- Immediate Feedback Explanation -->
+              <div v-if="state.exerciseAnswers[q.id] !== undefined" class="mt-3 p-3 rounded-xl text-sm flex items-start gap-2"
+                :class="state.exerciseAnswers[q.id] === q.answer ? 'bg-green-100 text-green-900 border border-green-300' : 'bg-red-100 text-red-900 border border-red-300'">
+                <span class="text-lg leading-none">{{ state.exerciseAnswers[q.id] === q.answer ? '✅' : '❌' }}</span>
+                <div>
+                  <span class="font-bold">{{ state.exerciseAnswers[q.id] === q.answer ? 'ถูกต้อง!' : 'ยังไม่ถูกต้อง — เฉลยคือข้อ ' + ['ก', 'ข', 'ค', 'ง'][q.answer] }}</span>
+                  <p class="mt-0.5 text-xs sm:text-sm opacity-90">{{ q.explanation }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gray-200">
+            <button @click="resetExercises" class="px-5 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold transition">
+              ล้างคำตอบทำใหม่
+            </button>
+            <div class="flex gap-3">
+              <button v-if="!state.exercisesSubmitted" @click="submitExercises" class="px-7 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-yellow-300 font-bold shadow-lg transition">
+                บันทึกผลแบบฝึกหัด (30 ข้อ)
+              </button>
+              <button v-else @click="navigate('posttest')" class="px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-lg transition">
+                ไปทำแบบทดสอบหลังเรียน (20 ข้อ) →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. POST-TEST (20 ข้อ) ==================== -->
+      <section v-if="currentTab === 'posttest'" class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-amber-600">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-2xl font-bold text-red-900">แบบทดสอบหลังเรียน (Post-test)</h2>
+              <p class="text-sm text-gray-600">จำนวน 20 ข้อ • วัดผลสัมฤทธิ์ทางการเรียนรู้</p>
+            </div>
+            <span class="text-sm font-semibold text-amber-900 bg-yellow-100 px-3 py-1 rounded-full">
+              ตอบแล้ว {{ Object.keys(state.posttestAnswers).length }} / 20 ข้อ
+            </span>
+          </div>
+
+          <!-- Pre vs Post Comparison -->
+          <div v-if="state.posttestSubmitted" class="mb-6 bg-gradient-to-r from-red-900 via-red-800 to-amber-600 text-white rounded-2xl p-6">
+            <h3 class="text-xl font-bold text-yellow-300 mb-4 text-center sm:text-left">สรุปผลการทดสอบและเปรียบเทียบคะแนน</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+              <div class="bg-white/10 rounded-xl p-4 border border-yellow-300/30">
+                <div class="text-xs text-red-100">ก่อนเรียน (Pre-test)</div>
+                <div class="text-3xl font-extrabold text-white mt-1">{{ state.pretestSubmitted ? state.pretestScore : 0 }} <span class="text-sm font-normal">/ 20</span></div>
+              </div>
+              <div class="bg-yellow-400 text-red-950 rounded-xl p-4 shadow-md">
+                <div class="text-xs font-bold">หลังเรียน (Post-test)</div>
+                <div class="text-3xl font-extrabold mt-1">{{ state.posttestScore }} <span class="text-sm font-normal">/ 20</span></div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-4 border border-yellow-300/30">
+                <div class="text-xs text-yellow-200">พัฒนาการ</div>
+                <div class="text-3xl font-extrabold text-yellow-300 mt-1">
+                  {{ (state.posttestScore - (state.pretestSubmitted ? state.pretestScore : 0)) >= 0 ? '+' : '' }}{{ state.posttestScore - (state.pretestSubmitted ? state.pretestScore : 0) }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-700 to-amber-500 h-full transition-all duration-300" :style="{ width: (Object.keys(state.posttestAnswers).length / 20 * 100) + '%' }"></div>
+          </div>
+
+          <!-- Questions -->
+          <div class="space-y-5">
+            <div v-for="(q, idx) in posttestQuestions" :key="q.id" class="p-5 rounded-2xl border border-gray-200 bg-amber-50/40 hover:border-yellow-400 transition">
+              <div class="font-semibold text-gray-900 mb-3 flex gap-2">
+                <span class="flex-shrink-0 w-7 h-7 rounded-full bg-red-800 text-yellow-300 text-sm flex items-center justify-center font-bold">{{ idx + 1 }}</span>
+                <span>{{ q.question }}</span>
+              </div>
+              <div v-if="q.code" class="code-block mb-3 text-xs sm:text-sm"><pre>{{ q.code }}</pre></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label v-for="(opt, oIdx) in q.options" :key="oIdx"
+                  class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition text-sm"
+                  :class="[
+                    state.posttestAnswers[q.id] === oIdx ? 'bg-yellow-100 border-red-600 ring-1 ring-red-600 font-medium' : 'bg-white border-gray-200 hover:bg-yellow-50',
+                    state.posttestSubmitted && oIdx === q.answer ? 'border-green-600 bg-green-50 ring-1 ring-green-600' : '',
+                    state.posttestSubmitted && state.posttestAnswers[q.id] === oIdx && oIdx !== q.answer ? 'border-red-600 bg-red-50' : ''
+                  ]">
+                  <input type="radio" :name="'post-' + q.id" :value="oIdx" v-model="state.posttestAnswers[q.id]" :disabled="state.posttestSubmitted" class="mt-0.5 accent-red-700" />
+                  <span>{{ opt }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-8 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gray-200">
+            <button v-if="state.posttestSubmitted" @click="retakePosttest" class="px-5 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold transition">
+              ทำแบบทดสอบหลังเรียนใหม่
+            </button>
+            <div v-else class="text-sm text-gray-500">* กรุณาตอบให้ครบทั้ง 20 ข้อก่อนกดส่งคำตอบ</div>
+            <div class="flex gap-3">
+              <button v-if="!state.posttestSubmitted" @click="submitPosttest" class="px-7 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-yellow-300 font-bold shadow-lg transition">
+                ส่งคำตอบหลังเรียน (20 ข้อ)
+              </button>
+              <button v-else @click="navigate('certificate')" class="px-7 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-red-900 font-bold shadow-lg transition">
+                🏆 ดูและพิมพ์ใบเกียรติบัตร
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. CERTIFICATE (A4 LANDSCAPE) ==================== -->
+      <section v-if="currentTab === 'certificate'" class="space-y-6">
+        <!-- Lock Warning if not completed -->
+        <div v-if="!allCompleted" class="no-print bg-white rounded-2xl p-10 text-center shadow-md border-2 border-red-200 max-w-2xl mx-auto">
+          <div class="text-6xl mb-4">🔒</div>
+          <h2 class="text-2xl font-bold text-red-900">ใบเกียรติบัตรยังไม่ถูกปลดล็อก</h2>
+          <p class="text-gray-600 mt-2">กรุณาดำเนินการให้ครบทั้ง 3 กิจกรรมบังคับก่อนพิมพ์ใบเกียรติบัตร:</p>
+          <ul class="mt-4 space-y-2 text-sm max-w-sm mx-auto text-left">
+            <li class="flex justify-between p-2 rounded-lg" :class="state.pretestSubmitted ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'">
+              <span>1. แบบทดสอบก่อนเรียน (20 ข้อ)</span>
+              <span class="font-bold">{{ state.pretestSubmitted ? '✓ เสร็จแล้ว' : 'ยังไม่เสร็จ' }}</span>
+            </li>
+            <li class="flex justify-between p-2 rounded-lg" :class="state.exercisesSubmitted ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'">
+              <span>2. แบบฝึกหัด (30 ข้อ)</span>
+              <span class="font-bold">{{ state.exercisesSubmitted ? '✓ เสร็จแล้ว' : 'ยังไม่เสร็จ' }}</span>
+            </li>
+            <li class="flex justify-between p-2 rounded-lg" :class="state.posttestSubmitted ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'">
+              <span>3. แบบทดสอบหลังเรียน (20 ข้อ)</span>
+              <span class="font-bold">{{ state.posttestSubmitted ? '✓ เสร็จแล้ว' : 'ยังไม่เสร็จ' }}</span>
+            </li>
+          </ul>
+          <button @click="navigate('home')" class="mt-6 px-6 py-2.5 rounded-xl bg-red-700 text-yellow-300 font-bold hover:bg-red-800 transition">
+            กลับไปหน้าแรก
+          </button>
+        </div>
+
+        <!-- Unlocked Certificate View -->
+        <div v-else class="space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow border border-yellow-300">
+            <div>
+              <h2 class="text-lg font-bold text-red-900">ใบเกียรติบัตรของคุณพร้อมพิมพ์แล้ว!</h2>
+              <p class="text-xs text-gray-500">แนะนำ: ตั้งค่าการพิมพ์เป็น แนวนอน (Landscape) ขนาดกระดาษ A4 และเปิด Background graphics</p>
+            </div>
+            <div class="flex gap-2">
+              <button @click="navigate('home')" class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold text-sm transition">
+                กลับหน้าแรก
+              </button>
+              <button @click="printCertificate" class="px-6 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-yellow-300 font-bold shadow-md flex items-center gap-2 transition">
+                🖨️ พิมพ์ใบเกียรติบัตร (Print Certificate)
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Certificate Frame -->
+          <div class="print-only-container w-full overflow-x-auto pb-4">
+            <div class="certificate-frame w-full max-w-[1050px] min-w-[780px] mx-auto p-8 sm:p-12 flex flex-col items-center justify-between text-center rounded-sm">
+              <!-- Corner Accents -->
+              <div class="corner-accent corner-tl"></div>
+              <div class="corner-accent corner-tr"></div>
+              <div class="corner-accent corner-bl"></div>
+              <div class="corner-accent corner-br"></div>
+
+              <!-- Subtle Watermark -->
+              <div class="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none">
+                <svg viewBox="0 0 100 100" class="w-96 h-96">
+                  <circle cx="50" cy="50" r="46" fill="#991B1B"/>
+                </svg>
+              </div>
+
+              <!-- Header Logo & School -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-16 h-16 rounded-full bg-yellow-400 p-1 shadow-md mb-2">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="46" fill="#991B1B" stroke="#FACC15" stroke-width="4"/>
+                    <path d="M50 18 L75 32 L75 62 L50 82 L25 62 L25 32 Z" fill="none" stroke="#FACC15" stroke-width="3"/>
+                    <circle cx="50" cy="48" r="10" fill="#FACC15"/>
+                    <ellipse cx="50" cy="48" rx="22" ry="8" fill="none" stroke="#FEF08A" stroke-width="2.5" transform="rotate(30 50 48)"/>
+                    <ellipse cx="50" cy="48" rx="22" ry="8" fill="none" stroke="#FEF08A" stroke-width="2.5" transform="rotate(-30 50 48)"/>
+                  </svg>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-red-900 tracking-wide">
+                  วิทยาลัยอาชีวศึกษาเทคโนโลยีฐานวิทยาศาสตร์ (ชลบุรี)
+                </h2>
+                <p class="text-sm font-semibold text-amber-700 tracking-widest uppercase">
+                  Science-Based Technology Vocational College (Chonburi) • ฐานวิทย์
+                </p>
+              </div>
+
+              <!-- Body Content -->
+              <div class="relative z-10 space-y-2 my-3">
+                <p class="text-base sm:text-lg text-gray-700 font-medium">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</p>
+                <div class="text-3xl sm:text-4xl font-extrabold text-red-800 border-b-2 border-yellow-500 pb-1 px-8 inline-block min-w-[320px]">
+                  {{ state.studentName || 'ผู้เรียน' }}
+                </div>
+                <p v-if="state.studentId" class="text-sm sm:text-base font-semibold text-gray-600">
+                  รหัสนักศึกษา / ห้องเรียน: {{ state.studentId }}
+                </p>
+                <p class="text-sm sm:text-base text-gray-700 pt-2">
+                  ได้ผ่านการเรียนรู้และทดสอบเรื่อง
+                </p>
+                <h3 class="text-xl sm:text-2xl font-bold text-red-900">
+                  การใช้ Unit Test ในภาษา Vue.js (Vitest & Vue Test Utils)
+                </h3>
+
+                <!-- Mini Score Table -->
+                <div class="flex justify-center pt-3">
+                  <div class="inline-flex divide-x divide-yellow-400 border-2 border-yellow-500 bg-amber-50 rounded-xl overflow-hidden text-xs sm:text-sm font-semibold text-red-950 shadow-sm">
+                    <div class="px-4 py-2">ก่อนเรียน: <span class="text-red-800 font-extrabold">{{ state.pretestScore }}/20</span></div>
+                    <div class="px-4 py-2">แบบฝึกหัด: <span class="text-red-800 font-extrabold">{{ exerciseScore }}/30</span></div>
+                    <div class="px-4 py-2">หลังเรียน: <span class="text-red-800 font-extrabold">{{ state.posttestScore }}/20</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer: Date & Signature -->
+              <div class="relative z-10 w-full flex items-end justify-between px-4 sm:px-10 pt-2">
+                <div class="text-left text-xs sm:text-sm text-gray-600">
+                  <p>ให้ไว้ ณ วันที่ <span class="font-bold text-red-900">{{ thaiCurrentDate }}</span></p>
+                  <p class="text-xs text-gray-400 mt-1">ออกโดยระบบการเรียนรู้ออนไลน์ ฐานวิทย์</p>
+                </div>
+
+                <!-- Gold Seal -->
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-yellow-600 border-2 border-red-800 flex flex-col items-center justify-center text-red-950 shadow-md">
+                  <span class="text-[9px] font-bold leading-none">PASSED</span>
+                  <span class="text-lg font-extrabold leading-none">★</span>
+                  <span class="text-[8px] font-bold leading-none">ฐานวิทย์</span>
+                </div>
+
+                <div class="text-center min-w-[220px]">
+                  <div class="font-serif italic text-xl text-red-900/80 -mb-1">Anusorn B.</div>
+                  <div class="border-b border-gray-700 w-48 mx-auto mb-1"></div>
+                  <p class="text-sm font-bold text-red-900">ครู อนุสรณ์ บุญเจริญปัญญา</p>
+                  <p class="text-xs text-gray-600">ครูผู้สอน / ผู้จัดทำบทเรียน</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print bg-red-950 text-red-100 py-5 border-t-4 border-yellow-500 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm space-y-1">
+        <p class="font-semibold text-yellow-300">
+          วิทยาลัยอาชีวศึกษาเทคโนโลยีฐานวิทยาศาสตร์ (ชลบุรี) • ฐานวิทย์
+        </p>
+        <p>
+          จัดทำโดย: <span class="text-white font-semibold">ครู อนุสรณ์ บุญเจริญปัญญา</span> | สื่อการเรียนรู้เรื่อง การใช้ Unit Test ในภาษา Vue.js (Vitest & Vue Test Utils)
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+
+    // ================== 1. PRE-TEST QUESTIONS (20 ข้อ) ==================
+    const PRETEST_QUESTIONS = [
+      { id: 1, question: 'Unit Test มีวัตถุประสงค์หลักเพื่ออะไรในการพัฒนาซอฟต์แวร์?', options: ['ทดสอบระบบฐานข้อมูลทั้งหมดพร้อมกัน', 'ทดสอบการทำงานของหน่วยเล็กที่สุด เช่น ฟังก์ชัน หรือ Component แบบแยกส่วน', 'ทดสอบความสวยงามของสีบนหน้าจอ', 'ทดสอบความเร็วอินเทอร์เน็ตของผู้ใช้'], answer: 1 },
+      { id: 2, question: 'เครื่องมือใดเป็น Test Runner สมัยใหม่ที่ทำงานร่วมกับ Vite ได้อย่างรวดเร็วในโปรเจกต์ Vue 3?', options: ['Vitest', 'Bootstrap', 'Tailwind', 'Axios'], answer: 0 },
+      { id: 3, question: 'ไลบรารีอย่างเป็นทางการของ Vue.js ที่ใช้สำหรับ mount และจำลองการทำงานของ Component คือข้อใด?', options: ['@vue/router', '@vue/test-utils', 'pinia', 'vue-axios'], answer: 1 },
+      { id: 4, question: 'ใน Vitest ฟังก์ชันใดที่ใช้สำหรับจัดกลุ่มชุดการทดสอบ (Test Suite)?', options: ['group()', 'describe()', 'suite()', 'section()'], answer: 1 },
+      { id: 5, question: 'ฟังก์ชันใดใน Vitest ที่ใช้เขียนแต่ละกรณีทดสอบ (Test Case)?', options: ['case()', 'it() หรือ test()', 'run()', 'check()'], answer: 1 },
+      { id: 6, question: 'ข้อใดคือคำสั่งสำหรับตรวจสอบผลลัพธ์ (Assertion) ใน Vitest?', options: ['verify()', 'expect()', 'assertTrue()', 'validate()'], answer: 1 },
+      { id: 7, question: 'ความแตกต่างระหว่าง mount() และ shallowMount() ใน Vue Test Utils คืออะไร?', options: ['mount() เร็วกว่าเสมอ', 'shallowMount() ไม่ Render Child Component แต่จะทำเป็น Stub', 'mount() ใช้กับ CSS เท่านั้น', 'ไม่มีความแตกต่างกัน'], answer: 1 },
+      { id: 8, question: 'หากต้องการดึงข้อความทั้งหมดที่แสดงอยู่ใน Component Wrapper ต้องใช้เมธอดใด?', options: ['wrapper.getText()', 'wrapper.text()', 'wrapper.innerHTML()', 'wrapper.value()'], answer: 1 },
+      { id: 9, question: 'เมธอดใดที่ใช้ค้นหา Element แรกใน Component ที่ตรงกับ CSS Selector?', options: ['wrapper.find()', 'wrapper.search()', 'wrapper.query()', 'wrapper.locate()'], answer: 0 },
+      { id: 10, question: 'หากต้องการจำลองการคลิกปุ่มบน Component ใน @vue/test-utils ควรใช้เมธอดใด?', options: ['button.clickMe()', 'await button.trigger("click")', 'button.emit("click")', 'button.press()'], answer: 1 },
+      { id: 11, question: 'เหตุใดจึงควรใส่ await หน้าคำสั่ง trigger() ในการทดสอบ Vue Component?', options: ['เพราะ Vitest บังคับให้ใส่ทุกบรรทัด', 'เพราะ Vue อัปเดต DOM แบบ Asynchronous', 'เพื่อลดการใช้หน่วยความจำ', 'เพื่อให้สีปุ่มเปลี่ยนเร็วขึ้น'], answer: 1 },
+      { id: 12, question: 'การส่งค่า Props ให้กับ Component ขณะใช้ mount() ต้องใส่ใน Property ใด?', options: ['data', 'props', 'params', 'attrs'], answer: 1 },
+      { id: 13, question: 'เมธอดใดที่ใช้ตรวจสอบค่าใน Assertion แบบเท่ากันทุกประการ (Strict Equality ===)?', options: ['toBe()', 'toContain()', 'toHaveLength()', 'toBeDefined()'], answer: 0 },
+      { id: 14, question: 'หากต้องการกรอกข้อความลงใน <input> ระหว่างการทดสอบ ควรใช้เมธอดใด?', options: ['input.write("hi")', 'await input.setValue("hi")', 'input.fillText("hi")', 'input.append("hi")'], answer: 1 },
+      { id: 15, question: 'เมธอด wrapper.emitted() ใช้สำหรับตรวจสอบสิ่งใด?', options: ['ค่าตัวแปรใน localStorage', 'เหตุการณ์ (Event) ที่ Component ส่งออกมาด้วย emit', 'จำนวนรูปภาพในหน้าเว็บ', 'ชื่อไฟล์ CSS'], answer: 1 },
+      { id: 16, question: 'ใน Vitest ฟังก์ชันใดที่ใช้สร้าง Mock Function?', options: ['vi.fn()', 'vi.create()', 'mock.func()', 'test.spy()'], answer: 0 },
+      { id: 17, question: 'คำสั่ง expect(wrapper.exists()).toBe(true) มีความหมายว่าอย่างไร?', options: ['Component มีอยู่จริงและถูก Render', 'Component มีขนาดเท่ากับ 100px', 'Component ไม่มี Error ใน CSS', 'Component ถูกปิดไปแล้ว'], answer: 0 },
+      { id: 18, question: 'นามสกุลไฟล์มาตรฐานที่ใช้ตั้งชื่อไฟล์ Unit Test ในโปรเจกต์ Vue + Vitest คือข้อใด?', options: ['.spec.js หรือ .test.js', '.vue.css', '.mock.html', '.unit.json'], answer: 0 },
+      { id: 19, question: 'Hook ใดใน Vitest ที่จะทำงานก่อนทุกๆ Test Case ภายใน describe() นั้นๆ?', options: ['beforeEach()', 'afterAll()', 'onMounted()', 'created()'], answer: 0 },
+      { id: 20, question: 'ข้อใดคือประโยชน์ของ attribute data-test="submit-btn" ในการเขียน Unit Test?', options: ['ทำให้ปุ่มมีสีแดง', 'ช่วยให้ Selector ของเทสไม่พังเมื่อเปลี่ยนชื่อ CSS Class', 'ทำให้โหลดหน้าเว็บเร็วขึ้น', 'ทำให้ SEO ดีขึ้น'], answer: 1 },
+    ];
+
+    // ================== 2. EXERCISES (30 ข้อ) ==================
+    const EXERCISE_QUESTIONS = [
+      { id: 1, question: 'จากโค้ดด้านล่าง ผลลัพธ์ของ expect นี้จะผ่าน (Pass) เมื่อใด?', code: `const wrapper = mount(AlertBox, { props: { title: 'คำเตือน' } })\nexpect(wrapper.text()).toContain('คำเตือน')`, options: ['เมื่อข้อความใน Component มีคำว่า คำเตือน', 'เมื่อ Component มี id ชื่อ คำเตือน', 'เมื่อไฟล์ชื่อ คำเตือน.vue', 'ไม่ผ่านทุกกรณี'], answer: 0, explanation: 'toContain() ใช้ตรวจสอบว่าข้อความหรือ Array มีคำ/สมาชิกที่กำหนดอยู่ภายในหรือไม่' },
+      { id: 2, question: 'คำสั่งใดที่ใช้ค้นหา Element <button> ทั้งหมดใน Component (คืนค่าเป็น Array)?', options: ['wrapper.find("button")', 'wrapper.findAll("button")', 'wrapper.getAll("button")', 'wrapper.buttons()'], answer: 1, explanation: 'wrapper.findAll() คืนค่าเป็น Array ของ DOMWrapper ทั้งหมดที่ตรงกับ selector' },
+      { id: 3, question: 'จากโค้ดนี้ หากมีรายการ <li> ทั้งหมด 3 รายการ ค่าที่ควรใส่ในวงเล็บคืออะไร?', code: `const items = wrapper.findAll('li')\nexpect(items).toHaveLength(___)`, options: ['0', '1', '3', '"li"'], answer: 2, explanation: 'toHaveLength(3) ใช้ตรวจสอบว่า Array มีจำนวนสมาชิกเท่ากับ 3 ตัว' },
+      { id: 4, question: 'คำสั่งใดใช้ตรวจสอบว่า element ที่ค้นหาไม่มีอยู่จริงใน DOM?', options: ['expect(wrapper.find(".modal").exists()).toBe(false)', 'expect(wrapper.find(".modal")).toBe(0)', 'expect(wrapper.hide()).toBe(true)', 'expect(wrapper.text()).toBe(null)'], answer: 0, explanation: 'exists() คืนค่า boolean หากไม่พบ Element จะคืนค่า false' },
+      { id: 5, question: 'พิจารณาโค้ดจำลองการคลิกปุ่ม ข้อใดเขียนถูกต้องที่สุด?', code: `it('เพิ่มค่าเมื่อคลิก', async () => {\n  const wrapper = mount(Counter)\n  // ต้องการคลิกปุ่ม .plus\n})`, options: ['wrapper.find(".plus").click', 'await wrapper.find(".plus").trigger("click")', 'wrapper.trigger(".plus")', 'await wrapper.click(".plus")'], answer: 1, explanation: 'ต้องค้นหาปุ่มด้วย find() แล้วใช้ await trigger("click") เพื่อรอให้ Vue อัปเดต DOM' },
+      { id: 6, question: 'หาก Component ส่ง event ชื่อ "save" ออกมาพร้อมข้อมูล { id: 10 } คำสั่งใดตรวจสอบได้ถูกต้อง?', code: `await wrapper.find('button').trigger('click')`, options: ['expect(wrapper.emitted("save")[0]).toEqual([{ id: 10 }])', 'expect(wrapper.props("save")).toBe(10)', 'expect(wrapper.data("save")).toBe(10)', 'expect(wrapper.text()).toBe("save")'], answer: 0, explanation: 'wrapper.emitted("save") จะเก็บ Array ของแต่ละครั้งที่ emit โดย [0] คือครั้งแรก และข้างในเป็น Array ของ argument ที่ส่งมา' },
+      { id: 7, question: 'เมื่อต้องการเปรียบเทียบ Object สองตัวที่มีข้อมูลข้างในเหมือนกัน ควรใช้ Matcher ใดใน Vitest?', options: ['toBe()', 'toEqual()', 'toBeNull()', 'toMatch()'], answer: 1, explanation: 'toEqual() เปรียบเทียบค่าภายใน Object หรือ Array แบบลึก (deep equality) ส่วน toBe() เทียบ reference' },
+      { id: 8, question: 'จากโค้ดด้านล่าง ควรใช้เมธอดใดเพื่อดึงค่าปัจจุบันของ <input>?', code: `const input = wrapper.find('input')\nawait input.setValue('Vue3')`, options: ['input.text()', 'input.element.value', 'input.getHtml()', 'input.content()'], answer: 1, explanation: 'input.element.value จะดึงค่า value จาก HTMLInputElement โดยตรง' },
+      { id: 9, question: 'คำสั่งใดตรวจสอบว่าฟังก์ชัน mockFn ถูกเรียกใช้งานครบ 2 ครั้ง?', options: ['expect(mockFn).toHaveBeenCalledTimes(2)', 'expect(mockFn).toBe(2)', 'expect(mockFn).toHaveLength(2)', 'expect(mockFn.count).toEqual(2)'], answer: 0, explanation: 'toHaveBeenCalledTimes(n) ใช้เช็คจำนวนครั้งที่ mock function ถูกเรียก' },
+      { id: 10, question: 'จากโค้ดนี้ mockFn จะคืนค่าอะไรเมื่อถูกเรียก?', code: `const mockFn = vi.fn().mockReturnValue(42)\nconst result = mockFn()`, options: ['undefined', 'null', '42', 'true'], answer: 2, explanation: 'mockReturnValue(42) กำหนดให้ mock function คืนค่า 42 ทุกครั้งที่ถูกเรียก' },
+      { id: 11, question: 'คำสั่งใดใช้ตรวจสอบว่า element มี CSS Class ชื่อ "active" หรือไม่?', options: ['wrapper.classes("active")', 'wrapper.hasStyle("active")', 'wrapper.css("active")', 'wrapper.findClass("active")'], answer: 0, explanation: 'wrapper.classes("active") จะคืนค่า true หาก element นั้นมีคลาส active' },
+      { id: 12, question: 'หากต้องการตรวจสอบว่า element มี attribute disabled="disabled" หรือไม่ ใช้เมธอดใด?', options: ['wrapper.attributes("disabled")', 'wrapper.props("disabled")', 'wrapper.text("disabled")', 'wrapper.style("disabled")'], answer: 0, explanation: 'wrapper.attributes("name") ใช้ดึงค่าของ HTML attribute บน element' },
+      { id: 13, question: 'คำสั่งใดใช้ตรวจสอบว่า Element ถูกซ่อนอยู่ด้วย v-show="false" (display: none)?', options: ['expect(wrapper.find(".box").isVisible()).toBe(false)', 'expect(wrapper.find(".box").exists()).toBe(false)', 'expect(wrapper.find(".box").text()).toBe("none")', 'expect(wrapper.find(".box").length).toBe(0)'], answer: 0, explanation: 'v-show="false" ยังคงอยู่ใน DOM (exists() เป็น true) แต่ isVisible() จะคืนค่า false' },
+      { id: 14, question: 'ใน Vitest หากต้องการรันคำสั่งเคลียร์ mock หลังจบแต่ละเทส ควรใช้ Hook ใด?', options: ['afterEach(() => { vi.clearAllMocks() })', 'beforeAll(() => {})', 'onUnmounted(() => {})', 'finally(() => {})'], answer: 0, explanation: 'afterEach() จะทำงานหลังจากแต่ละ Test Case จบลง เหมาะกับการรีเซ็ต state หรือ mock' },
+      { id: 15, question: 'จากโค้ดนี้ เป็นการทดสอบอะไร?', code: `const wrapper = mount(Card, {\n  slots: { default: '<p>เนื้อหาในสล็อต</p>' }\n})\nexpect(wrapper.html()).toContain('เนื้อหาในสล็อต')`, options: ['การทดสอบ Props', 'การทดสอบ Slots', 'การทดสอบ Router', 'การทดสอบ Pinia'], answer: 1, explanation: 'การส่ง option slots ใน mount() ใช้สำหรับทดสอบว่า Component แสดงผลเนื้อหาใน <slot> ได้ถูกต้อง' },
+      { id: 16, question: 'คำสั่งใดใช้เปลี่ยนค่า Props ของ Component หลังจาก mount ไปแล้ว?', options: ['await wrapper.setProps({ count: 5 })', 'wrapper.props.count = 5', 'wrapper.changeProps(5)', 'wrapper.update({ count: 5 })'], answer: 0, explanation: 'setProps() ใช้สำหรับอัปเดตค่า props แบบ reactive ระหว่างการทดสอบ' },
+      { id: 17, question: 'ข้อใดคือการใช้ expect().toBeTruthy() ที่ถูกต้อง?', options: ['expect(0).toBeTruthy()', 'expect("").toBeTruthy()', 'expect(1).toBeTruthy()', 'expect(null).toBeTruthy()'], answer: 2, explanation: 'ใน JavaScript ค่า 1 เป็น truthy ส่วน 0, "", null, undefined เป็น falsy' },
+      { id: 18, question: 'ถ้าต้องการทดสอบว่าโค้ดโยน Error ออกมาเมื่อส่งค่าผิดพลาด ควรใช้คำสั่งใด?', options: ['expect(() => divide(10, 0)).toThrow()', 'expect(divide(10, 0)).toBe("error")', 'expect(divide).toFail()', 'expect(divide(10, 0)).toBeNull()'], answer: 0, explanation: 'toThrow() ใช้ตรวจสอบว่าฟังก์ชันที่ห่อด้วย arrow function มีการ throw Error ออกมา' },
+      { id: 19, question: 'คำสั่ง wrapper.emitted() จะตรวจสอบว่ามี event ชื่อ "close" เกิดขึ้นหรือไม่ด้วยวิธีใด?', options: ['expect(wrapper.emitted()).toHaveProperty("close")', 'expect(wrapper.emitted()).toBe("close")', 'expect(wrapper.close).toBeTruthy()', 'expect(wrapper.text()).toContain("close")'], answer: 0, explanation: 'wrapper.emitted() คืนค่า Object ที่มีชื่อ event เป็น key จึงใช้ toHaveProperty("close") ตรวจสอบได้' },
+      { id: 20, question: 'จากโค้ดนี้ mockFn ถูกเรียกด้วย argument อะไร?', code: `const mockFn = vi.fn()\nmockFn('chonburi', 2026)`, options: ['expect(mockFn).toHaveBeenCalledWith("chonburi", 2026)', 'expect(mockFn).toBe("chonburi")', 'expect(mockFn).toEqual(2026)', 'expect(mockFn).toContain("chonburi")'], answer: 0, explanation: 'toHaveBeenCalledWith() ใช้ตรวจสอบ argument ที่ส่งเข้าไปใน mock function' },
+      { id: 21, question: 'หากต้องการทดสอบการกดปุ่ม Enter บนช่อง input ควรใช้ trigger แบบใด?', options: ['await input.trigger("keyup.enter")', 'await input.trigger("mouse.enter")', 'await input.press("enter")', 'await input.enter()'], answer: 0, explanation: 'Vue Test Utils รองรับ event modifier เช่น keyup.enter ในคำสั่ง trigger()' },
+      { id: 22, question: 'คำสั่ง npm ใดที่ใช้รัน Vitest แบบปกติในการตรวจสอบเทส?', options: ['npx vitest run', 'npx vitest build', 'npm run css', 'vite preview'], answer: 0, explanation: 'npx vitest run จะรันชุดทดสอบทั้งหมดหนึ่งรอบและแสดงผล Pass/Fail' },
+      { id: 23, question: 'ถ้า Component มี Child Component ชื่อ <HeavyChart /> และเราไม่อยาก render จริง ควรใส่ใน option ใด?', options: ['global: { stubs: { HeavyChart: true } }', 'props: { HeavyChart: false }', 'data: { skip: true }', 'slots: { HeavyChart: null }'], answer: 0, explanation: 'global.stubs ช่วยแทนที่ Child Component ด้วย stub ปลอมเพื่อแยกทดสอบได้ง่าย' },
+      { id: 24, question: 'คำสั่งใดตรวจสอบว่าข้อความตรงกับ Regular Expression?', options: ['expect("Hello ฐานวิทย์").toMatch(/ฐานวิทย์/)', 'expect("Hello ฐานวิทย์").toBe(/ฐานวิทย์/)', 'expect("Hello ฐานวิทย์").toHave(/ฐานวิทย์/)', 'expect("Hello ฐานวิทย์").regex(/ฐานวิทย์/)'], answer: 0, explanation: 'toMatch() รองรับทั้ง string และ Regular Expression' },
+      { id: 25, question: 'ในโค้ดนี้ ถ้า <input type="checkbox"> ถูกติ๊ก ค่า checked ควรเป็นอย่างไร?', code: `const cb = wrapper.find('input[type="checkbox"]')\nawait cb.setValue(true)`, options: ['expect(cb.element.checked).toBe(true)', 'expect(cb.text()).toBe("true")', 'expect(cb.classes()).toBe(true)', 'expect(cb.exists()).toBe(false)'], answer: 0, explanation: 'สำหรับ checkbox ค่าสถานะจะอยู่ที่ cb.element.checked' },
+      { id: 26, question: 'หากต้องการจำลองการส่งฟอร์ม (submit) บน <form> ควรใช้คำสั่งใด?', options: ['await wrapper.find("form").trigger("submit.prevent")', 'await wrapper.find("form").send()', 'await wrapper.post()', 'await wrapper.find("form").text()'], answer: 0, explanation: 'trigger("submit.prevent") หรือ trigger("submit") ใช้จำลองการกดส่งฟอร์ม' },
+      { id: 27, question: 'คำสั่งใดใช้ตรวจสอบว่าตัวเลขมีค่ามากกว่า 10?', options: ['expect(score).toBeGreaterThan(10)', 'expect(score).toBeLessThan(10)', 'expect(score).toBe(10)', 'expect(score).toEqual(10)'], answer: 0, explanation: 'toBeGreaterThan(n) ใช้ตรวจสอบว่าค่ามากกว่า n' },
+      { id: 28, question: 'ถ้าต้องการข้าม (skip) Test Case ชั่วคราวใน Vitest ต้องเขียนอย่างไร?', options: ['it.skip("ชื่อเทส", () => {})', 'it.stop("ชื่อเทส", () => {})', 'it.pause("ชื่อเทส", () => {})', 'it.hide("ชื่อเทส", () => {})'], answer: 0, explanation: 'it.skip() จะข้ามการรัน test case นั้นโดยไม่ทำให้ชุดทดสอบล้มเหลว' },
+      { id: 29, question: 'ถ้าต้องการรันเฉพาะ Test Case เดียวในไฟล์เพื่อ debug ต้องเขียนอย่างไร?', options: ['it.only("ชื่อเทส", () => {})', 'it.first("ชื่อเทส", () => {})', 'it.debug("ชื่อเทส", () => {})', 'it.single("ชื่อเทส", () => {})'], answer: 0, explanation: 'it.only() จะสั่งให้ Vitest รันเฉพาะ test case นั้นเพียงข้อเดียว' },
+      { id: 30, question: 'คำสั่ง expect(value).not.toBe(5) มีความหมายว่าอย่างไร?', options: ['value ต้องไม่เท่ากับ 5', 'value ต้องเท่ากับ 5', 'value ต้องเป็น null', 'value ต้องน้อยกว่า 0'], answer: 0, explanation: '.not ใช้กลับความหมายของ Assertion ใน Vitest' },
+    ];
+
+    // ================== 3. POST-TEST QUESTIONS (20 ข้อ) ==================
+    const POSTTEST_QUESTIONS = [
+      { id: 1, question: 'ข้อใดคือความหมายที่ถูกต้องที่สุดของ Unit Testing ในบริบทของ Vue.js?', options: ['การทดสอบเฉพาะส่วนของ Component หรือ Composable แยกจากระบบอื่น', 'การทดสอบการทำงานของเซิร์ฟเวอร์ฐานข้อมูลจริง', 'การทดสอบโดยให้ผู้ใช้จริง 100 คนเข้าใช้งานพร้อมกัน', 'การตรวจสอบความถูกต้องของสาย LAN'], answer: 0 },
+      { id: 2, question: 'หากใช้คำสั่ง wrapper.find(".not-found") แล้วไม่พบ element เมธอดใดจะไม่ทำให้เกิด Error ทันที?', options: ['wrapper.find(".not-found").exists()', 'wrapper.get(".not-found")', 'wrapper.find(".not-found").trigger("click")', 'wrapper.find(".not-found").text()'], answer: 0 },
+      { id: 3, question: 'คำสั่งใดใน Vue Test Utils ที่จะโยน Error ออกมาทันทีหากไม่พบ Element?', options: ['wrapper.get("selector")', 'wrapper.find("selector")', 'wrapper.exists()', 'wrapper.classes()'], answer: 0 },
+      { id: 4, question: 'ในการทดสอบ Component ที่มีการใช้ v-if="isLoggedIn" ถ้า isLoggedIn เป็น false ข้อใดเป็นจริง?', options: ['exists() เป็น false', 'isVisible() เป็น true', 'text() แสดงข้อความข้างใน', 'classes() มีคำว่า active'], answer: 0 },
+      { id: 5, question: 'ข้อใดคือการเปรียบเทียบค่า { name: "A" } กับ { name: "A" } ที่ถูกต้องใน Vitest?', options: ['expect(obj1).toEqual(obj2)', 'expect(obj1).toBe(obj2)', 'expect(obj1).toBeTruthy(obj2)', 'expect(obj1).toBeNull()'], answer: 0 },
+      { id: 6, question: 'จากโค้ดนี้ หลังรันบรรทัดสุดท้ายค่าจะแสดงอย่างไร?', code: `const fn = vi.fn()\nfn('A')\nfn('B')\nexpect(fn).toHaveBeenCalledTimes(___)`, options: ['2', '1', '0', '"AB"'], answer: 0 },
+      { id: 7, question: 'ใน Vitest หากต้องการทดสอบโค้ดที่ใช้ setTimeout โดยไม่ต้องรอเวลาจริง ควรใช้คำสั่งใด?', options: ['vi.useFakeTimers()', 'vi.skipTime()', 'vi.fastForward()', 'vi.noDelay()'], answer: 0 },
+      { id: 8, question: 'เมธอดใดใช้ตรวจสอบค่า Props ที่ส่งเข้าไปใน Child Component?', options: ['childWrapper.props()', 'childWrapper.emitted()', 'childWrapper.slots()', 'childWrapper.attributes()'], answer: 0 },
+      { id: 9, question: 'เหตุใดการใช้ data-test attribute จึงดีกว่าการใช้ CSS class ในการเขียน Test Selector?', options: ['ไม่พังง่ายเมื่อนักออกแบบเปลี่ยนสไตล์หรือชื่อคลาส', 'ทำให้โค้ด HTML สั้นลง', 'ทำให้เบราว์เซอร์ทำงานเร็วขึ้น 10 เท่า', 'รองรับเฉพาะ IE11'], answer: 0 },
+      { id: 10, question: 'คำสั่ง wrapper.unmount() ใช้ทำอะไร?', options: ['ทำลาย Component ออกจากหน่วยความจำเพื่อทดสอบ lifecycle unmounted', 'ติดตั้ง Component ใหม่', 'เปลี่ยนค่า Props ทั้งหมด', 'รันเทสซ้ำอีกครั้ง'], answer: 0 },
+      { id: 11, question: 'หากต้องการจำลองค่า global เช่น $t (i18n) ใน Component ต้องใส่ไว้ใน option ใดของ mount()?', options: ['global: { mocks: { $t: (msg) => msg } }', 'props: { $t: true }', 'data: { mocks: {} }', 'slots: { $t: "" }'], answer: 0 },
+      { id: 12, question: 'คำสั่ง expect(list).toContain("Vue") ใช้กับตัวแปรประเภทใดได้บ้าง?', options: ['String และ Array', 'เฉพาะ Number', 'เฉพาะ Boolean', 'เฉพาะ null'], answer: 0 },
+      { id: 13, question: 'ในการทดสอบ Asynchronous API call ใน Vue Component ควรใช้คู่คำสั่งใดใน Test Case?', options: ['async / await และ flushPromises()', 'for / while', 'switch / case', 'var / const'], answer: 0 },
+      { id: 14, question: 'คำสั่งใดใน Vitest ที่ใช้ดูเปอร์เซ็นต์โค้ดที่ถูกทดสอบครอบคลุม (Code Coverage)?', options: ['vitest run --coverage', 'vitest --build', 'vitest --css', 'vitest --html'], answer: 0 },
+      { id: 15, question: 'ข้อใดคือความแตกต่างระหว่าง toBeNull() และ toBeUndefined()?', options: ['toBeNull ตรวจค่า null ส่วน toBeUndefined ตรวจค่า undefined', 'ใช้งานแทนกันได้ 100%', 'toBeNull ใช้กับตัวเลขเท่านั้น', 'ไม่มีข้อใดถูก'], answer: 0 },
+      { id: 16, question: 'หากต้องการทดสอบว่าฟังก์ชันจำลองถูกเรียกในครั้งล่าสุดด้วยค่าใด ใช้คำสั่งใด?', options: ['toHaveBeenLastCalledWith()', 'toBeFirst()', 'toEqualLast()', 'toHaveLastLength()'], answer: 0 },
+      { id: 17, question: 'การเขียน Snapshot Testing ใน Vitest ใช้คำสั่งใด?', options: ['expect(wrapper.html()).toMatchSnapshot()', 'expect(wrapper.html()).toSavePhoto()', 'expect(wrapper.html()).toScreenshot()', 'expect(wrapper.html()).toPrint()'], answer: 0 },
+      { id: 18, question: 'ข้อใดคือโครงสร้าง AAA Pattern ที่ดีในการเขียน Unit Test?', options: ['Arrange - Act - Assert', 'Add - Alter - Abort', 'Async - Await - Array', 'Alert - Accept - Apply'], answer: 0 },
+      { id: 19, question: 'เมื่อแก้ไขโค้ด Component แล้วรัน Unit Test ซ้ำ ทำให้เรามั่นใจเรื่องใดมากที่สุด?', options: ['ฟังก์ชันเดิมที่เคยทำงานได้ยังคงทำงานถูกต้อง (ไม่เกิด Regression Bug)', 'สีบนหน้าเว็บจะสวยขึ้นอัตโนมัติ', 'ไม่ต้องใช้ Git อีกต่อไป', 'เซิร์ฟเวอร์จะไม่ล่มตลอดไป'], answer: 0 },
+      { id: 20, question: 'ไลบรารี @vue/test-utils ถูกพัฒนาขึ้นเพื่อทดสอบเฟรมเวิร์กใด?', options: ['Vue.js', 'Angular', 'Django', 'Laravel'], answer: 0 },
+    ];
+
+    const STORAGE_KEY = 'vue_unittest_thanwit_state_v1';
+
+    createApp({
+      setup() {
+        const currentTab = ref('home');
+        const toastMessage = ref('');
+        let toastTimer = null;
+
+        const defaultState = () => ({
+          studentName: '',
+          studentId: '',
+          pretestAnswers: {},
+          pretestScore: 0,
+          pretestSubmitted: false,
+          exerciseAnswers: {},
+          exercisesSubmitted: false,
+          posttestAnswers: {},
+          posttestScore: 0,
+          posttestSubmitted: false,
+        });
+
+        const state = reactive(defaultState());
+
+        // Load from localStorage
+        onMounted(() => {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              Object.assign(state, JSON.parse(saved));
+            }
+          } catch (e) {
+            console.error('Failed to load saved state', e);
+          }
+        });
+
+        // Save to localStorage on change
+        watch(state, (val) => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(val));
+          } catch (e) {
+            console.error('Failed to save state', e);
+          }
+        }, { deep: true });
+
+        const showToast = (msg) => {
+          toastMessage.value = msg;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => { toastMessage.value = ''; }, 3500);
+        };
+
+        const studentInfoValid = computed(() => {
+          return state.studentName.trim().length > 0 && state.studentId.trim().length > 0;
+        });
+
+        const exerciseScore = computed(() => {
+          let score = 0;
+          EXERCISE_QUESTIONS.forEach(q => {
+            if (state.exerciseAnswers[q.id] === q.answer) score++;
+          });
+          return score;
+        });
+
+        const completedCount = computed(() => {
+          let count = 0;
+          if (state.pretestSubmitted) count++;
+          if (state.exercisesSubmitted) count++;
+          if (state.posttestSubmitted) count++;
+          return count;
+        });
+
+        const overallProgress = computed(() => {
+          return Math.round((completedCount.value / 3) * 100);
+        });
+
+        const allCompleted = computed(() => {
+          return state.pretestSubmitted && state.exercisesSubmitted && state.posttestSubmitted;
+        });
+
+        const thaiCurrentDate = computed(() => {
+          const now = new Date();
+          return now.toLocaleDateString('th-TH', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+        });
+
+        const navigate = (tab) => {
+          if (['pretest', 'exercises', 'posttest'].includes(tab) && !studentInfoValid.value) {
+            showToast('กรุณากรอก "ชื่อ-นามสกุล" และ "รหัสนักศึกษา / ห้องเรียน" ที่หน้าแรกก่อนครับ');
+            currentTab.value = 'home';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          currentTab.value = tab;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const navBtnClass = (tab) => {
+          return currentTab.value === tab
+            ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-red-900 shadow transition'
+            : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-red-100 hover:bg-red-700/80 transition';
+        };
+
+        // Pre-test methods
+        const submitPretest = () => {
+          if (Object.keys(state.pretestAnswers).length < PRETEST_QUESTIONS.length) {
+            showToast(`กรุณาตอบคำถามให้ครบทั้ง 20 ข้อ (ตอบแล้ว ${Object.keys(state.pretestAnswers).length}/20 ข้อ)`);
+            return;
+          }
+          let score = 0;
+          PRETEST_QUESTIONS.forEach(q => {
+            if (state.pretestAnswers[q.id] === q.answer) score++;
+          });
+          state.pretestScore = score;
+          state.pretestSubmitted = true;
+          showToast(`ส่งแบบทดสอบก่อนเรียนแล้ว! ได้คะแนน ${score}/20`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const retakePretest = () => {
+          state.pretestAnswers = {};
+          state.pretestScore = 0;
+          state.pretestSubmitted = false;
+        };
+
+        // Exercise methods
+        const answerExercise = (qId, oIdx) => {
+          if (state.exerciseAnswers[qId] === undefined) {
+            state.exerciseAnswers[qId] = oIdx;
+          }
+        };
+
+        const exerciseOptClass = (q, oIdx) => {
+          const userAns = state.exerciseAnswers[q.id];
+          if (userAns === undefined) {
+            return 'bg-white border-gray-200 hover:bg-yellow-50 hover:border-amber-400 cursor-pointer';
+          }
+          if (oIdx === q.answer) {
+            return 'bg-green-100 border-green-600 text-green-900 font-semibold';
+          }
+          if (userAns === oIdx && oIdx !== q.answer) {
+            return 'bg-red-100 border-red-600 text-red-900 font-semibold';
+          }
+          return 'bg-gray-50 border-gray-200 text-gray-500 opacity-75';
+        };
+
+        const submitExercises = () => {
+          if (Object.keys(state.exerciseAnswers).length < EXERCISE_QUESTIONS.length) {
+            showToast(`กรุณาทำแบบฝึกหัดให้ครบทั้ง 30 ข้อ (ทำแล้ว ${Object.keys(state.exerciseAnswers).length}/30 ข้อ)`);
+            return;
+          }
+          state.exercisesSubmitted = true;
+          showToast(`บันทึกคะแนนแบบฝึกหัดเรียบร้อย! ได้คะแนน ${exerciseScore.value}/30`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const resetExercises = () => {
+          state.exerciseAnswers = {};
+          state.exercisesSubmitted = false;
+        };
+
+        // Post-test methods
+        const submitPosttest = () => {
+          if (Object.keys(state.posttestAnswers).length < POSTTEST_QUESTIONS.length) {
+            showToast(`กรุณาตอบคำถามให้ครบทั้ง 20 ข้อ (ตอบแล้ว ${Object.keys(state.posttestAnswers).length}/20 ข้อ)`);
+            return;
+          }
+          let score = 0;
+          POSTTEST_QUESTIONS.forEach(q => {
+            if (state.posttestAnswers[q.id] === q.answer) score++;
+          });
+          state.posttestScore = score;
+          state.posttestSubmitted = true;
+          showToast(`ส่งแบบทดสอบหลังเรียนแล้ว! ได้คะแนน ${score}/20`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const retakePosttest = () => {
+          state.posttestAnswers = {};
+          state.posttestScore = 0;
+          state.posttestSubmitted = false;
+        };
+
+        const printCertificate = () => {
+          window.print();
+        };
+
+        const resetAllData = () => {
+          Object.assign(state, defaultState());
+          localStorage.removeItem(STORAGE_KEY);
+          showToast('รีเซ็ตข้อมูลทั้งหมดเรียบร้อยแล้ว');
+        };
+
+        return {
+          currentTab,
+          toastMessage,
+          state,
+          studentInfoValid,
+          pretestQuestions: PRETEST_QUESTIONS,
+          exerciseQuestions: EXERCISE_QUESTIONS,
+          posttestQuestions: POSTTEST_QUESTIONS,
+          exerciseScore,
+          completedCount,
+          overallProgress,
+          allCompleted,
+          thaiCurrentDate,
+          navigate,
+          navBtnClass,
+          submitPretest,
+          retakePretest,
+          answerExercise,
+          exerciseOptClass,
+          submitExercises,
+          resetExercises,
+          submitPosttest,
+          retakePosttest,
+          printCertificate,
+          resetAllData
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
